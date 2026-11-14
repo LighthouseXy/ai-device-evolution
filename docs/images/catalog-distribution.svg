@@ -1,0 +1,43 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="500" viewBox="0 0 1200 500" role="img" aria-labelledby="title description">
+  <title id="title">DeviceScope 设备品类分布</title>
+  <desc id="description">2026年11月14日目录统计：手机609款、手表160款、平板154款、笔记本117款、手环32款，共1072个目录型号。横轴单位为型号数。</desc>
+  <rect width="1200" height="500" rx="24" fill="#f7f5ef"/>
+  <g font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Microsoft YaHei', sans-serif">
+    <text x="48" y="58" fill="#21372b" font-size="32" font-weight="600">1,072 款设备，覆盖五个品类</text>
+    <text x="48" y="96" fill="#59675f" font-size="21">目录型号分布 · 2026-11-14</text>
+    <g stroke="#dfe4dc" stroke-width="1">
+      <line x1="248" y1="134" x2="248" y2="420"/>
+      <line x1="494.154" y1="134" x2="494.154" y2="420"/>
+      <line x1="740.308" y1="134" x2="740.308" y2="420"/>
+      <line x1="986.462" y1="134" x2="986.462" y2="420"/>
+    </g>
+    <g fill="#345d46">
+      <rect data-category="phone" data-count="609" x="248" y="156" width="749.538" height="24" rx="4"/>
+      <rect data-category="watch" data-count="160" x="248" y="210" width="196.923" height="24" rx="4"/>
+      <rect data-category="tablet" data-count="154" x="248" y="264" width="189.538" height="24" rx="4"/>
+      <rect data-category="laptop" data-count="117" x="248" y="318" width="144" height="24" rx="4"/>
+      <rect data-category="band" data-count="32" x="248" y="372" width="39.385" height="24" rx="4"/>
+    </g>
+    <g fill="#344a3b" font-size="23" text-anchor="end">
+      <text x="216" y="176">手机</text>
+      <text x="216" y="230">手表</text>
+      <text x="216" y="284">平板电脑</text>
+      <text x="216" y="338">笔记本电脑</text>
+      <text x="216" y="392">手环</text>
+    </g>
+    <g fill="#21372b" font-size="23" font-weight="500">
+      <text x="1013.538" y="176">609</text>
+      <text x="460.923" y="230">160</text>
+      <text x="453.538" y="284">154</text>
+      <text x="408" y="338">117</text>
+      <text x="303.385" y="392">32</text>
+    </g>
+    <g fill="#657369" font-size="19" text-anchor="middle">
+      <text x="248" y="449">0</text>
+      <text x="494.154" y="449">200</text>
+      <text x="740.308" y="449">400</text>
+      <text x="986.462" y="449">600</text>
+    </g>
+    <text x="1136" y="449" text-anchor="end" fill="#657369" font-size="19">型号数</text>
+  </g>
+</svg>

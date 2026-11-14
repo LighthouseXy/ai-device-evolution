@@ -1,78 +1,321 @@
-# 数码观察站 / DeviceScope 技术说明
+# DeviceScope 技术文档
 
-更新日期：2026-10-07。当前规模和发布证据见 [项目计划](PROJECT_PLAN.md) 与 [本次日志](logs/2026-10-07.md)。
+DeviceScope 将多品牌设备资料、配置报价、产品比较与 AI 决策组织在一套 Next.js 应用中。
 
-## 产品能力
+[项目首页](../README.md) · [系统架构](#系统架构) · [数据组织](#数据组织) · [AI 决策流程](#ai-决策流程) · [开发与检查](#开发与检查)
 
-八品牌五品类设备库；同品牌/跨品牌统一产品对比；品牌、类别和产品族筛选；配色/款式图片切换与放大；完整参数分区；具体配置价格逐项列示；本地趋势观察；自然语言 AI 顾问与设备索引。
+## 系统架构
 
-公开目录为 970 个型号（手机 477、平板 160、笔记本 115、手表 170、手环 48），源数据保留 991 条。小米与红米分开显示；17 个已确认同款组保留原款式参数和图片，但不重复占用设备卡片和 AI 候选席位。不同尺寸、NFC/蜂窝及芯片不随意合并。
-
-## 数据链路
-
-`device-data-manifest.json` 的 54 个数据集 → 构建合并 `devices-db.json` / `device-sources.json` → 来源型对象 `allDevices` → 展平来源 `allDevicesFlat` → 人工确认映射整理 `catalogDevicesFlat` → 首页、库、详情、对比与趋势。
-
-JSON 是本地结构化数据源，不是 SQL 数据库。分类门禁、来源字段与原始快照分别承担配置合法性、证据归属与可复现性，不能把门禁通过宣称为所有参数完整正确。原英文 Apple 快照独立保留，不默认回填。
-
-- `SpecField`：值、单位、原文/整理说明、实际 URL、official/reference、历史核验日期；可附真实采集时间和内容哈希。
-- `DeviceConfiguration`：有证据的内存/存储和芯片/CPU/GPU 组合，不是各容量任意交叉。
-- `PriceField`：中国大陆具体配置/款式、价格类型、成色、观察日期和来源；首发/当前/二手分别保存。
-- `device-model-groups.json`：人工确认同款映射，展示层的 editions 保留原款式对象与报价；旧路径继续可用。
-- `device-images.json` / `device-image-galleries.json`：实际型号主图与配色项；无图留空，来源不是许可证明。
-- `computed`：与采集事实分离，40 条直接前代升级评分不表示全部历史代际已有评分。
-
-完整契约见 [字段字典](field-dictionary.md)。八个缺失主图和其他规格/配色/历史型号缺口保留在目录审计中，覆盖仍 partial。
-
-## 参数和对比
-
-`device-spec-fields.ts` 按品牌/品类挑选适用字段并说明配置差异。价格置于性能前，首发/当前/二手逐配置显示；取消内存与存储的选择控件，不取消真实性约束。
-
-同品牌/跨品牌都用 `ProductCompareTable`：卡片与参数列同容器同步横向滑动。跨品牌先选类别，再逐台选品牌/系列/型号，2–3 台；不生成无依据综合胜负分。系列筛选比原严格比较组宽，不改写原始代际关系。
-
-详情 `DeviceSpecGrid` 使用 ResizeObserver 分配独立双列，固定首两张卡片、其余放入较短列，后续高度变化不跨列迁移。手机单列。短值保留标签/数值布局，长说明按原文条目完整显示、统一正文字重、不折叠；镜头分项已覆盖时消除重复总述展示。
-
-`/compare`、`/trends` 当前文字洞察来自本地 rules，不是实时模型调用。`/api/ai-analysis` 有通用接口基础，真实产品对比 AI 未上线。
-
-## AI 顾问
-
-`/api/device-advisor` 归一化预算、类别、明确接口/配置下限和新旧偏好；新机仅用有效当前价，接受二手时比较当前价/二手价，首发价不参与预算。有限价位/品牌覆盖最多 12 候选，每机最多两笔代表报价；同款配色去重但原始报价归属保持。
-
-按需求精简模型事实，不引入复杂多维权重。模型返回 `answer`、`recommendedDeviceIds`、对应 `recommendedQuoteIds` 和内部 confidence，最多 3 台。服务端补齐身份及报价真值；错误归属、超额或冲突选择拒绝整份结果。正文有有限型号/配置/价格一致性拦截，不能当作完整语义核验。
-
-AI 完整输出与规则完整回退分层，不拼接残缺 AI。回退明确告知仅做基础排序，不分析完整体验。OpenAI/DeepSeek 输出上限 900 token、每次 15 秒；DeepSeek 显式 thinking disabled，最多一次重试，OpenAI 无该重试流程。含重试时整体请求可超过 15 秒。
-
-当前阶段未新增真实模型调用；现版本准确性、Token/延迟/回退率应授权后实测，旧版样例和模拟 API 不替代事实验收。
-
-## 数据更新与验证
-
-```bash
-npm install
-npm run dev
-npm run build:data
-npm run check
-npm run build
-npm run test:wearable
-node scripts/audit-catalog-coverage.mjs --output /tmp/catalog-audit.json
-npm run prices -- plan --type current --limit 20
-npm run eval:device-advisor -- --provider=offline
+```mermaid
+flowchart TB
+    subgraph UI[页面与交互 · React]
+        direction LR
+        Browse[设备库与详情]
+        Compare[产品对比与趋势]
+        Advisor[顾问与多轮调整]
+        Browse ~~~ Compare ~~~ Advisor
+    end
+    subgraph Server[服务端 · Next.js]
+        direction LR
+        Catalog[目录与参数适配]
+        Core[Decision Core]
+        Agent[工具循环与版本会话]
+        Catalog --> Core
+        Agent <-->|工具与观察| Core
+    end
+    subgraph Data[结构化数据]
+        direction LR
+        DB[品牌分库与统一设备库]
+        Facts[配置与报价 · 主张与来源]
+        Gallery[图片登记与本地缓存]
+        DB ~~~ Facts ~~~ Gallery
+    end
+    Data --> Server
+    Server --> UI
+    Server <-->|工具调用协议| Provider[OpenAI / DeepSeek]
 ```
 
-价格工具复用目标计划、搜索、精确商品页检查、缓存、批次校验和导入，不作无目标全库重复抓取。二手价为 P3 轻量参考。快照复用不刷新实际采集日期，刷新失败不编造新证据。
+页面由服务端提供目录和事实，客户端负责筛选、图片切换、横向对比及会话交互。顾问与比较摘要复用领域模型和决策规则，设备事实集中维护。
 
-完整 check 包括类型、lint、分类/来源、价格与快照、配置、穿戴/同款、AI analysis、顾问与 20 个模拟 API 场景。2026-10-07 检查及构建通过，1002 个静态页面；桌面 1280px / 手机 390px 核验。穿戴 400 份参数/发布来源、239 份主图、51 份配色图快照离线回放通过，不代表在线刷新。
+### 技术栈
 
-模型密钥使用环境配置，不入 Git/上传包；未配置时规则回退。真实评测需明确授权，仅指定 `--out` 才写本地文件。dev-only 评测页在生产不可访问。
+| 技术 | 项目中的职责 |
+| --- | --- |
+| Next.js 16 App Router | 页面路由、设备详情、服务端事实读取与 API Route Handlers |
+| React 19 + TypeScript | 页面组件、交互状态、数据和决策类型约束 |
+| Tailwind CSS 4 + CSS | 响应式布局、参数卡片、导航与对比表样式 |
+| Node.js + JSON | 数据构建、采集脚本、来源快照与回归测试 |
+| OpenAI / DeepSeek | 模型工具调用与需求理解，统一服务端适配 |
+| GitHub + Vercel | 源码管理、预览与生产发布 |
 
-## 发布
+## 数据组织
 
-复用现有 GitHub 和 Vercel 项目。先预览、后按功能提交及推送、再生产发布。本机 localhost 只供当前电脑使用，手机远程使用 Vercel URL。`.vercelignore` 排除环境文件、来源缓存、评测结果及私有目录；用户既有无关改动不提交。
+### 从来源记录到目录型号
 
-云端构建 READY、授权 curl 和真实手机匿名访问是不同证据；不为了预览擅自关闭访问保护。发布地址、Git 提交与验证结果见日志。图片许可未知与数据未全量覆盖保留为真实边界；3D 已取消。
+`device-data-manifest.json` 登记品牌与批次数据集；构建脚本将其合并为 `devices-db.json` 和 `device-sources.json`。
 
-## 文档
+数据读取依次经过：
 
-- [项目计划](PROJECT_PLAN.md)
+1. **原始设备层**：`allDevices` 保留规格值与来源元数据。
+2. **展示适配层**：`allDevicesFlat` 提供页面和兼容接口使用的字段。
+3. **目录型号层**：`catalogDevicesFlat` 根据人工确认的归并关系整合同款记录，集中展示款式和报价。
+
+当前采用 **本地 JSON 分库 + 构建合并**，适合随代码审阅、批次更新与静态设备资料展示。数据集、来源、目录和决策投影分开维护，后续可沿同一领域契约替换存储实现。
+
+### 关键数据对象
+
+| 对象 | 保存内容 | 作用 |
+| --- | --- | --- |
+| `SpecField` | 值、单位、来源 URL、原文／摘要、核验日期及可选快照哈希 | 将参数值与依据一起保留 |
+| `DeviceConfiguration` | 内存、存储及适用的芯片、CPU/GPU 组合 | 表达设备实际存在的具体配置 |
+| `PriceField` | 首发／当前／二手价格、配置、成色、地区与观察日期 | 按配置解释价格差异 |
+| 型号归并映射 | 主型号、原记录与款式关系 | 整合同款、保留旧链接和款式差异 |
+| 图片登记与缓存 | 主图、配色、视角、地区、来源与本地字节映射 | 准确选择图片、复用已有素材 |
+
+`evidenceKind` 区分原文摘录与整理摘要；`verifiedAt` 保存核验日期，`fetchedAt` 记录实际采集时间。来源快照和内容哈希为离线回放提供依据。
+
+### 配置、报价与证据分层
+
+决策层进一步建立四类对象：
+
+- **`CanonicalVariant`**：设备的具体配置身份及原记录关联。
+- **`OfferSnapshot`**：绑定配置的报价，包含成色、币种、观察时间、费用完整性和库存状态。
+- **`Claim`**：某个设备或配置的一项事实主张，附带证据引用与状态。
+- **`SourceSnapshot`**：来源地址、内容、日期及内容标识。
+
+同一型号可包含多种配置及报价。引用校验沿 `deviceId → variantId → offerId / claimId → sourceId` 检查归属，防止不同配置的价格或参数串用。旧报价保留观察日期，并按时效策略进入历史状态。
+
+### 数据更新链路
+
+采集脚本按品牌或目标批次整理数据；来源快照支持复用、回放和差异定位。价格工具提供目标计划、商品页检查、批次校验与导入。
+
+图片缓存按型号名称、来源页与原图 URL 精确匹配。本地文件保留原字节、来源与署名信息，图片修正层可单独替换展示、转入参考或排除错误绑定。
+
+常用入口：
+
+```bash
+npm run build:data
+npm run prices -- plan --type current --limit 20
+node scripts/audit-catalog-coverage.mjs --output /tmp/catalog-audit.json
+```
+
+### 数据处理流程
+
+```mermaid
+flowchart TB
+    S[官方与第三方资料] --> P[抓取与来源快照]
+    P --> B[品牌分库与来源登记]
+    B --> M[清单合并与一致性检查]
+    M --> U[统一设备库]
+    U --> G[型号归并与页面投影]
+    U --> D[配置与报价的决策投影]
+    B --> T[来源 / 配置 / 图片回归]
+    U --> T
+    T --> Q{检查结果}
+    Q -->|通过| E[保存验证结果]
+    Q -->|待修复| R[定位原始记录与来源]
+    R -.修正后重验.-> B
+```
+
+### 事实引用关系
+
+```mermaid
+flowchart LR
+    Device[设备型号] --> Variant[具体配置]
+    Variant --> Offer[配置报价快照]
+    Device --> Claim[事实主张]
+    Variant --> Claim
+    Offer --> PriceClaim[价格主张]
+    Claim --> Source[来源与摘录]
+    PriceClaim --> Source
+```
+
+## AI 决策流程
+
+### 决策时序
+
+```mermaid
+sequenceDiagram
+    actor User as 用户
+    participant UI as 顾问页面
+    participant API as 会话接口
+    participant Agent as 工具 Agent
+    participant Model as 模型
+    participant Core as 决策内核
+    User->>UI: 输入预算与使用需求
+    UI->>API: 新建决策或修订需求
+    API->>Agent: 需求、版本与取消信号
+    loop 有界模型与工具调用
+        Agent->>Model: 需求、工具定义与已有观察
+        Model-->>Agent: 工具名称与结构化参数
+        Agent->>Core: 更新需求、查询或比较候选
+        Core-->>Agent: 配置、报价、条件与来源
+    end
+    alt 模型完成选择且引用有效
+        Agent->>Core: 核对配置与事实引用
+        Core-->>Agent: 校验结果
+        Agent-->>API: 已校验的选择与事实解释
+    else 模型澄清关键条件
+        Agent-->>API: 问题与待补充需求
+    else 超时、协议异常或引用失败
+        Agent->>Core: 执行规则决策
+        Core-->>Agent: 规则结果
+        Agent-->>API: 规则降级结果与原因
+    end
+    API-->>UI: 保存需求版本并返回结果
+    UI-->>User: 展示说明、设备入口与来源
+```
+
+### 1. 理解需求并保存版本
+
+表单接收预算、品类、使用场景、成色和补充文本。需求模型支持品牌范围、内存／存储下限、重量、接口、软件和已有设备等条件。多轮调整对保存的需求应用增量修改。
+
+会话附带需求版本和目录快照。后续比较、研究和条件试算以同一版本为基础；过期或冲突的请求返回相应状态，客户端保留已收到的结果并提供重试入口。
+
+![AI 顾问：预算、品类、成色与场景输入](images/advisor.jpg)
+
+### 2. 用统一内核生成可核对的候选
+
+`decision-core.ts` 从服务器目录构建设备与配置候选，逐项评估条件：
+
+| 状态 | 含义 |
+| --- | --- |
+| `pass` | 已记录的依据支持当前条件 |
+| `fail` | 已记录的依据与当前条件冲突 |
+| `unknown` | 该条件还需要补充资料 |
+
+候选召回综合结构化条件、关键词、场景相关字段和已有设备关系，融合各分支结果。结果保留约束、取舍、报价状态和资料缺口，便于继续查证。
+
+### 3. 模型通过工具获取信息与作出选择
+
+`decision-agent.ts` 提供固定工具集合：
+
+| 工具 | 职责 |
+| --- | --- |
+| `update_requirements` | 将用户表达整理为需求增量 |
+| `retrieve_catalog` | 获取经过条件评估的配置候选 |
+| `get_evidence` / `check_constraints` | 读取已登记证据、复核候选条件 |
+| `compare_candidates` | 在同一快照下比较候选 |
+| `read_registered_sources` | 对已登记来源进行有界只读查证 |
+| `request_clarification` | 提出一个关键澄清问题 |
+| `finish_decision` | 提交候选配置、事实引用和取舍类型 |
+
+模型根据工具观察组织选择。最终输出经过身份、配置、报价和主张归属校验，再由服务端引用具体事实生成解释。页面展示推荐说明、设备入口、条件状态和来源。
+
+Agent 设置模型调用、工具调用、上下文、输出、总耗时和单次请求上限；有限的独立只读工具批次按顺序执行。异常路径进入明确标记的规则降级，取消操作通过 `AbortSignal` 传递到服务端和模型请求。
+
+### 4. 在结果上继续探索
+
+- **需求调整**：修改预算、品牌或配置条件，保留其他需求。
+- **条件试算**：改变一个条件，观察候选、约束和排序变化。
+- **升级判断**：结合已有设备与目标，呈现升级收益、证据缺口和继续使用选项。
+- **设备组合**：针对已登记的兼容资料核对已有设备组合。
+- **对比摘要**：顾问结果和产品对比页复用统一的配置与来源事实。
+
+### 安全与运行控制
+
+模型配置和密钥在服务端读取。外部请求经过 JSON 类型、体积及读取超时限制；决策接口有进程内配额和并发控制。会话使用随机能力令牌、令牌哈希、过期时间和需求版本校验，可选择内存或本机文件存储。
+
+来源查证限定到登记地址，并执行 HTTPS、公网地址、解析和响应大小等检查。网页内容作为待核验资料保存；本地字段适配器验证摘录范围、配置绑定和哈希后生成可引用主张。
+
+## 页面与性能设计
+
+### 设备库
+
+服务端将完整设备对象投影成 `CatalogEntry`，浏览器接收型号、品牌、年份、关键规格、缩略图和搜索词。每页展示 36 项，筛选与分页基于摘要数据执行，URL 保存查询条件。
+
+### 产品对比
+
+同品牌支持近 3 代、近 5 代和全部；跨品牌默认 2 台，自定义 2–10 台。选择区随数量横向扩展，`ProductCompareTable` 将产品卡片与参数列放在同一滚动容器中。配置相关价格与参数差异逐项列示。
+
+### 详情与图库
+
+参数按品类选择字段，分组呈现价格、性能、显示、影像、续航、连接、功能和机身。`ResizeObserver` 测量卡片高度，将卡片分配到较短列；后续内容高度变化推动同列卡片，保持分区位置稳定。窄屏使用单列布局。
+
+图库提供主图、配色／款式和放大入口，按登记的型号、颜色与视角选择素材。长参数按原文条目排版，正文保持一致字重。
+
+### 导航与状态
+
+筛选条件进入 URL；导航记录各页面的最近地址。顾问保存需求和历史结果快照，切换页面后可继续查看。活动会话的能力令牌保存在内存中，重新开始时建立新会话。
+
+## 代码入口
+
+| 路径 | 职责 |
+| --- | --- |
+| [`src/app`](../src/app) | 首页、顾问、对比、趋势、设备库与 API 路由 |
+| [`src/components`](../src/components) | 筛选、对比表、参数卡片、图库与决策交互 |
+| [`devices-db.ts`](../src/lib/devices-db.ts) | 原始、展平及归并目录的读取适配 |
+| `src/lib/decision-domain.ts` | 开发实现：配置、报价、主张与来源模型 |
+| `src/lib/decision-core.ts` | 开发实现：约束评估、候选召回与决策结果 |
+| `src/lib/decision-agent.ts` | 开发实现：工具循环、观察处理、输出校验与降级 |
+| `src/lib/decision-session.ts` | 开发实现：版本会话、事件与取消处理 |
+| [`src/data`](../src/data) | 品牌分库、来源、归并、图片及价格数据 |
+| [`scripts`](../scripts) | 数据构建、同步、审计、回归与评测 |
+
+## 开发与检查
+
+### 本地启动
+
+使用 Node.js ≥ 20.9 与 npm：
+
+```bash
+npm ci
+npm run dev
+```
+
+开发服务默认运行于 `http://localhost:3000`，使用 Webpack 与文件轮询。
+
+### 模型配置
+
+在本地 `.env.local` 选择一个供应商：
+
+```dotenv
+AI_PROVIDER=deepseek
+DEEPSEEK_API_KEY=填写自己的密钥
+```
+
+或设置 `AI_PROVIDER=openai` 与 `OPENAI_API_KEY`。使用 `DEEPSEEK_MODEL` / `OPENAI_MODEL` 指定供应商支持的模型。DeepSeek 工具适配显式关闭 thinking。规则模式可通过 `DEVICE_AGENT_MODE=rules` 启用，适合本地浏览和确定性验证。
+
+`DECISION_SESSION_STORE_DIR` 可指定本机持久会话目录；默认使用内存。生产多实例的会话和配额共享属于后续部署建设项。
+
+### 检查命令
+
+```bash
+npm run typecheck
+npm run lint
+npm run check
+npm run build -- --webpack
+npm run start
+```
+
+决策扩展命令随对应开发源码合入启用：
+
+```bash
+npm run test:decision-core
+npm run test:recommendation-eligibility
+npm run eval:decision-core
+npm run eval:decision-coverage
+```
+
+`check` 汇总类型、lint、来源、分类、数据质量、价格、配置、穿戴、顾问和决策回归。`check` 与 `build` 均先通过生命周期脚本重建统一数据。离线来源回放依赖对应快照材料。
+
+模型模拟用于检查工具协议、路由、会话、取消和降级。真实模型评估另行记录需求满足、推荐事实、Token、耗时、重试与降级。付费评测按已确认的预算单独执行。
+
+### 当前验收重点
+
+- 索尼、Google 的剩余字段来源与图片登记问题需要按实际来源逐项修复。
+- 真实供应商的完整工具闭环、推荐质量及生产多实例会话继续验收。
+- 历史型号、部分配置报价及精确配色／视角图片持续完善；图片公开再利用按各素材许可核对。
+- 预览、GitHub 推送和正式发布分别绑定已确认版本；在线功能随发布版本更新。
+
+## 延伸文档
+
 - [字段字典](field-dictionary.md)
-- [Apple 来源](apple-official-sources.md)
-- [最新日志](logs/2026-10-07.md)
-- [未来建议](FUTURE_FEATURES.md)
+- [来源管理](apple-official-sources.md)
+- [当前进度](../README.md#当前进度)
+- [项目计划](PROJECT_PLAN.md)
+- [功能拓展建议](FUTURE_FEATURES.md)
+- [界面截图](images/README.md)
+- [默认分支复现说明](../REPRODUCIBILITY.md)
+- [合成样例演示](../DEMO.md)
+- [许可范围](../LICENSE_SCOPE.md)

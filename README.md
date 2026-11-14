@@ -1,102 +1,157 @@
-# DeviceScope
+# 数码观察站 · DeviceScope
 
-[English](README.md) | [简体中文](README.zh-CN.md)
+[简体中文](README.md) | [English](README.en.md)
 
-[Development history](DEVELOPMENT_HISTORY.en.md): feature, maintenance and documentation progress grounded in actual commits and diffs.
+**集设备资料、产品对比、趋势观察与 AI 选购顾问于一体的数码产品研究平台。**
 
-> **License:** Original software and original technical documentation are [MIT licensed](LICENSE). Third-party code, dependencies, fonts, images, databases, audiovisual materials and hardware retain their own rights. See [license scope](LICENSE_SCOPE.md).
+从查参数、看代际变化，到结合预算和使用场景筛选设备，DeviceScope 将产品资料整理成可以浏览、比较和引用的结构化数据。
 
-DeviceScope is a web application for browsing device specifications, comparing products, viewing historical price and specification trends, and exploring AI-assisted device suggestions. It presents structured records with source metadata; it is not a real-time price tracker, benchmark suite, or guarantee of product suitability.
+[在线演示](https://ai-device-evolution.vercel.app/) · [界面预览](#界面预览) · [技术实现](docs/README.md) · [本地运行](#本地运行) · [当前进度](#当前进度)
 
-- Existing project demo: [ai-device-evolution.vercel.app](https://ai-device-evolution.vercel.app/). The deployed site may not match this source candidate.
-- Existing repository reference: [LighthouseXy/ai-device-evolution](https://github.com/LighthouseXy/ai-device-evolution). Check its current release and licensing status before relying on it.
+![系统全景：数据基础、统一服务与四个产品入口](docs/images/system-overview.svg)
 
-## What the candidate does
+## 能做什么
 
-- Browses Apple, Xiaomi, Redmi, Samsung, Huawei, OPPO, vivo, and HONOR devices across phones, tablets, laptops, watches, and bands.
-- Filters from brand to device type to product series, then compares two or three devices in the same category. Comparisons can be within or across brands.
-- Displays specifications, recorded configurations, prices, sources, and available product imagery. Missing fields are not meant to be inferred from similar models.
-- Records same-model feature configurations such as NFC or eSIM in device details rather than automatically splitting them into separate model entries. Physical size, generation, and other model distinctions follow the available source data; this does not imply a blanket normalization rule.
-- Shows historical trends for selected brands, categories, series, and measures. Different price types are not presented as live market prices.
-- Provides an AI-assisted advisor that evaluates a limited candidate set and can return up to three suggestions. The server checks device and price references and can fall back to rules when a model is unavailable; these checks do not establish that every generated statement is correct.
+| 功能 | 使用方式 |
+| --- | --- |
+| **设备库** | 按品牌、设备种类、产品系列筛选，搜索具体型号，查看分区参数、配色、款式和图片 |
+| **产品对比** | 同品牌查看近 3 代、近 5 代或全部；跨品牌默认比较 2 台，可自定义为 2–10 台 |
+| **趋势观察** | 沿产品系列查看价格、重量、屏幕等已收录指标的历代变化 |
+| **AI 顾问** | 输入预算、使用场景、配置和成色偏好，获取候选设备、条件解释、资料来源和待确认项 |
+| **继续调整** | 在顾问结果上修改需求、试算单个条件、比较候选，结合已有设备判断升级取舍 |
 
-The comparison and trend-page text insights are local rules, not live model output. An AI-analysis API exists, but product comparisons are not connected to a live AI analysis flow in this candidate.
+收录苹果、小米、红米、三星、华为、OPPO、vivo、荣耀、Google、索尼、魅族和锤子，共 **12 个品牌、5 个品类**：手机、平板电脑、笔记本电脑、手表和手环。
 
-## Screenshots
+## 界面预览
 
-Five images below were provided by the user on 2026-10-21; their exact capture times and page URLs were not supplied. The advisor input and trends images are retained cloud captures with separate provenance. Original bytes are preserved. These images do not establish rights to third-party product photos, logos, specifications, or prices. See [image provenance](docs/screenshots/ai-device/README.md).
+![数码观察站首页：设备概览与功能入口](docs/images/home.jpg)
 
-![DeviceScope home overview with the device timeline](docs/screenshots/ai-device/ai-device-home-overview-user-20261021.png)
-*User-provided capture dated 2026-10-21. The home timeline/series mismatch shown here is a known issue and has not been fixed in this candidate.*
+<table>
+  <tr>
+    <th width="50%">产品对比</th>
+    <th width="50%">AI 顾问</th>
+  </tr>
+  <tr>
+    <td><a href="docs/images/compare.jpg"><img src="docs/images/compare.jpg" alt="产品对比：代际范围、型号卡片和参数列" width="100%"></a></td>
+    <td><a href="docs/images/advisor.jpg"><img src="docs/images/advisor.jpg" alt="AI 顾问：预算、品类、成色和场景输入" width="100%"></a></td>
+  </tr>
+</table>
 
-![DeviceScope AI advisor input form](docs/screenshots/ai-device/ai-device-advisor-input-2026-10-21-1179x756.jpg)
-*Candidate UI capture of the idle input form; no recommendation has been generated.*
+## 项目亮点
 
-![Device comparison for iPhone Pro models](docs/screenshots/ai-device/ai-device-compare-iphone-pro-user-20261021.png)
-*User-provided capture dated 2026-10-21.*
+### 1. 将多品牌资料整理成统一的产品视图
 
-![Historical launch-price trend for iPhone Pro Max](docs/screenshots/ai-device/ai-device-trends-iphone-pro-max-launch-price-2026-10-21-1179x756.jpg)
-*Candidate trends-page capture. It shows one annual sample for each year from 2018 to 2026; it is not a forecast or independent market analysis.*
+不同品牌的命名、规格和配置表达各有特点。项目通过品牌分库、统一字段与人工确认的型号归并，让它们进入同一套浏览和对比流程。
 
-![Apple device catalog in DeviceScope](docs/screenshots/ai-device/ai-device-apple-catalog-user-20261021.png)
-*User-provided capture dated 2026-10-21.*
+- 小米与红米独立展示，零散产品分支归入清晰的产品族。
+- 同款颜色、表带等款式集中展示，保留各款的来源、图片和参数差异。
+- 内存、存储、芯片等配置按实际组合记录，配置对应的价格和规格差异直接列在参数中。
+- 旧设备链接通过型号映射继续访问归并后的详情页。
 
-![iPhone 17 product gallery in DeviceScope](docs/screenshots/ai-device/ai-device-iphone17-gallery-user-20261021.png)
-*User-provided capture dated 2026-10-21.*
+### 2. 对比时同时看清产品与配置差异
 
-![iPhone 17 specifications page in DeviceScope](docs/screenshots/ai-device/ai-device-iphone17-specifications-user-20261021.png)
-*User-provided capture dated 2026-10-21.*
+产品卡片与参数列一一对应，共用横向滚动区域。价格置于参数表前部，首发价、新机报价和二手报价分别展示，随后按性能、显示、影像、续航、连接和机身分区。
 
-## Language
+详情页采用独立双列卡片，按内容高度平衡排布；手机端切换为单列。镜头信息归入主摄、超广角、长焦等具体字段，长参数按条目展开阅读。
 
-The interface is primarily Chinese. English field keys or a separately retained Apple en-US source snapshot do not amount to an English UI or complete English localization. This README is English-language documentation only.
+### 3. 让 AI 围绕可引用的设备事实工作
 
-## Technology
+顾问、对比摘要和分析接口共用 **Decision Core 决策内核**。内核将设备型号、具体配置、报价快照和来源分别建模，评估预算、容量、接口、软件和购买地区等条件。
 
-- Next.js 16, React 19, TypeScript, and Tailwind CSS 4
-- Local JSON datasets and source metadata; a build script assembles the device database
-- Node-based validation and regression scripts
-- Optional OpenAI / DeepSeek-backed advisor configuration, with a rules fallback
+工具调用式 Agent 负责理解需求、查询候选、读取证据、比较取舍和提出澄清问题。模型选择的配置与事实引用经过服务端校验，推荐文字中的具体事实由服务端依据引用组织展示。
 
-## Run locally
+多轮调整保留需求版本与数据快照；“预算增加后怎么选”“已有设备是否值得升级”等交互复用相同事实基础。页面提供推荐说明、设备入口、条件状态和来源入口。
 
-Use Node.js 24 and npm 11 with the existing `package-lock.json`. These commands match the current default branch:
-
-```sh
-npm ci --ignore-scripts --no-audit --no-fund
-npm run build:data
-npm run typecheck
-npm run lint
-NEXT_TELEMETRY_DISABLED=1 OPENAI_API_KEY= DEEPSEEK_API_KEY= npm run build -- --webpack
-NEXT_TELEMETRY_DISABLED=1 OPENAI_API_KEY= DEEPSEEK_API_KEY= npm start -- --hostname 127.0.0.1
+```mermaid
+flowchart LR
+    R[预算与使用需求] --> C[目录与条件评估]
+    C --> A[模型调用工具]
+    A --> V{引用校验}
+    V -->|通过| O[推荐与设备入口]
+    A -->|超时或工具异常| F[规则降级]
+    V -->|校验失败| F
+    F --> O
 ```
 
-For development, run `npm run dev` and open `http://localhost:3000`. Dependency installation requires the npm registry or a complete local cache.
+完整交互见 [AI 决策时序图](docs/README.md#决策时序)。
 
-The clean-copy install, data generation, typecheck, lint and production build passed. The full `npm run check` failed at a missing offline source snapshot; later chained checks were not reached. HTTP verification was blocked by loopback `EPERM`, so no HTTP or visual acceptance is claimed. See [reproducibility](REPRODUCIBILITY.md). The complete synthetic application demo is now included: after installing dependencies, run `node scripts/export-demo.mjs` and follow [the demo steps](DEMO.md) in the new `.demo-app` directory. Production inputs are unchanged. The demo needs no model keys; HTTP verification remains blocked by loopback permissions.
+### 4. 把数据整理做成可重复执行的工程流程
 
-## Configuration and safety
+规格记录附带来源 URL、原文或整理摘要、核验日期，部分来源另有采集时间与内容哈希。图片按型号、配色、视角和地区登记；报价按配置、成色和观察日期登记。
 
-The build and offline checks do not need model credentials. If an authorized deployment uses the optional model-backed advisor, configure its provider key only in a private local or deployment environment (for example, an untracked `.env.local`); never commit secrets, `.env` files, user data, or paid evaluation results. With no model key, the advisor can use its rules fallback.
+采集、快照回放、分类校验、配置检查和回归脚本贯穿数据更新流程。图片采用同字节本地缓存，保留原始来源；列表向浏览器发送轻量摘要，在客户端完成筛选和分页。
 
-Production data includes dated public-price snapshots rather than live offers. Do not run collection or synchronization scripts against external services without reviewing their scope and obtaining the required authorization. Source URLs and hashes help trace records but do not prove factual accuracy or publication rights.
+## 数据规模
 
-## Data and known limitations
+按 2026-11-14 本地代码与统一数据统计：
 
-At the reviewed default-branch baseline, generation yields 991 source records and 926 catalog models, with 19,395 specification-field objects. See [data and material boundaries](DATA_BOUNDARIES.md) for field-level counts and review locations. The production catalog and image metadata remain partial. It does not claim every model, configuration, color, or year is covered. Price records are dated snapshots, primarily from publicly listed mainland China offers; second-hand prices are lightweight references, not current valuations. Missing values may remain blank.
+| 指标 | 数量 |
+| --- | ---: |
+| 目录型号 | **1,072** |
+| 底层设备／款式记录 | **1,137** |
+| 品牌／设备品类 | **12 / 5** |
+| 品牌与批次数据集 | **59** |
+| 人工确认的型号归并组 | **55** |
 
-The home page has a known timeline issue: its heading can identify one product series while the timeline entries include devices from other brands or series. The issue is deferred and was not fixed in this candidate. The home screenshot above shows this mismatch; it is not fixed in the candidate.
+![目录品类分布：手机609、手表160、平板154、笔记本117、手环32](docs/images/catalog-distribution.svg)
 
-The advisor's candidate limits and reference checks do not verify all natural-language claims. The trends view is descriptive and should not be used as a price forecast or investment advice. Product imagery, trademarks, data, quotations, external text, and dependencies may each have separate rights or notice requirements.
+数据集中收录 2016–2026 年的设备，按品牌、年份与品类持续补充。底层记录保存款式与来源，目录型号用于浏览和去重展示。
 
-## Tests, maintenance, and contributions
+## 技术实现
 
-Available checks include `npm run typecheck`, `npm run lint`, `npm run test:device-advisor`, and `npm run test:device-advisor-api`. These are code and mock/regression checks, not real-model quality measurements. Ensure the required historical evidence is available before running the broader `npm run check` suite.
+| 层次 | 技术与实现 |
+| --- | --- |
+| 页面与交互 | **Next.js 16 App Router、React 19、TypeScript、Tailwind CSS 4**；服务端页面与客户端交互组件分工 |
+| 数据层 | 本地 JSON 分库、清单驱动合并、型号归并、来源元数据、图片缓存与报价快照 |
+| 决策层 | 统一领域模型、通过／不满足／未知三态约束、多分支召回、配置与报价绑定校验 |
+| 模型层 | OpenAI / DeepSeek 工具调用适配，调用次数、上下文和超时控制，规则降级 |
+| 会话与安全 | 需求版本、数据快照、能力令牌、取消传播、请求体限制和进程内限流 |
+| 工程验证 | TypeScript、ESLint、Node.js 回归、离线快照回放、模型模拟及浏览器流程检查 |
+| 部署 | GitHub + Vercel，预览与正式版本分别发布 |
 
-Project-owned software and original technical documents in the scope list use MIT. Before contributing, confirm the maintainers' current contribution workflow and that you have rights to the material you provide. Data changes should include source, date, region, and configuration context; preserve unknowns rather than extrapolating. Image contributions need asset-specific author, source, and license evidence. Do not submit credentials, personal data, uncleared third-party originals, or paid API outputs.
+实现细节、模块入口与测试命令见 [技术文档](docs/README.md)。
 
-## License and rights
+## 本地运行
 
-The root [LICENSE](LICENSE) contains standard MIT with Copyright (c) 2026 LighthouseXy for project-owned software and original technical-document portions. It permits commercial use, modification and redistribution subject to its copyright/permission notice; no additional noncommercial condition is imposed on that scope.
+推荐 **Node.js 24、npm 11**，框架最低要求 Node.js 20.9。
 
-Third-party code, dependencies, fonts, photographs, screenshots, logos, production databases, quotations, audiovisual material and hardware retain their separate rights and notices. They are not automatically covered by project MIT. See [LICENSE_SCOPE.md](LICENSE_SCOPE.md), [LICENSE_SCOPE.json](LICENSE_SCOPE.json) and [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md) for actual remote paths and boundaries. The included original demo fixtures and scripts are explicitly MIT; see the updated scope inventory. Production databases and third-party materials retain separate rights.
+```bash
+git clone https://github.com/LighthouseXy/ai-device-evolution.git
+cd ai-device-evolution
+npm ci
+npm run dev
+```
+
+访问 [localhost:3000](http://localhost:3000)。设备浏览、参数对比和趋势页面可直接体验；顾问在缺少模型密钥时使用规则模式。显式使用规则模式：
+
+```bash
+OPENAI_API_KEY= DEEPSEEK_API_KEY= DEVICE_AGENT_MODE=rules npm run dev
+```
+
+接入模型时，在本地 `.env.local` 设置 `AI_PROVIDER` 与对应的 `OPENAI_API_KEY` 或 `DEEPSEEK_API_KEY`。模型名称可通过 `OPENAI_MODEL` / `DEEPSEEK_MODEL` 指定，密钥由服务端读取。详见 [模型配置](docs/README.md#模型配置)。
+
+## 当前进度
+
+- **版本同步**：设备库扩充、Decision Core 与 Agent 等开发实现待按阶段提交；在线演示随已发布版本更新。
+- **产品功能**：设备库、同品牌／跨品牌对比、趋势观察、配色图库和分区详情已实现；统一决策内核、多轮需求、条件试算和升级判断已接入代码。
+- **数据完善**：历史产品、部分规格、配置报价和精确配色／视角图片继续补齐。页面以“待补充”和证据状态呈现资料缺口；报价按观察日期展示。
+- **AI 验证**：工具闭环已有本地模拟与浏览器流程验证；真实供应商闭环和推荐质量仍待后续验收。当前推荐范围覆盖九个独立品牌入口，“其他”品牌组保留在设备库中供浏览。
+- **工程收口**：来源审计仍有索尼、Google 的字段与图片登记待处理；完整检查结果随相应数据修复更新。
+- **界面维护**：首页时间线的系列标题与节点归属待统一，见 [已知问题](docs/OPEN_SOURCE_KNOWN_ISSUES.md)。
+- **素材使用**：产品图、商标和来源内容的权利归各自权利人；引用与再分发按素材许可处理，公开发布前逐项核对适用条件。
+
+## 许可与复现
+
+原创软件代码及原创技术文档采用 [MIT 许可](LICENSE)，支持按许可条款使用、修改和再分发，并保留版权及许可声明。第三方素材与真实产品数据沿用各自权利及许可，详见 [许可范围](LICENSE_SCOPE.md)、[范围清单](LICENSE_SCOPE.json) 与 [第三方声明](THIRD_PARTY_NOTICES.md)。
+
+仓库提供 [隔离合成演示](DEMO.md)，用于运行完整应用流程。安装依赖后可通过 `node scripts/export-demo.mjs` 导出演示副本。默认分支的环境、命令和验证记录见 [复现说明](REPRODUCIBILITY.md)；数据与图片的范围见 [数据与素材说明](DATA_BOUNDARIES.md)。
+
+## 文档导航
+
+- [技术文档](docs/README.md)：架构、数据模型、AI 决策流程、性能设计和开发检查。
+- [字段字典](docs/field-dictionary.md)：设备规格、配置、价格及来源字段。
+- [来源管理](docs/apple-official-sources.md)：Apple 数据采集与来源维护。
+- [当前进度](#当前进度)：功能实现、数据完善与源码同步状态。
+- [开发记录](DEVELOPMENT_HISTORY.md) · [English history](DEVELOPMENT_HISTORY.en.md)。
+- [更多界面截图与来源](docs/screenshots/ai-device/README.md)。
+- [项目计划](docs/PROJECT_PLAN.md) · [功能拓展建议](docs/FUTURE_FEATURES.md)。

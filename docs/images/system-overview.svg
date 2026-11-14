@@ -1,0 +1,68 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="720" viewBox="0 0 1200 720" role="img" aria-labelledby="title description">
+  <title id="title">DeviceScope 产品与系统架构总览</title>
+  <desc id="description">品牌 JSON 分库、配置报价、图片来源经过统一目录、决策内核和模型工具循环，支撑设备库、产品对比、趋势观察与 AI 顾问四个入口。</desc>
+  <defs>
+    <marker id="arrow" markerWidth="8" markerHeight="8" refX="6" refY="4" orient="auto-start-reverse"><path d="M0 0L7 4L0 8" fill="none" stroke="#7b9685" stroke-width="1.5"/></marker>
+  </defs>
+  <rect width="1200" height="720" rx="24" fill="#f7f5ef"/>
+  <g font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Microsoft YaHei', sans-serif">
+    <text x="48" y="56" fill="#345d46" font-size="20" font-weight="600">数码观察站 · DeviceScope</text>
+    <text x="48" y="108" fill="#21372b" font-size="38" font-weight="600">一套设备资料，四个产品入口</text>
+    <text x="48" y="147" fill="#59675f" font-size="22">查参数 · 比产品 · 看演进 · 选设备</text>
+
+    <g fill="#657369" font-size="21">
+      <text x="48" y="244">产品体验</text>
+      <text x="48" y="417">统一服务</text>
+      <text x="48" y="610">数据基础</text>
+    </g>
+    <g fill="#ffffff" stroke="#d8e1d8" stroke-width="1.5">
+      <rect x="200" y="196" width="216" height="108" rx="16"/>
+      <rect x="440" y="196" width="216" height="108" rx="16"/>
+      <rect x="680" y="196" width="216" height="108" rx="16"/>
+      <rect x="920" y="196" width="216" height="108" rx="16"/>
+    </g>
+    <g fill="#274c35" font-size="27" font-weight="600" text-anchor="middle">
+      <text x="308" y="240">设备库</text>
+      <text x="548" y="240">产品对比</text>
+      <text x="788" y="240">趋势观察</text>
+      <text x="1028" y="240">AI 顾问</text>
+    </g>
+    <g fill="#657369" font-size="19" text-anchor="middle">
+      <text x="308" y="276">筛选 · 参数 · 配色</text>
+      <text x="548" y="276">同品牌 · 跨品牌</text>
+      <text x="788" y="276">系列 · 指标 · 代际</text>
+      <text x="1028" y="276">需求 · 候选 · 取舍</text>
+    </g>
+
+    <g fill="none" stroke="#7b9685" stroke-width="1.5">
+      <path d="M668 364V334H308V308" marker-end="url(#arrow)"/>
+      <path d="M548 334V308" marker-end="url(#arrow)"/>
+      <path d="M668 334H1028V308" marker-end="url(#arrow)"/>
+      <path d="M788 334V308" marker-end="url(#arrow)"/>
+    </g>
+    <rect x="200" y="366" width="936" height="130" rx="16" fill="#e8f0e9" stroke="#b5c9b9" stroke-width="1.5"/>
+    <g stroke="#bed0c2" stroke-width="1"><line x1="512" y1="389" x2="512" y2="474"/><line x1="824" y1="389" x2="824" y2="474"/></g>
+    <g fill="#274c35" font-size="26" font-weight="600" text-anchor="middle">
+      <text x="356" y="414">统一设备目录</text>
+      <text x="668" y="414">Decision Core</text>
+      <text x="980" y="414">模型工具循环</text>
+    </g>
+    <g fill="#52675a" font-size="19" text-anchor="middle">
+      <text x="356" y="452">型号归并 · 轻量展示</text>
+      <text x="668" y="452">条件评估 · 配置与报价绑定</text>
+      <text x="980" y="452">查证据 · 比较 · 引用校验</text>
+    </g>
+    <path d="M668 548V500" fill="none" stroke="#7b9685" stroke-width="1.5" marker-end="url(#arrow)"/>
+    <rect x="200" y="550" width="936" height="122" rx="16" fill="#ffffff" stroke="#d8e1d8" stroke-width="1.5"/>
+    <g fill="#344a3b" font-size="24" font-weight="500" text-anchor="middle">
+      <text x="356" y="597">品牌 JSON 分库</text>
+      <text x="668" y="597">具体配置与报价快照</text>
+      <text x="980" y="597">图片、配色与来源</text>
+    </g>
+    <g fill="#657369" font-size="19" text-anchor="middle">
+      <text x="356" y="634">清单构建 · 批次更新</text>
+      <text x="668" y="634">地区 · 成色 · 观察日期</text>
+      <text x="980" y="634">原文 · 视角 · 内容哈希</text>
+    </g>
+  </g>
+</svg>
