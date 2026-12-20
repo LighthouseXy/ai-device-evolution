@@ -1,22 +1,10 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-label="数码观察站">
-  <defs>
-    <linearGradient id="paper" x1="0%" y1="0%" x2="100%" y2="100%">
-      <stop offset="0%" stop-color="#FAF7F0"/>
-      <stop offset="100%" stop-color="#EFE7D9"/>
-    </linearGradient>
-    <linearGradient id="ring" x1="0%" y1="0%" x2="100%" y2="100%">
-      <stop offset="0%" stop-color="#2D5A3D"/>
-      <stop offset="100%" stop-color="#1A3A28"/>
-    </linearGradient>
-  </defs>
-
-  <circle cx="256" cy="256" r="232" fill="url(#paper)" />
-  <circle cx="256" cy="256" r="176" fill="none" stroke="url(#ring)" stroke-width="24"/>
-  <circle cx="256" cy="256" r="118" fill="#FFFFFF" opacity="0.72"/>
-
-  <path d="M170 258c0-47 39-86 86-86s86 39 86 86-39 86-86 86-86-39-86-86Z" fill="none" stroke="#D4922A" stroke-width="18" opacity="0.92"/>
-  <path d="M222 212h68a18 18 0 0 1 18 18v52a18 18 0 0 1-18 18h-68a18 18 0 0 1-18-18v-52a18 18 0 0 1 18-18Z" fill="#2D5A3D"/>
-  <path d="M240 176v18M272 176v18M240 318v18M272 318v18M184 240h18M184 272h18M310 240h18M310 272h18" stroke="#2D5A3D" stroke-linecap="round" stroke-width="10"/>
-  <circle cx="256" cy="258" r="10" fill="#E8A838"/>
-  <circle cx="256" cy="258" r="176" fill="none" stroke="#FFFFFF" stroke-opacity="0.38" stroke-width="2"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 36 36" fill="none" color="#14584b" role="img" aria-label="数码观察站">
+  <style>
+    @media (prefers-color-scheme: dark) {
+      :root { color: #92d2be; }
+    }
+  </style>
+  <circle cx="18" cy="19" r="15" stroke="currentColor" stroke-width="2.9"/>
+  <path d="M18 1.2v8.3" stroke="currentColor" stroke-width="2.9" stroke-linecap="round"/>
+  <circle cx="18" cy="19" r="4.4" fill="#e58c37"/>
 </svg>
