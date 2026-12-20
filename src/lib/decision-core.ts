@@ -36,6 +36,10 @@ export function resolveDecisionIntent(input: DeviceAdvisorInput): DeviceAdvisorI
     const key = /内存/.test(match[3]) ? "minMemoryGb" : "minStorageGb";
     inferredCapacity[key] = Math.max(inferredCapacity[key] ?? 0, Number(match[1]) * (/^T/i.test(match[2]) ? 1024 : 1));
   }
+  for (const match of text.matchAll(/(运行内存|内存|存储|硬盘)\s*(?:至少|最低|不低于)\s*(\d+(?:\.\d+)?)\s*(GB|TB|G|T)/gi)) {
+    const key = /内存/.test(match[1]) ? "minMemoryGb" : "minStorageGb";
+    inferredCapacity[key] = Math.max(inferredCapacity[key] ?? 0, Number(match[2]) * (/^T/i.test(match[3]) ? 1024 : 1));
+  }
   // Explicit fields include later corrections; old intent text must not restore a superseded requirement.
   for (const key of ["minMemoryGb", "minStorageGb"] as const) if (next[key] === undefined && inferredCapacity[key] !== undefined) next[key] = inferredCapacity[key];
   return next;
@@ -78,8 +82,15 @@ export function assessDecisionConstraints(input: DeviceAdvisorInput, device: Dec
   add("category", !input.category || input.category === "all" || input.category === device.category ? "pass" : "fail", `目录分类：${device.category}`);
   if (input.requiredBrands?.length) add("brand", input.requiredBrands.some(brand => fold(brand) === fold(device.brand)) ? "pass" : "fail", `品牌要求：${input.requiredBrands.join(" / ")}`);
   if (input.excludedDeviceIds?.length) add("excluded", variant.legacyIds.some(id => input.excludedDeviceIds!.includes(id)) || input.excludedDeviceIds.includes(device.id) ? "fail" : "pass", "用户排除清单");
-  for (const [key, requested, value] of [["memory", input.minMemoryGb, capacity(variant.exactConfiguration?.memory)], ["storage", input.minStorageGb, capacity(variant.exactConfiguration?.storage)]] as const) {
+  for (const [key, requested] of [["memory", input.minMemoryGb], ["storage", input.minStorageGb]] as const) {
     if (requested) {
+      const value = capacity(variant.exactConfiguration?.[key]);
+      const quoted = capacity(offer?.configuration?.[key]);
+      // 报价本身低于下限时排除该配置。报价符合下限仍需独立配置证据才能确认满足。
+      if (quoted !== null && quoted < requested) {
+        add(key, "fail", `报价配置 ${quoted}GB，低于要求的 ${requested}GB`, claims.filter(claim => claim.id === offer?.claimId));
+        continue;
+      }
       const known = value !== null && variant.identityStatus === "exact" && configurationEvidence.length > 0;
       add(key, !known ? "unknown" : value >= requested ? "pass" : "fail", !known ? "缺少确切配置组合的直接证据" : `对应配置 ${value}GB；要求至少 ${requested}GB`, configurationEvidence);
     }
@@ -125,7 +136,7 @@ export function assessDecisionConstraints(input: DeviceAdvisorInput, device: Dec
 function priceDescription(offer: OfferSnapshot | undefined, variant: CanonicalVariant) {
   const config = variant.exactConfiguration;
   const label = config ? config.description ?? [config.memory, config.storage].filter(Boolean).join(" + ") : "配置待核验";
-  if (!offer) return `暂无对应成色报价 · ${label}`;
+  if (!offer) return `暂无对应配置和成色的报价 · ${label}`;
   const condition = { new: "全新", used: "二手", refurbished: "翻新", unknown: "成色未知" }[offer.condition];
   return `${offer.stale ? "历史" : "已记录"}${condition}${isEstimatedOffer(offer) ? "预估" : ""}商品价 ¥${offer.itemPrice.amount}（${offer.observedAt?.slice(0, 10) ?? "时间未知"}；${offer.stale ? "需刷新；" : ""}到手费用及库存待核验） · ${offer.configurationText || label}${variant.identityStatus === "unresolved" ? "；完整配置尚待核验" : ""}`;
 }

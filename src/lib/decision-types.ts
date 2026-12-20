@@ -7,7 +7,7 @@ export type EvidenceGap = { id: string; deviceId?: string; predicate: string; re
 export type DecisionCandidate = {
   deviceId: string; variantId: string; model: string; brand: string;
   offerId?: string; priceText: string;
-  constraintResults: ConstraintResult[]; claimIds: string[];
+  constraintResults: ConstraintResult[]; claimIds: string[]; rationaleClaimIds?: string[];
   retrieval: { relevance: number; branches: string[]; reasons: string[] };
   utility: { score: number; dimensions: Record<string, number>; basis: string[] };
   evidenceQuality: { supported: number; missing: number; conflicting: number };

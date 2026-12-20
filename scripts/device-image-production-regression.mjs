@@ -22,6 +22,21 @@ for (const { id } of catalogDevicesFlat) {
     return value;
   });
 }
-assert.deepEqual(missing, ["samsung-galaxy-watch5-40-2022"]);
+assert.deepEqual(missing, []);
+const watchId = "samsung-galaxy-watch5-40-2022";
+const watch = getDeviceImage(watchId);
+assert.equal(watch.sku, "SM-R900NZAACHC");
+assert.equal(watch.region, "cn");
+assert.equal(watch.name, "哥特太空");
+assert.equal(new URL(watch.url).hostname, "images.samsung.com.cn");
+assert.match(watch.sourceUrl, /watch5-40mm-graphite-bluetooth-sm-r900nzaachc/);
+const watchColors = getDeviceDisplayGallery(watchId).colors;
+assert.equal(watchColors.find(color => color.name === watch.name)?.image?.url, watch.url);
+for (const [name, sku] of [["哥特太空", "SM-R900NZAACHC"], ["繁樱花园", "SM-R900NZDACHC"], ["幽紫秘境", "SM-R900NZSACHC"]]) {
+  const color = watchColors.find(color => color.name === name)?.image;
+  assert.equal(color.sku, sku);
+  assert.ok(color.url.includes(sku.toLowerCase()));
+  assert.ok(color.sourceUrl.includes(sku.toLowerCase()));
+}
 assert.equal(colors, 476);
 console.log({ models: catalogDevicesFlat.length, colors, missing });

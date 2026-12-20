@@ -5,7 +5,7 @@ import Icon from "./studio/Icon";
 import CurrentDevice from "./studio/CurrentDevice";
 import { useSearchParams } from "next/navigation";
 import { advisorStateKey, handoffKey, type AdvisorHandoff } from "@/lib/advisor-handoff";
-import { type FormEvent, type ReactNode, useMemo, useState, useRef } from "react";
+import { type FormEvent, type ReactNode, useEffect, useMemo, useState, useRef } from "react";
 import {
   categoryLabels,
   type DeviceCategory,
@@ -29,8 +29,22 @@ const UpgradeExplanation = dynamic(() => import("@/components/DecisionEvidence")
 type DeviceAdvisorPanelProps = {
   initialCategory: DeviceCategory;
   categories: DeviceCategory[];
-  deviceIndex?: string;
 };
+
+type AdvisorDevice = DeviceChoice & { category: DeviceCategory };
+let pendingDevices: Promise<AdvisorDevice[]> | undefined;
+
+function loadDevices() {
+  pendingDevices ??= fetch("/advisor/models").then(async response => {
+    if (!response.ok) throw new Error("无法读取机型");
+    const rows: [string, DeviceCategory, string][] = await response.json();
+    return rows.map(([id, category, label]) => ({ id, category, label }));
+  }).catch(error => {
+    pendingDevices = undefined;
+    throw error;
+  });
+  return pendingDevices;
+}
 
 const conditionPreferenceOptions = [
   { value: "new_only", label: "只看全新" },
@@ -117,6 +131,7 @@ function getReadableAdvisorError(status: number, payload: { error?: string } | n
   const text = payload?.error ?? "";
 
   if (status === 413) return "请求或结果过大，请缩小品类或精简输入后重试。";
+  if (status === 409) return "当前需求已经更新，请按最新结果重新调整。";
   if (status === 429) return "操作频率较高，请稍后再试。";
   if (status === 410 || status === 404) return "会话已过期，请按当前条件重新开始。";
   if (status === 400) {
@@ -141,7 +156,7 @@ function snapshotValue(key: string, value: unknown): string {
     return `${budget.min ?? "未设下限"} – ${budget.max ?? "未设上限"} ${budget.currency ?? "CNY"}`;
   }
   if (Array.isArray(value)) return value.join("、");
-  const labels: Record<string, string> = { ...categoryLabels, all: "全品类", new_only: "只看全新", used_ok: "接受二手", refurbished_ok: "接受翻新", balanced: "均衡", high: "优先续航", any: "不限", upgrade: "升级", replace: "替换", first_device: "首次购买" };
+  const labels: Record<string, string> = { ...categoryLabels, CN: "中国大陆", portable: "便携", camera: "拍照", performance: "性能", battery: "续航", screen: "屏幕", storage: "存储", usb_c: "USB-C", all: "全品类", new_only: "只看全新", used_ok: "接受二手", refurbished_ok: "接受翻新", balanced: "均衡", high: "优先续航", any: "不限", upgrade: "升级", replace: "替换", first_device: "首次购买" };
   return labels[String(value)] ?? String(value);
 }
 
@@ -155,7 +170,7 @@ export default function DeviceAdvisorPanel(props: DeviceAdvisorPanelProps) {
     upgrade={(task?.intent ?? mode) === "upgrade"} missing={Boolean(token && !task)} />;
 }
 
-function AdvisorForm({ initialCategory, categories, deviceIndex = "[]", scope, task, setTask, upgrade: initialUpgrade, missing }: DeviceAdvisorPanelProps & {
+function AdvisorForm({ initialCategory, categories, scope, task, setTask, upgrade: initialUpgrade, missing }: DeviceAdvisorPanelProps & {
   scope: string; task: AdvisorHandoff | null; setTask: (value: AdvisorHandoff | null) => void;
   upgrade: boolean; missing: boolean;
 }) {
@@ -173,28 +188,64 @@ function AdvisorForm({ initialCategory, categories, deviceIndex = "[]", scope, t
   const [batteryPriority, setBatteryPriority] = useSessionState<(typeof batteryPriorityOptions)[number]["value"]>(scoped("advisor:v1:battery"), "balanced");
   const [useCasesText, setUseCasesText] = useSessionState(scoped("advisor:v1:useCases"), "");
   const [intent, setIntent] = useSessionState(scoped("advisor:v1:intent"), task?.query ?? "");
-  // 导航切换保留进行中的请求状态，但刷新后不能恢复一个已失效的请求。
+  const [filters, setFilters] = useSessionState<Partial<DeviceAdvisorInput>>(scoped("advisor:filters"), {});
   const [loading, setLoading] = useState(false);
-  const [error, setError] = useSessionState(scoped("advisor:v1:error"), "");
+  const [error, setError] = useState("");
+  const [closing, setClosing] = useState(false);
   const [result, setResult] = useSessionState<DeviceAdvisorOutput | null>(scoped(ADVISOR_RESULT_CACHE_KEY), null);
-  const [activeSession, setActiveSession] = useState<{ id: string; token: string; revision: number } | null>(null);
+  // 站内切换保留追问能力，刷新后只恢复不含令牌的结果。
+  const [activeSession, setActiveSession] = useSessionState<{ id: string; token: string; revision: number } | null>(
+    scoped("advisor:live"), null, { persist: false });
+  const panelRef = useRef<HTMLElement>(null);
+  const revealResult = () => requestAnimationFrame(() => {
+    if (panelRef.current?.isConnected) {
+      window.scrollTo({ top: 0, behavior: "instant" });
+      panelRef.current.querySelector<HTMLElement>(".advisor-receipt")?.focus({ preventScroll: true });
+    }
+  });
   const [followUp, setFollowUp] = useState("");
   const [needsClarification, setNeedsClarification] = useState("");
 
   const requestController = useRef<AbortController | null>(null);
 
-  const needsDevices = upgrade || Boolean(result || task?.items.length);
-  const devices = useMemo(() => {
-    if (!needsDevices) return [];
-    const index: [string, DeviceCategory, string][] = JSON.parse(deviceIndex);
-    return index.map(([id, category, label]): DeviceChoice & {category: DeviceCategory} => ({ id, category, label }));
-  }, [deviceIndex, needsDevices]);
+  const needsDevices = upgrade || loading || Boolean(result || task?.items.length);
+  const [devices, setDevices] = useState<AdvisorDevice[]>([]);
+  const [listFailed, setListFailed] = useState(false);
+  useEffect(() => {
+    if (!needsDevices || devices.length || listFailed) return;
+    let cancelled = false;
+    void loadDevices().then(list => { if (!cancelled) setDevices(list); }, () => { if (!cancelled) setListFailed(true); });
+    return () => { cancelled = true; };
+  }, [devices.length, needsDevices, listFailed]);
   const deviceNames = useMemo(() => new Map(devices.map(device => [device.id,device])), [devices]);
   const deviceLabel = (id: string) => deviceNames.get(id)?.label ?? id;
   const itemLabel = (item: AdvisorHandoff["items"][number]) => [deviceLabel(item.id), item.storage, item.color].filter(Boolean).join(" · ");
   const historical = Boolean(result && !activeSession);
   const confirmedInput = result?.decision?.input;
 
+  const editRequirements = () => {
+    if (confirmedInput) {
+      const { budget, category, conditionPreference, batteryPriority, useCases, currentDeviceIds } = confirmedInput;
+      if (typeof budget === "object") {
+        if (budget.min !== undefined) setBudgetMin(budget.min);
+        if (budget.max !== undefined) setBudgetMax(budget.max);
+      }
+      if (category) setCategory(category);
+      if (conditionPreference) setConditionPreference(conditionPreference);
+      if (batteryPriority) setBatteryPriority(batteryPriority);
+      if (currentDeviceIds?.[0]) setCurrentId(currentDeviceIds[0]);
+      if (confirmedInput.replacementIntent === "upgrade") setMode(true);
+      setUseCasesText(Array.isArray(useCases) ? useCases.join(" / ") : useCases ?? "");
+      const extras = ["market", "requiredBrands", "requiredSoftware", "excludedDeviceIds", "minMemoryGb", "minStorageGb",
+        "maxWeightGrams", "interfaceNeed", "performancePreference"];
+      setFilters(Object.fromEntries(Object.entries(confirmedInput).filter(([key, value]) =>
+        extras.includes(key) && value !== undefined && (!Array.isArray(value) || value.length))));
+    }
+    void closeSession();
+    setResult(null);
+    setError("");
+  };
+  const budgetScale = Math.max(30000, budgetMax);
   const budgetPreview = `¥${formatBudgetAmount(budgetMin)} - ¥${formatBudgetAmount(budgetMax)}`;
   const clearError = () => {
     if (error) {
@@ -212,16 +263,31 @@ function AdvisorForm({ initialCategory, categories, deviceIndex = "[]", scope, t
     clearError();
     setUseCasesText((current) => toggleUseCaseSuggestion(current, suggestion));
   };
-  const closeSession = async (session: { id: string; token: string } | null = activeSession) => {
-    if (session) {
-      await fetch(`/api/decisions/${encodeURIComponent(session.id)}`, {
-        method: "DELETE",
-        headers: { Authorization: `Bearer ${session.token}` },
-      }).catch(() => undefined);
+  const closeSession = async (session: { id: string; token: string } | null = activeSession, confirm = false) => {
+    if (!session) return;
+    const discard = () => {
+      setActiveSession(previous => previous?.id === session.id ? null : previous);
+      setFollowUp("");
+      setNeedsClarification("");
+    };
+    if (confirm) { setClosing(true); setError(""); }
+    else discard();
+    try {
+      const response = await fetch(`/api/decisions/${encodeURIComponent(session.id)}`, {
+        method: "DELETE", signal: AbortSignal.timeout(10000),
+        headers: { Authorization: `Bearer ${session.token}`, "X-Decision-View": "advisor" },
+      });
+      if (response.status !== 404 && response.status !== 410) {
+        if (!response.ok) throw new Error();
+        const { session: ended } = await response.json();
+        if (ended?.id !== session.id || ended.status !== "cancelled") throw new Error();
+      }
+      if (confirm) discard();
+    } catch {
+      if (confirm) { setError("未能确认会话已结束，请重试。"); revealResult(); }
+    } finally {
+      if (confirm) setClosing(false);
     }
-    if (activeSession?.id === session?.id) setActiveSession(null);
-    setFollowUp("");
-    setNeedsClarification("");
   };
   const startSession = async (input: DeviceAdvisorInput) => {
     if (loading) return;
@@ -235,7 +301,7 @@ function AdvisorForm({ initialCategory, categories, deviceIndex = "[]", scope, t
     setResult(null);
 
     try {
-      await closeSession(previousSession);
+      if (previousSession) void closeSession(previousSession);
       const response = await fetch("/api/decisions", {
         method: "POST",
         headers: {
@@ -262,10 +328,12 @@ function AdvisorForm({ initialCategory, categories, deviceIndex = "[]", scope, t
     } finally {
       if (requestController.current === controller) requestController.current = null;
       setLoading(false);
+      revealResult();
     }
   };
   const clearTask = () => {
     setTask(null);
+    setFilters({});
     setBudgetMin(3000);
     setBudgetMax(10000);
     setCategory(initialCategory);
@@ -283,6 +351,7 @@ function AdvisorForm({ initialCategory, categories, deviceIndex = "[]", scope, t
     event.preventDefault();
     if (upgrade && !currentId || onlySelected && !items.length) return;
     await startSession({
+      ...filters,
       ...(items.length ? { comparisonItems: items, onlySelected } : {}),
       ...(upgrade ? { replacementIntent: "upgrade", currentDeviceIds: [currentId] } : {}),
       budget: { min: budgetMin, max: budgetMax, currency: "CNY" }, category,
@@ -295,7 +364,7 @@ function AdvisorForm({ initialCategory, categories, deviceIndex = "[]", scope, t
 
   const continueSession = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
-    if (!activeSession || !followUp.trim()) return;
+    if (!activeSession || loading || closing || !followUp.trim()) return;
     const controller = new AbortController(); requestController.current = controller;
     setLoading(true);
     setError("");
@@ -311,7 +380,7 @@ function AdvisorForm({ initialCategory, categories, deviceIndex = "[]", scope, t
         session?: { id?: string; revision?: number };
         advisor?: DeviceAdvisorOutput;
       } | null;
-      if (!response.ok || !payload?.session?.id || !Number.isInteger(payload.session.revision) || !payload.advisor) {
+      if (!response.ok || payload?.session?.id !== activeSession.id || !Number.isInteger(payload.session.revision) || !payload.advisor) {
         if (response.status === 404 || response.status === 410) setActiveSession(null);
         throw new Error(getReadableAdvisorError(response.status, payload));
       }
@@ -324,6 +393,7 @@ function AdvisorForm({ initialCategory, categories, deviceIndex = "[]", scope, t
     } finally {
       if (requestController.current === controller) requestController.current = null;
       setLoading(false);
+      revealResult();
     }
   };
 
@@ -337,14 +407,18 @@ function AdvisorForm({ initialCategory, categories, deviceIndex = "[]", scope, t
         body: JSON.stringify({ expectedRevision: activeSession.revision, patch }), signal: controller.signal,
       });
       const payload = await response.json();
-      if (!response.ok || payload.session?.id !== activeSession.id || !Number.isInteger(payload.session?.revision) || !payload.advisor) throw new Error(getReadableAdvisorError(response.status, payload));
+      if (!response.ok || payload.session?.id !== activeSession.id || !Number.isInteger(payload.session?.revision) || !payload.advisor) {
+        if (response.status === 404 || response.status === 410) setActiveSession(null);
+        throw new Error(getReadableAdvisorError(response.status, payload));
+      }
       setActiveSession({ ...activeSession, revision: payload.session.revision }); setResult(payload.advisor); setNeedsClarification("");
     } catch (cause) { setError(cause instanceof Error ? cause.message : "需求更新失败"); }
-    finally { if (requestController.current === controller) requestController.current = null; setLoading(false); }
+    finally { if (requestController.current === controller) requestController.current = null; setLoading(false); revealResult(); }
   };
 
   return (
-    <section className={"advisor-panel" + (result ? " has-result" : "")}>
+    <section ref={panelRef} className={"advisor-panel" + (result ? " has-result" : "")}>
+      {listFailed && needsDevices && <p role="alert">机型列表加载失败。<button type="button" className="reset" onClick={() => setListFailed(false)}>重新加载</button></p>}
       {!result && <form className="advisor-form" onSubmit={submit}>
         <p className="sr-only" aria-live="polite" aria-atomic="true">{statusText}</p>
         <fieldset disabled={loading} aria-busy={loading}>
@@ -361,7 +435,8 @@ function AdvisorForm({ initialCategory, categories, deviceIndex = "[]", scope, t
           </div>}
           {onlySelected && !items.length && <p role="alert">请清除转入资料或返回对比页添加候选。</p>}
           <div className={"advisor-equipment" + (upgrade ? " with-current" : "")}>
-            {upgrade && <CurrentDevice key={category} devices={devices} category={category} current={currentId} onChange={id => {
+            {upgrade && !devices.length && !listFailed && <p role="status">正在载入机型…</p>}
+            {upgrade && devices.length > 0 && <CurrentDevice key={category} devices={devices} category={category} current={currentId} onChange={id => {
               clearError(); setCurrentId(id);
             }}/>}
             <label>
@@ -385,16 +460,23 @@ function AdvisorForm({ initialCategory, categories, deviceIndex = "[]", scope, t
             </div>
           </div>
 
+          {Object.keys(filters).length > 0 && <div className="advisor-cases" role="group" aria-label="保留的筛选条件">
+            {Object.entries(filters).map(([key, value]) => {
+              const label = snapshotLabels[key] + " " + snapshotValue(key, value);
+              return <button key={key} type="button" aria-label={"移除" + label} onClick={() =>
+                setFilters(current => Object.fromEntries(Object.entries(current).filter(([name]) => name !== key)))}>{label} ×</button>;
+            })}
+          </div>}
           <div className="advisor-budget">
             <div><FieldLabel>预算区间</FieldLabel><output aria-live="polite">{budgetPreview}</output></div>
             <div className="relative h-8" role="group" aria-label="预算上下限">
               <div className="budget-track" aria-hidden="true">
-                <span style={{ left: budgetMin / 300 + "%", right: 100 - budgetMax / 300 + "%" }}/>
+                <span style={{ left: 100 * budgetMin / budgetScale + "%", right: 100 - 100 * budgetMax / budgetScale + "%" }}/>
               </div>
               <input className={"advisor-budget-range " + (budgetMin > 28500 ? "z-30" : "z-20")} type="range"
-                min="0" max="30000" step="500" value={budgetMin} aria-label="预算下限" aria-valuetext={budgetMin + " 元"}
+                min="0" max={budgetScale} step="500" value={budgetMin} aria-label="预算下限" aria-valuetext={budgetMin + " 元"}
                 onChange={event => { clearError(); setBudgetMin(Math.min(Number(event.target.value), budgetMax)); }}/>
-              <input className="advisor-budget-range z-20" type="range" min="0" max="30000" step="500"
+              <input className="advisor-budget-range z-20" type="range" min="0" max={budgetScale} step="500"
                 value={budgetMax} aria-label="预算上限" aria-valuetext={budgetMax + " 元"}
                 onChange={event => { clearError(); setBudgetMax(Math.max(Number(event.target.value), budgetMin)); }}/>
             </div>
@@ -415,23 +497,26 @@ function AdvisorForm({ initialCategory, categories, deviceIndex = "[]", scope, t
           </details>
           <div className="advisor-submit">
             {!task?.items.length && (task?.query || task?.currentId) && <button type="button" className="reset" onClick={clearTask}>清除转入资料</button>}
-            <button className="action-primary" type="submit" disabled={loading || (upgrade && !currentId) || (onlySelected && !items.length)} aria-busy={loading}>
+            <button className="action-primary" type="submit" disabled={loading || (upgrade && (!currentId || !devices.length)) || (onlySelected && !items.length)} aria-busy={loading}>
               <Icon name="spark" size={18}/>{loading ? "生成中…" : upgrade ? "确认评估换机" : "生成推荐"}
             </button>
           </div>
         </fieldset>
       </form>}
 
-      {result && <div className="advisor-receipt">
+      {result && <div className="advisor-receipt" tabIndex={-1}>
         <span>{historical ? "历史结果 · 只读快照" : "当前会话结果"}</span>
-        <button type="button" className="reset" disabled={loading} onClick={() => { void closeSession(); setResult(null); setError(""); }}>修改需求</button>
+        <div className="flex gap-4">
+          {activeSession && <button type="button" className="reset" disabled={loading} onClick={() => document.getElementById("advisor-followup")?.focus()}>补充条件 ↓</button>}
+          <button type="button" className="reset" disabled={loading || closing} onClick={editRequirements}>修改需求</button>
+        </div>
       </div>}
       {(loading || error || result) && <DeviceAdvisorResult loading={loading} error={error} result={result} devices={deviceNames}/>}
       {result && <section className="advisor-proof text-sm leading-6" aria-label="结果对应需求">
-        {result.decision?.assessment && <div className="mb-4 space-y-2 rounded-xl bg-[var(--surface-strong)] p-4">
-          <h2 className="font-semibold">换机评估</h2>
+        {result.decision?.assessment && <details className="advisor-fold">
+          <summary>完整换机评估</summary>
           <UpgradeExplanation result={{ ...result.decision.assessment, decision: result.decision }} label={deviceLabel} />
-        </div>}
+        </details>}
         <details className="advisor-snapshot"><summary>查看本次需求与条件</summary>
         <p>{historical ? "恢复的结果可按原条件重新开始。" : "继续调整与比较均基于下方已确认条件。"}
           {result.decision && ` 结果需求版本 ${result.decision.intentRevision}。`}</p>
@@ -443,7 +528,7 @@ function AdvisorForm({ initialCategory, categories, deviceIndex = "[]", scope, t
         </details>
         <div className="mt-3 flex flex-wrap gap-2">
           {historical && confirmedInput && <button type="button" disabled={loading} className="rounded-lg border px-3 py-2 disabled:opacity-60" onClick={restartSnapshot}>按这些条件重新开始</button>}
-          <button type="button" disabled={loading} className="rounded-lg border px-3 py-2 disabled:opacity-60" onClick={clearTask}>{task?.items.length || task?.currentId || task?.query ? "清除转入资料" : "重新填写需求"}</button>
+          <button type="button" disabled={loading || closing} className="rounded-lg border px-3 py-2 disabled:opacity-60" onClick={clearTask}>{task?.items.length || task?.currentId || task?.query ? "清除转入资料" : "重新填写需求"}</button>
         </div>
       </section>}
 
@@ -451,21 +536,21 @@ function AdvisorForm({ initialCategory, categories, deviceIndex = "[]", scope, t
         {needsClarification && <p className="mb-3 rounded-lg border border-[#FDE68A] bg-[#FFFBEB] p-3 text-sm leading-6 text-[#92400E]" role="status">{needsClarification}</p>}
         <label className="block">
           <FieldLabel>继续调整</FieldLabel>
-          <textarea className={textAreaClassName} value={followUp} onChange={event => { setFollowUp(event.target.value); setNeedsClarification(""); }}
-            placeholder="例如：只看 Google 品牌，或预算上限增加 1000 元" maxLength={500} disabled={loading} />
+          <textarea id="advisor-followup" className={textAreaClassName} value={followUp} onChange={event => { setFollowUp(event.target.value); setNeedsClarification(""); }}
+            placeholder="例如，只看苹果，存储至少 256GB" maxLength={500} disabled={loading || closing} />
         </label>
         <div className="mt-3 flex flex-wrap justify-end gap-2">
           <button type="button" className="inline-flex h-9 items-center rounded-lg border border-[var(--border-strong)] px-3 text-sm text-[var(--text)] disabled:opacity-60"
-            disabled={loading} onClick={() => { void closeSession(); }}>结束会话</button>
+            disabled={loading || closing} onClick={() => { void closeSession(activeSession, true); }}>{closing ? "结束中…" : "结束会话"}</button>
           <button type="submit" className="inline-flex h-9 items-center rounded-lg bg-[var(--primary)] px-3 text-sm font-medium text-[var(--on-primary)] disabled:opacity-60"
-            disabled={loading || !followUp.trim()}>{loading ? "更新中..." : "继续调整"}</button>
+            disabled={loading || closing || !followUp.trim()}>{loading ? "更新中..." : "继续调整"}</button>
         </div>
       </form>}
 
       {loading && <div className="px-4 pb-3"><button type="button" className="rounded-lg border px-3 py-2 text-sm" onClick={() => requestController.current?.abort()}>停止本次决策</button></div>}
-      {activeSession && !loading && result?.decision && devices.length > 0 && <DecisionAdvancedPanel key={`advanced:${activeSession.id}:${activeSession.revision}`}
+      {activeSession && !loading && !closing && result?.decision && devices.length > 0 && <DecisionAdvancedPanel key={`advanced:${activeSession.id}:${activeSession.revision}`}
         session={activeSession} decision={result.decision} devices={devices} onApply={applyAdvanced} />}
-      {activeSession && !loading && result?.decision && <DecisionResearchPanel key={`${activeSession.id}:${activeSession.revision}`}
+      {activeSession && !loading && !closing && result?.decision && <DecisionResearchPanel key={`${activeSession.id}:${activeSession.revision}`}
         session={activeSession} sources={result.decision.sources} />}
     </section>
   );

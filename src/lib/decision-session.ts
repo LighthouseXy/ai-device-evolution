@@ -1,3 +1,4 @@
+import { loadDecision, storeDecision, decisionCacheEnabled } from "@/lib/decision-runtime-cache";
 import { assessCurrentDeviceUpgrade } from "@/lib/decision-advanced";
 import { RECOMMENDATION_POLICY_VERSION } from "@/lib/recommendation-eligibility";
 import { createHash, randomBytes, randomUUID, timingSafeEqual } from "node:crypto";
@@ -115,7 +116,27 @@ export function applyDecisionPatch(current: DeviceAdvisorInput, rawPatch: unknow
 /** Deliberately recognizes a few clear corrections; unsupported text asks for clarification. */
 export function parseDecisionPatch(text: unknown, current: DeviceAdvisorInput): ParsedPatch {
   if (typeof text !== "string" || !text.trim() || text.length > 500) return { needsClarification: "请说明要调整的条件。" };
-  const value = text.trim();
+  const value = text.trim().replace(/[。！!]+$/, "");
+  const parts = value.split(/\s*(?:[，,；;。\n]|并且|同时)\s*/).filter(Boolean);
+  if (parts.length > 1) {
+    const patch: Partial<DeviceAdvisorInput> = {};
+    for (const part of parts) {
+      const change = parseDecisionPatch(part, current).patch;
+      if (!change || Object.keys(change).some(key => !["budget", "requiredBrands", "minStorageGb", "minMemoryGb"].includes(key) || key in patch)) {
+        return { needsClarification: "请分开说明有冲突或需要确认的条件。" };
+      }
+      Object.assign(patch, change);
+    }
+    return { patch };
+  }
+  const ceiling = value.match(/^(?:预算(?:上限)?|上限)\s*(?:改为|改成|调整到|设为|降到|提高到|不超过|最多|为|是)?\s*[¥￥]?\s*(\d{2,7})\s*(?:元|块|人民币|CNY)?$/i);
+  if (ceiling) {
+    const previous = normalizeBudget(current.budget);
+    const max = Number(ceiling[1]);
+    return max > 0 && max >= (previous?.min ?? 0)
+      ? { patch: { budget: { ...previous, max, currency: "CNY" } } }
+      : { needsClarification: "请确认预算下限和上限。" };
+  }
   const clauseSignals = [
     /(?:预算|上限|budget)[^\d]{0,12}(?:增加|加|提高|上调|\+)\s*\d{2,7}|^加\s*\d{2,7}/i,
     /(?:更轻|轻一点|轻便|重量更低|lighter)/i,
@@ -135,6 +156,7 @@ export function parseDecisionPatch(text: unknown, current: DeviceAdvisorInput): 
   }
   const { brands, googleService } = parseBrandRequirements(value);
   if (brands.length && googleService) return { needsClarification: "请分别说明品牌和软件要求。" };
+  if (brands.length && /存储|内存|硬盘|预算|上限/.test(value)) return { needsClarification: "请用逗号分开品牌和其他条件。" };
   if (brands.length) return { patch: { requiredBrands: brands } };
   if (googleService) {
     const software = [...new Set([...(current.requiredSoftware ?? []), "Google"])];
@@ -144,14 +166,17 @@ export function parseDecisionPatch(text: unknown, current: DeviceAdvisorInput): 
   const excluded = value.match(/(?:排除|不要|不考虑)\s*([a-z0-9][a-z0-9._-]{2,100})/i);
   if (excluded) return { patch: { excludedDeviceIds: [...new Set([...(current.excludedDeviceIds ?? []), excluded[1]])] } };
   const market = value.match(/(?:地区|市场|region)\s*(?:改为|改成|纠正为|设为|to)\s*(中国大陆|大陆|中国|美国|英国|日本|全球|cn|us|uk|jp|global)/i);
+  if (/^(?:中国大陆|大陆|中国|CN)(?:[，,\s]*人民币)?$/i.test(value)) return { patch: { market: "CN" } };
   if (market) {
     const aliases: Record<string, string> = { "中国大陆": "CN", "大陆": "CN", "中国": "CN", "美国": "US", "英国": "GB", "日本": "JP", "全球": "GLOBAL" };
     return { patch: { market: aliases[market[1].toLowerCase()] ?? market[1].toUpperCase() } };
   }
-  const capacity = value.match(/^(内存|存储|硬盘)(?:要求)?\s*(?:改为|改成|降低到|降到|提高到|设为)\s*(\d+(?:\.\d+)?)\s*(GB|TB|G|T)\s*(?:即可|就够了)?[。！!]?$/i);
-  if (capacity) {
-    const key = capacity[1] === "内存" ? "minMemoryGb" : "minStorageGb";
-    const amount = Number(capacity[2]) * (/^T/i.test(capacity[3]) ? 1024 : 1);
+  const capacity = value.match(/^(?:仍然|还是|仍)?(?:需要|要)?\s*(运行内存|内存|存储|硬盘)(?:要求)?\s*(?:改为|改成|降低到|降到|提高到|设为|至少|最低|不低于)\s*(\d+(?:\.\d+)?)\s*(GB|TB|G|T)\s*(?:即可|就够了)?$/i);
+  const reversed = value.match(/^(?:仍然|还是|仍)?(?:需要|要)?\s*(?:至少|最低|不低于)\s*(\d+(?:\.\d+)?)\s*(GB|TB|G|T)\s*(?:的)?\s*(运行内存|内存|存储|硬盘)$/i);
+  if (capacity || reversed) {
+    const [field, count, unit] = capacity ? capacity.slice(1) : [reversed![3], reversed![1], reversed![2]];
+    const key = field.includes("内存") ? "minMemoryGb" : "minStorageGb";
+    const amount = Number(count) * (/^T/i.test(unit) ? 1024 : 1);
     return Number.isFinite(amount) && amount > 0 && amount <= 100_000 ? { patch: { [key]: amount } }
       : { needsClarification: "请给出有效的内存或存储容量。" };
   }
@@ -181,21 +206,24 @@ export async function createDecisionSession(input: DeviceAdvisorInput, run: Deci
   };
   pushEvent(session, "decision.running", { decisionId: bundle.decisionId, revision: 1 });
   pushEvent(session, "decision.completed", { decisionId: bundle.decisionId, status: bundle.status, revision: 1, modelCalls: bundle.trace.modelCalls });
-  await saveSession(session);
+  await saveSession(session, token);
   return { session: publicSession(session), token };
 }
 
 export async function getOwnedDecisionSession(id: string, bearer: string | null): Promise<DecisionSession | null> {
   await ensureLoaded();
   if (!ID_PATTERN.test(id) || !bearer) return null;
-  const stored = liveSession(id);
-  if (!stored || !tokenMatches(stored.tokenHash, bearer)) return null;
-  return publicSession(stored);
+  const stored = await ownedSession(id, bearer);
+  return stored ? publicSession(stored) : null;
 }
 
 export async function getOwnedDecisionSessionByDecisionId(decisionId: string, bearer: string | null): Promise<DecisionSession | null> {
   await ensureLoaded();
   if (!decisionId || decisionId.length > 160 || !bearer) return null;
+  if (decisionCacheEnabled()) {
+    const session = await getOwnedDecisionSession(decisionId, bearer);
+    return session?.bundle.decisionId === decisionId ? session : null;
+  }
   for (const stored of sessions.values()) {
     const live = liveSession(stored.id);
     if (live && live.bundle.decisionId === decisionId && tokenMatches(live.tokenHash, bearer)) return publicSession(live);
@@ -206,7 +234,7 @@ export async function getOwnedDecisionSessionByDecisionId(decisionId: string, be
 export async function updateOwnedDecisionSession(id: string, bearer: string | null, expectedRevision: unknown, rawPatch: unknown, run: DecisionRunner, options: { text?: unknown; now?: string; agentTurn?: boolean; signal?: AbortSignal } = {}) {
   await ensureLoaded();
   const prepared = await serialized(id, async () => {
-    const stored = ownedSession(id, bearer);
+    const stored = await ownedSession(id, bearer);
     if (!stored) throw new DecisionSessionError("Decision session not found.", 404);
     if (!Number.isInteger(expectedRevision) || expectedRevision !== stored.revision) throw new DecisionSessionError("Decision session revision conflict.", 409);
     if (stored.status !== "active") throw new DecisionSessionError("Decision session is cancelled.", 410);
@@ -225,7 +253,7 @@ export async function updateOwnedDecisionSession(id: string, bearer: string | nu
     const reserved = options.agentTurn ? Math.max(0, Math.min(6, 24 - used)) : 0;
     const budgeted = { ...stored, modelCallBudgetUsed: used + reserved };
     // Charge worst-case call slots before leaving the lock; cancelled/failed work is not refunded.
-    if (reserved) await saveSession(budgeted);
+    if (reserved) await saveSession(budgeted, bearer);
     activeRuns.set(id, { generation, controller });
     return { stored: budgeted, nextInput, generation, controller, modelRemaining: reserved || Math.max(0, 24 - used), budgetBefore: used };
   });
@@ -240,14 +268,14 @@ export async function updateOwnedDecisionSession(id: string, bearer: string | nu
       researchRemaining: Math.max(0, MAX_RESEARCH_SOURCES_PER_SESSION - stored.researchSourcesSubmitted), modelRemaining: prepared.modelRemaining });
     includeUpgradeAssessment(bundle);
     return await serialized(id, async () => {
-      const current = ownedSession(id, bearer);
+      const current = await ownedSession(id, bearer);
       if (signal.aborted || !current || current.status !== "active" || activeRuns.get(id)?.generation !== generation) throw new DecisionSessionError("Decision cancelled or superseded.", 408);
       if (current.revision !== expectedRevision) throw new DecisionSessionError("Decision session revision conflict.", 409);
       const updated: StoredSession = { ...current, modelCallBudgetUsed: Math.max(current.modelCallBudgetUsed ?? 0, (prepared.budgetBefore ?? 0) + bundle.trace.modelCalls), input: bundle.input, bundle, revision: nextRevision, updatedAt: now, expiresAt: Date.parse(now) + SESSION_TTL_MS, events: [...current.events],
         researchBatches: current.researchBatches + (bundle.trace.agent?.researchBatches ?? 0), researchSourcesSubmitted: current.researchSourcesSubmitted + (bundle.trace.agent?.researchSources ?? 0) };
       pushEvent(updated, "decision.running", { decisionId: bundle.decisionId, revision: nextRevision });
       pushEvent(updated, "decision.completed", { decisionId: bundle.decisionId, status: bundle.status, revision: nextRevision, modelCalls: bundle.trace.modelCalls });
-      await saveSession(updated); researchControllers.get(id)?.abort("revision_changed"); researchControllers.delete(id);
+      await saveSession(updated, bearer); researchControllers.get(id)?.abort("revision_changed"); researchControllers.delete(id);
       return { session: publicSession(updated) };
     });
   } catch (error) { if (signal.aborted) throw new DecisionSessionError("Decision cancelled.", 408); throw error; }
@@ -257,12 +285,12 @@ export async function updateOwnedDecisionSession(id: string, bearer: string | nu
 export async function cancelOwnedDecisionSession(id: string, bearer: string | null, now = new Date().toISOString()): Promise<DecisionSession | null> {
   await ensureLoaded();
   return serialized(id, async () => {
-  const stored = ownedSession(id, bearer);
+  const stored = await ownedSession(id, bearer);
   if (!stored) return null;
   activeRuns.get(id)?.controller.abort("cancelled"); activeRuns.delete(id);
   const cancelled: StoredSession = { ...stored, status: "cancelled", updatedAt: now, events: [...stored.events] };
   pushEvent(cancelled, "decision.cancelled", { decisionId: stored.bundle.decisionId, revision: stored.revision });
-  await saveSession(cancelled);
+  await saveSession(cancelled, bearer);
   researchControllers.get(id)?.abort("cancelled");
   researchControllers.delete(id);
   return publicSession(cancelled);
@@ -272,14 +300,14 @@ export async function cancelOwnedDecisionSession(id: string, bearer: string | nu
 export async function appendDecisionObservations(id: string, bearer: string | null, expectedRevision: number, observations: unknown[], now = new Date().toISOString()) {
   await ensureLoaded();
   return serialized(id, async () => {
-  const stored = ownedSession(id, bearer);
+  const stored = await ownedSession(id, bearer);
   if (!stored) throw new DecisionSessionError("Decision session not found.", 404);
   if (stored.revision !== expectedRevision) throw new DecisionSessionError("Decision session revision conflict.", 409);
   if (stored.status !== "active") throw new DecisionSessionError("Decision session is cancelled.", 410);
   const appended = observations.slice(0, MAX_OBSERVATIONS).map(item => ({ ...sanitizeObservation(item), intentRevision: expectedRevision }));
   const updated: StoredSession = { ...stored, observations: [...stored.observations, ...appended].slice(-MAX_OBSERVATIONS), updatedAt: now, events: [...stored.events] };
   for (const item of appended) pushEvent(updated, "research.observation", { observation: item });
-  await saveSession(updated);
+  await saveSession(updated, bearer);
   return publicSession(updated);
   });
 }
@@ -287,13 +315,13 @@ export async function appendDecisionObservations(id: string, bearer: string | nu
 export async function recordDecisionResearchEvent(id: string, bearer: string | null, expectedRevision: number, type: "research.started" | "research.completed", data: Record<string, unknown> = {}, now = new Date().toISOString()) {
   await ensureLoaded();
   return serialized(id, async () => {
-  const stored = ownedSession(id, bearer);
+  const stored = await ownedSession(id, bearer);
   if (!stored) throw new DecisionSessionError("Decision session not found.", 404);
   if (stored.revision !== expectedRevision) throw new DecisionSessionError("Decision session revision conflict.", 409);
   if (stored.status !== "active") throw new DecisionSessionError("Decision session is cancelled.", 410);
   const updated: StoredSession = { ...stored, updatedAt: now, events: [...stored.events] };
   pushEvent(updated, type, data);
-  await saveSession(updated);
+  await saveSession(updated, bearer);
   return publicSession(updated);
   });
 }
@@ -310,7 +338,7 @@ export async function withResearchController<T>(id: string, callback: (signal: A
 export async function claimDecisionResearchBatch(id: string, bearer: string | null, expectedRevision: number, sourceCount: number, now = new Date().toISOString()) {
   await ensureLoaded();
   return serialized(id, async () => {
-    const stored = ownedSession(id, bearer);
+    const stored = await ownedSession(id, bearer);
     if (!stored) throw new DecisionSessionError("Decision session not found.", 404);
     if (stored.revision !== expectedRevision) throw new DecisionSessionError("Decision session revision conflict.", 409);
     if (stored.status !== "active") throw new DecisionSessionError("Decision session is cancelled.", 410);
@@ -325,7 +353,7 @@ export async function claimDecisionResearchBatch(id: string, bearer: string | nu
       bundle: sourceCount > 0 ? { ...stored.bundle, trace: { ...stored.bundle.trace, toolCalls: stored.bundle.trace.toolCalls + 1 } } : stored.bundle,
       updatedAt: now,
     };
-    await saveSession(updated);
+    await saveSession(updated, bearer);
     return { researchBatches: updated.researchBatches, researchSourcesSubmitted: updated.researchSourcesSubmitted };
   });
 }
@@ -350,11 +378,12 @@ export function bearerFromRequest(request: Request): string | null {
   return match?.[1] ?? null;
 }
 
-export function sessionPersistenceMode(): "memory" | "filesystem" {
-  return process.env.DECISION_SESSION_STORE_DIR ? "filesystem" : "memory";
+export function sessionPersistenceMode() {
+  return decisionCacheEnabled() ? "runtime-cache" : process.env.DECISION_SESSION_STORE_DIR ? "filesystem" : "memory";
 }
 export function sessionPersistenceInfo() {
   const mode = sessionPersistenceMode();
+  if (mode === "runtime-cache") return { mode, scope: "deployment-region", durability: "ephemeral" };
   return mode === "filesystem"
     ? { mode, scope: "single-host" as const, durability: "platform-dependent" as const }
     : { mode, durability: "process-local" as const, note: "Bounded in-memory sessions are lost when the server process restarts." };
@@ -373,8 +402,13 @@ function publicSession(session: StoredSession): DecisionSession {
   delete (publicValue as Partial<StoredSession>).tokenHash;
   return publicValue;
 }
-function ownedSession(id: string, bearer: string | null): StoredSession | null {
+async function ownedSession(id: string, bearer: string | null): Promise<StoredSession | null> {
   if (!ID_PATTERN.test(id) || !bearer) return null;
+  if (decisionCacheEnabled()) {
+    const record = await loadDecision(id, bearer, MAX_SESSION_BYTES);
+    if (!isStoredSession(record) || record.id !== id || record.expiresAt <= Date.now() || !tokenMatches(record.tokenHash, bearer)) return null;
+    return record;
+  }
   const session = liveSession(id);
   return session && tokenMatches(session.tokenHash, bearer) ? session : null;
 }
@@ -499,10 +533,17 @@ function evictExcess(protectedId?: string) {
     sessions.delete(oldest.id); void removePersisted(oldest.id);
   }
 }
-async function saveSession(session: StoredSession) {
+async function saveSession(session: StoredSession, token: string | null) {
   const serialized = JSON.stringify(session);
   const size = Buffer.byteLength(serialized);
   if (size > MAX_SESSION_BYTES) throw new DecisionSessionError("结果过大，请缩小品类或减少筛选条件。", 413);
+  if (decisionCacheEnabled()) {
+    if (!token || !tokenMatches(session.tokenHash, token)) throw new DecisionSessionError("Decision session not found.", 404);
+    if (!await storeDecision(session.id, token, serialized, session.expiresAt)) {
+      throw new DecisionSessionError("结果过大，请缩小品类或减少筛选条件。", 413);
+    }
+    return;
+  }
   storedBytes.set(session, size);
   const directory = process.env.DECISION_SESSION_STORE_DIR;
   if (!directory) { sessions.set(session.id, session); evictExcess(session.id); return; }

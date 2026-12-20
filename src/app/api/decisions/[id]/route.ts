@@ -1,3 +1,4 @@
+import { decisionForResponse } from "@/lib/decision-view";
 import { runDeviceAgent } from "@/lib/decision-agent";
 import { AgentStop } from "@/lib/decision-agent-model";
 import { NextResponse } from "next/server";
@@ -17,7 +18,7 @@ export async function GET(request: Request, context: RouteContext) {
     const { id } = await context.params;
     const session = await getOwnedDecisionSession(id, bearerFromRequest(request));
     if (!session) return NextResponse.json({ error: "Decision session not found." }, { status: 404, headers: PRIVATE_HEADERS });
-    return NextResponse.json({ session: sessionForResponse(request, session), advisor: decisionToAdvisorOutput(session.bundle) }, { headers: PRIVATE_HEADERS });
+    return NextResponse.json({ session: sessionForResponse(request, session), advisor: decisionToAdvisorOutput(decisionForResponse(request, session.bundle)) }, { headers: PRIVATE_HEADERS });
   } catch (error) { return errorResponse(error); }
   finally { release?.(); }
 }
@@ -32,7 +33,7 @@ export async function PATCH(request: Request, context: RouteContext) {
     if (body.expectedRevision === undefined) throw new DecisionSessionError("expectedRevision is required.", 400);
     if (body.text !== undefined && (typeof body.text !== "string" || body.text.length > 500)) throw new DecisionSessionError("text must be a short string.", 400);
     const result = await updateOwnedDecisionSession(id, bearerFromRequest(request), body.expectedRevision, body.patch, runDeviceAgent, { text: body.text, agentTurn: true, signal: request.signal });
-    return NextResponse.json({ ...result, session: sessionForResponse(request, result.session), advisor: decisionToAdvisorOutput(result.session.bundle) }, { headers: PRIVATE_HEADERS });
+    return NextResponse.json({ ...result, session: sessionForResponse(request, result.session), advisor: decisionToAdvisorOutput(decisionForResponse(request, result.session.bundle)) }, { headers: PRIVATE_HEADERS });
   } catch (error) { return errorResponse(error); }
   finally { release?.(); }
 }
@@ -44,7 +45,7 @@ export async function DELETE(request: Request, context: RouteContext) {
     const { id } = await context.params;
     const session = await cancelOwnedDecisionSession(id, bearerFromRequest(request));
     if (!session) return NextResponse.json({ error: "Decision session not found." }, { status: 404, headers: PRIVATE_HEADERS });
-    return NextResponse.json({ session }, { headers: PRIVATE_HEADERS });
+    return NextResponse.json({ session: sessionForResponse(request, session) }, { headers: PRIVATE_HEADERS });
   } catch (error) { return errorResponse(error); }
   finally { release?.(); }
 }

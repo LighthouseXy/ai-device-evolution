@@ -1,3 +1,4 @@
+import { decisionForResponse } from "@/lib/decision-view";
 import { runDeviceAgent } from "@/lib/decision-agent";
 import { AgentStop } from "@/lib/decision-agent-model";
 import { NextResponse } from "next/server";
@@ -18,7 +19,7 @@ export async function POST(request: Request) {
     const input = normalizeDecisionInput(body.input);
     if (!input) throw new DecisionSessionError("Decision requirements are invalid or empty.", 400);
     const created = await createDecisionSession(input, runDeviceAgent, { signal: request.signal });
-    return NextResponse.json({ session: sessionForResponse(request, created.session), token: created.token, advisor: decisionToAdvisorOutput(created.session.bundle), persistence: sessionPersistenceInfo() }, { status: 201, headers: PRIVATE_HEADERS });
+    return NextResponse.json({ session: sessionForResponse(request, created.session), token: created.token, advisor: decisionToAdvisorOutput(decisionForResponse(request, created.session.bundle)), persistence: sessionPersistenceInfo() }, { status: 201, headers: PRIVATE_HEADERS });
   } catch (error) {
     return errorResponse(error);
   } finally { release?.(); }

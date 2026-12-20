@@ -15,9 +15,9 @@ const input = { category: 'phone', requiredBrands: ['Xiaomi'], minStorageGb: 512
 const mk = (id, name, args) => ({ id, type: 'function', function: { name, arguments: JSON.stringify(args) } });
 const msg = calls => ({ message: { role: 'assistant', content: null, tool_calls: calls } });
 const originalFetch = globalThis.fetch; globalThis.fetch = () => { throw Error('Network forbidden'); };
-let passed = 0;
-async function test(name, fn) { try { await fn(); passed++; console.log('PASS', name); } catch (e) { process.exitCode = 1; console.error('FAIL', name, e.stack); } }
-async function run(makeBatch, { limit, cancel, repeat } = {}) {
+let passed = 0, total = 0;
+async function test(name, fn) { total++; try { await fn(); passed++; console.log('PASS', name); } catch (e) { process.exitCode = 1; console.error('FAIL', name, e.stack); } }
+async function run(makeBatch, { limit, cancel, repeat, contextBytes } = {}) {
   let round = 0, seen = false, batchIds = [];
   const controller = new AbortController();
   const model = { provider:'synthetic', model:'synthetic', async complete(messages) {
@@ -33,7 +33,7 @@ async function run(makeBatch, { limit, cancel, repeat } = {}) {
     seen = true;
     return msg([mk('finish', 'finish_decision', {selections:[{variantId:row.variantId, claimIds:[row.claims[0].id], reason:'evidence'}]})]);
   }};
-  const result = await runDeviceAgent(input, { model, ...(limit ? {limits:{toolCalls:limit}} : {}), signal:controller.signal });
+  const result = await runDeviceAgent(input, { model, limits:{toolCalls:limit, contextBytes}, signal:controller.signal });
   return { result, seen };
 }
 const reads = ({row,catalog}) => [mk('e','get_evidence',{claimIds:[row.claims[0].id]}), mk('c','check_constraints',{variantIds:[row.variantId]}), mk('p','check_constraints',{variantIds:[catalog.candidates[1].variantId]})];
@@ -48,7 +48,44 @@ try {
     ['unbound source', ctx => [reads(ctx)[0],mk('bad','read_registered_sources',{sourceIds:['not-registered']})], 'source_not_bound_to_gap'],
     ['more than three', ctx => [...reads(ctx),mk('extra','get_evidence',{claimIds:[ctx.row.claims[0].id]})], 'invalid_tool_batch'],
   ]) await test(`${name} rejected with visible fallback`, async () => { const {result} = await run(factory); assert.equal(result.trace.agent.mode,'rules_fallback'); assert.equal(result.trace.agent.stopReason,reason); if (name === 'control plus read' || name === 'finish plus unknown') { const events=result.trace.agent.events; const batch=events.findIndex(e=>e.stage==='tool_batch' && e.status==='received_2'); const stop=events.findIndex(e=>e.stage==='stop' && e.status==='invalid_tool_batch'); assert.ok(batch >= 0 && batch < stop); assert.deepEqual(Object.keys(events[batch]).sort(), ['seq','stage','status']); } assert.match(result.explanation,/规则降级/); assert.equal(result.input.minStorageGb,512); });
-  await test('large three-tool observations hit default context limit visibly', async () => { const {result} = await run(ctx => [reads(ctx)[0], reads(ctx)[1], mk('compare','compare_candidates',{variantIds:ctx.catalog.candidates.slice(0,2).map(c=>c.variantId)})]); assert.equal(result.trace.agent.stopReason,'context_budget'); assert.equal(result.trace.agent.mode,'rules_fallback'); });
+  await test('a fact from a different device cannot justify a selection', async () => {
+    const { result } = await run(({ row, catalog }) => {
+      const other = catalog.candidates.find(item => item.variantId !== row.variantId && item.claims.length);
+      return [mk('mix', 'finish_decision', { selections: [{ variantId: row.variantId, claimIds: [other.claims[0].id], reason: 'evidence' }] })];
+    });
+    assert.equal(result.trace.agent.stopReason, 'unsupported_selection');
+  });
+  await test('compound corrections preserve the other requirements and accept a partial budget object', async () => {
+    for (const [turnText, patch] of [
+      ['只看苹果品牌，存储至少 256GB。', { minStorageGb: 256, requiredBrands: ['Apple'] }],
+      ['预算上限改成 5500 元，仍然需要至少 512GB 存储。', { budget: { max: 5500 } }],
+    ]) {
+      let n = 0;
+      const model = { provider: 'synthetic', model: 'synthetic', async complete(messages) {
+        if (++n === 1) return msg([mk('update', 'update_requirements', { patch })]);
+        if (n === 2) return msg([mk('catalog', 'retrieve_catalog', {})]);
+        const { candidates } = JSON.parse(messages.at(-1).content);
+        const row = candidates.find(item => item.claims.length);
+        const fact = row.claims[0];
+        return msg([mk('finish', 'finish_decision', { selections: [{ variantId: row.variantId, claimIds: [fact.id], reason: fact.reason }] })]);
+      }};
+      const result = await runDeviceAgent(input, { turnText, model });
+      assert.equal(result.trace.agent.stopReason, 'decision');
+      assert.equal(result.input.minStorageGb, patch.minStorageGb ?? input.minStorageGb);
+      assert.deepEqual(result.input.requiredBrands, patch.requiredBrands ?? input.requiredBrands);
+      assert.deepEqual(result.input.budget, { ...input.budget, ...patch.budget });
+      assert.ok(result.recommendations[0].rationaleClaimIds.every(id => result.recommendations[0].claimIds.includes(id)));
+    }
+  });
+  const detailedReads = ctx => [reads(ctx)[0], reads(ctx)[1], mk('compare','compare_candidates',{variantIds:ctx.catalog.candidates.slice(0,3).map(c=>c.variantId)})];
+  await test('evidence, constraints and comparison fit in the default context', async () => {
+    const { result, seen } = await run(detailedReads);
+    assert.ok(seen); assert.equal(result.trace.agent.stopReason,'decision'); assert.equal(result.trace.agent.mode,'model');
+  });
+  await test('a tight context limit still stops the model', async () => {
+    const { result } = await run(detailedReads, {contextBytes: 9000});
+    assert.equal(result.trace.agent.stopReason,'context_budget'); assert.equal(result.trace.agent.mode,'rules_fallback');
+  });
   await test('repeated batch across model turns rejected', async () => { const {result} = await run(ctx => reads(ctx).slice(0,2), {repeat:true}); assert.equal(result.trace.agent.stopReason,'repeated_call_id'); assert.equal(result.trace.agent.mode,'rules_fallback'); });
   await test('batch budget prechecked before any batch tool', async () => { const {result} = await run(ctx => reads(ctx).slice(0,2), {limit:3}); assert.equal(result.trace.agent.stopReason,'tool_budget'); assert.equal(result.trace.toolCalls,2); });
   await test('cancelled before batch prevents execution', async () => { await assert.rejects(run(ctx => reads(ctx).slice(0,2), {cancel:true}), e => e instanceof AgentStop && e.reason === 'cancelled'); });
@@ -66,5 +103,5 @@ try {
       assert.equal(hash(), before); assert.deepEqual(fs.readdirSync(cwd), ['synthetic-ledger.jsonl']);
     } finally { fs.rmSync(cwd, {recursive:true, force:true}); }
   });
-  console.log(`RESULT ${passed}/15 passed; offline synthetic model; no network or real credentials`);
+  console.log(`RESULT ${passed}/${total} passed; offline synthetic model; no network or real credentials`);
 } finally { globalThis.fetch = originalFetch; }

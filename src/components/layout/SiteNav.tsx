@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { PrefetchKind } from "next/dist/client/components/router-reducer/router-reducer-types";
-import { useEffect, useState } from "react";
+import { startTransition, useEffect, useState } from "react";
 import { getRememberedPage, rememberCurrentPage } from "@/lib/page-navigation";
 import Icon, { Brand } from "@/components/studio/Icon";
 import Dialog from "@/components/studio/Dialog";
@@ -21,15 +21,16 @@ export default function SiteNav() {
   const [panel, setPanel] = useState<"menu" | "search" | null>(null);
   const close = () => setPanel(null);
   useEffect(() => {
-    // 折叠菜单里的链接要等展开才会预取。首页加载完后，空闲时先准备默认设备库。
-    if (pathname !== "/" || !window.matchMedia("(max-width: 820px)").matches) return;
+    // 折叠菜单里的链接要等展开才会预取。空闲时准备下一页的默认入口。
+    const nextPage = pathname === "/" ? "/devices" : pathname === "/trends" ? "/advisor" : null;
+    if (!nextPage || !window.matchMedia("(max-width: 820px)").matches) return;
     const connection = (navigator as Navigator & { connection?: { saveData?: boolean; effectiveType?: string } }).connection;
     if (connection?.saveData || (connection?.effectiveType && connection.effectiveType !== "4g")) return;
-    function prepare() {
-      if (document.visibilityState === "visible" && getRememberedPage("/devices") === "/devices") {
-        router.prefetch("/devices", { kind: PrefetchKind.FULL });
+    const prepare = () => {
+      if (document.visibilityState === "visible" && getRememberedPage(nextPage) === nextPage) {
+        router.prefetch(nextPage, { kind: PrefetchKind.FULL });
       }
-    }
+    };
     let cancel: (() => void) | undefined;
     function schedule() {
       if (typeof window.requestIdleCallback === "function") {
@@ -84,12 +85,16 @@ export default function SiteNav() {
     return <Link prefetch={!active} key={link.href} href={link.href} className={active ? "current" : ""}
       onMouseEnter={() => warm(link.href)} onFocus={() => warm(link.href)} onTouchStart={() => warm(link.href)}
       aria-current={active ? "page" : undefined} onNavigate={event => {
-        close();
+        startTransition(close);
         rememberCurrentPage();
         const href = getRememberedPage(link.href);
         if (window.location.pathname + window.location.search === href) {
           event.preventDefault();
           window.scrollTo({ top: 0 });
+        } else if (href === "/advisor" && window.scrollY === 0) {
+          // 顶部打开顾问时无需测量新页面的位置。深处跳转仍使用默认滚动和焦点处理。
+          event.preventDefault();
+          router.push(href, { scroll: false });
         } else if (href !== link.href) {
           event.preventDefault();
           router.push(href);

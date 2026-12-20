@@ -31,6 +31,22 @@ assert.equal(resolveDecisionIntent({ intent: "至少1TB存储" }).minStorageGb, 
 assert.equal(resolveDecisionIntent({ intent: "至少1TB存储", minStorageGb: 512 }).minStorageGb, 512, "a later explicit capacity correction overrides the earlier text requirement");
 assert.equal(resolveDecisionIntent({ intent: "至少16GB内存", minMemoryGb: 8 }).minMemoryGb, 8);
 
+assert.equal(resolveDecisionIntent({ intent: "只看苹果品牌，存储至少 256GB" }).minStorageGb, 256);
+const storageUpgrade = decisionFor({
+  category: "phone", requiredBrands: ["Apple"], replacementIntent: "upgrade", currentDeviceIds: ["iphone-14-pro"],
+  intent: "通勤想要更轻，周末经常用长焦拍照", minStorageGb: 256, budget: { min: 3000, max: 9000, currency: "CNY" },
+}, requireRawIds(["iphone-14-pro", "iphone-16", "iphone-air", "iphone-17"]));
+assert.ok(storageUpgrade.candidates.length > 0);
+for (const row of storageUpgrade.candidates) {
+  const offer = storageUpgrade.offers.find(entry => entry.id === row.offerId);
+  assert.notEqual(offer?.configuration?.storage, "128GB");
+  if (storageUpgrade.variants.find(item => item.id === row.variantId)?.identityStatus === "unresolved") {
+    assert.equal(row.constraintResults.find(item => item.key === "storage").status, "unknown");
+  }
+}
+assert.ok(storageUpgrade.excluded.some(item => item.deviceId === "iphone-16" && item.constraints.some(test =>
+  test.key === "storage" && test.status === "fail" && test.reason.includes("128GB"))));
+
 // Task profiles must route toward the corresponding known evidence field.
 const profileRows = Object.fromEntries(gold.taskPoolProbes.map(probe => {
   const decision = decisionFor(probe.input);

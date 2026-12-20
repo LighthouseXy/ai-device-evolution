@@ -10,6 +10,7 @@ const {allDevices,catalogDevicesFlat,getCatalogDevice}=loadTsModule('@/lib/devic
 const {runDecision,validateDecisionClaims}=loadTsModule('@/lib/decision-core');
 const {buildDecisionCatalog}=loadTsModule('@/lib/decision-domain');
 const {runDeviceAgent}=loadTsModule('@/lib/decision-agent');
+const {agentCatalog}=loadTsModule('@/lib/decision-agent-catalog');
 const {buildDeviceAdvisorContext,groundDeviceAdvisorOutput,runFallbackDeviceAdvisor}=loadTsModule('@/lib/device-advisor-rules');
 const sessions=loadTsModule('@/lib/decision-session');
 const net=globalThis.fetch; globalThis.fetch=()=>{throw Error('network forbidden');};
@@ -35,7 +36,21 @@ try {
  await test('claim validation resolves true banned identity even forged candidate',()=>{const variant=buildDecisionCatalog([id]).variants[0]; assert.ok(variant); for(const rawId of [id,alias]) {const forged={...result,candidates:[{...result.candidates[0],deviceId:rawId,variantId:variant.id}]}; assert.ok(validateDecisionClaims(forged,{variantId:variant.id,claimIds:[]}).errors.includes('recommendation_ineligible'));} const allowed={...result,candidates:[{...result.candidates[0],deviceId:'xiaomi-band-3-nfc-2018',variantId:'alias-fixture'}]}; assert.equal(validateDecisionClaims(allowed,{variantId:'alias-fixture',claimIds:[]}).valid,true);});
  await test('agent observed candidates exclude Other and rejects forced forbidden variant',async()=>{
    const variant=buildDecisionCatalog([id]).variants[0]; let n=0,observed=false;
-   const model={provider:'synthetic',model:'synthetic',async complete(messages){if(n++===0)return message('update_requirements',{patch:{}},n); if(n===2)return message('retrieve_catalog',{},n); const obs=JSON.parse(messages.filter(m=>m.role==='tool').at(-1).content); assert.ok(obs.candidates.length); for(const c of obs.candidates) assert.ok(isRecommendationBrandEligible(getCatalogDevice(result.candidates.find(r=>r.variantId===c.variantId).deviceId).brand)); observed=true; return message('finish_decision',{selections:[{variantId:variant.id,claimIds:[],reason:'evidence'}]},n);}};
+   const catalog = agentCatalog(result);
+   const model = {provider:'synthetic',model:'synthetic',async complete(messages) {
+     if (n++ === 0) return message('update_requirements',{patch:{}},n);
+     if (n === 2) return message('retrieve_catalog',{},n);
+     const obs = JSON.parse(messages.filter(m => m.role === 'tool').at(-1).content);
+     assert.ok(obs.candidates.length);
+     for (const candidate of obs.candidates) {
+       const row = catalog.resolve(candidate.variantId);
+       assert.ok(result.candidates.includes(row));
+       assert.equal(candidate.model, row.model);
+       assert.ok(isRecommendationBrandEligible(getCatalogDevice(row.deviceId).brand));
+     }
+     observed = true;
+     return message('finish_decision',{selections:[{variantId:variant.id,claimIds:[],reason:'evidence'}]},n);
+   }};
    const r=await runDeviceAgent({category:'phone'},{model}); assert.ok(observed); assert.equal(r.trace.agent.mode,'rules_fallback'); assert.equal(r.trace.agent.stopReason,'unexposed_variant'); for(const row of r.recommendations) assert.ok(isRecommendationBrandEligible(getCatalogDevice(row.deviceId).brand));
  });
  await test('model unavailable and legacy context/final exclude forbidden ID',async()=>{const r=await runDeviceAgent({category:'phone'},{model:null}); assert.equal(r.trace.agent.mode,'rules_fallback'); for(const row of r.recommendations) assert.ok(isRecommendationBrandEligible(getCatalogDevice(row.deviceId).brand)); const ctx=buildDeviceAdvisorContext({category:'phone'}); assert.ok(ctx.candidateShortlist.every(c=>isRecommendationBrandEligible(c.brand))); const output=groundDeviceAdvisorOutput({category:'phone'},{answer:'',recommendedDeviceIds:[id],recommendedQuoteIds:['synthetic'],confidence:0.5}); assert.equal(output,null); const fallback=runFallbackDeviceAdvisor({category:'phone'}); assert.ok(fallback.devices.every(d=>isRecommendationBrandEligible(getCatalogDevice(d.deviceId).brand)));});

@@ -161,6 +161,8 @@ async function run(width) {
       assert.equal(res.status(),201);
       const payload = await res.json();
       assert.equal(payload.advisor.source,"rules");
+      assert.ok(!payload.session.bundle && payload.advisor.decision.candidates.length <= 3);
+      assert.equal(await page.evaluate(token => JSON.stringify(sessionStorage).includes(token) || JSON.stringify(localStorage).includes(token) || location.href.includes(token), payload.token), false);
       assert.deepEqual(payload.advisor.decision.input.currentDeviceIds,["iphone-14-pro"]);
       await page.getByText("顾问建议",{exact:true}).waitFor();
       await page.locator(".advisor-output article").first().waitFor();
@@ -169,10 +171,41 @@ async function run(width) {
       await shot("result-full",true);
       const first = await page.locator(".advisor-output article").first().boundingBox();
       assert.ok(first.y < 820,"候选位于首屏 " + first.y);
+      await button(page,"补充条件 ↓").click();
+      const followUp = page.locator("#advisor-followup");
+      assert.ok(await followUp.evaluate(element => element === document.activeElement));
+      await followUp.fill("只看苹果品牌，存储至少 256GB。");
+      const turn = page.waitForResponse(response => response.request().method() === "PATCH");
+      await button(page,"继续调整").click();
+      const updated = await turn;
+      assert.equal(updated.status(), 200);
+      const { session, advisor } = await updated.json();
+      assert.equal(session.revision, 2);
+      assert.deepEqual(advisor.decision.input.requiredBrands, ["Apple"]);
+      assert.equal(advisor.decision.input.minStorageGb, 256);
+      assert.deepEqual(advisor.decision.input.currentDeviceIds, ["iphone-14-pro"]);
+      assert.ok(advisor.decision.recommendations.length > 0);
+      for (const row of advisor.decision.recommendations) {
+        assert.equal(row.brand, "Apple");
+        assert.doesNotMatch(row.priceText, /\b128GB\b/i);
+      }
+      const comparison = page.locator(".advisor-output article a[href^='/compare?']").first();
+      await comparison.click();
+      await page.waitForURL(/\/compare\?/);
+      await page.goBack({ waitUntil:"commit" });
+      await followUp.waitFor();
+      assert.equal(await page.locator(".advisor-receipt").getByText("当前会话结果").count(), 1);
+      const previous = requests.length;
       await page.reload({ waitUntil:"domcontentloaded" });
       await page.getByText("历史结果 · 只读快照").waitFor();
-      assert.equal(requests.filter(path => path === "/api/decisions").length,1);
+      assert.equal(requests.length,previous);
+      assert.equal(await followUp.count(), 0);
       await shot("history");
+      await button(page,"修改需求").click();
+      await page.getByRole("button",{name:/移除限定品牌 Apple/}).waitFor();
+      await page.getByRole("button",{name:/移除最低存储.*256/}).waitFor();
+      assert.equal(await page.getByLabel("预算上限",{exact:true}).inputValue(), "8000");
+      await shot("edit-restored");
     }
     await load("/trends?series=apple.phone.iphone.pro&metric=weight");
     await button(page,"屏幕").click();

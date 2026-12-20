@@ -1,3 +1,4 @@
+import { decisionForResponse } from "@/lib/decision-view";
 import { NextResponse } from "next/server";
 import { buildDecisionCatalog, resolveDecisionDevice } from "@/lib/decision-domain";
 import { runCurrentDeviceUpgrade, runDeviceCombination, DecisionAdvancedInputError } from "@/lib/decision-advanced";
@@ -21,9 +22,9 @@ export async function POST(request: Request, context: { params: Promise<{ id: st
     const base = session.bundle, deviceIds = body.deviceIds as string[];
     const stamp = { decisionId: base.decisionId, revision: session.revision, snapshotId: base.snapshotId, evaluatedAt: base.evaluatedAt };
     if (body.kind === "upgrade") {
-      const upgrade = await runCurrentDeviceUpgrade({ ...base.input, currentDeviceIds: deviceIds }, { now: base.evaluatedAt, revision: session.revision, ...(base.trace.catalogDeviceIds ? { deviceIds: base.trace.catalogDeviceIds } : {}) });
+      const upgrade = await runCurrentDeviceUpgrade({ ...base.input, currentDeviceIds: deviceIds, replacementIntent: "upgrade" }, { now: base.evaluatedAt, revision: session.revision, ...(base.trace.catalogDeviceIds ? { deviceIds: base.trace.catalogDeviceIds } : {}) });
       if (upgrade.decision.snapshotId !== base.snapshotId) throw new DecisionSessionError("目录快照已变化，请重新生成需求。", 409);
-      return NextResponse.json({ ...stamp, upgrade }, { headers: { "Cache-Control": "private, no-store" } });
+      return NextResponse.json({ ...stamp, upgrade: { ...upgrade, decision: decisionForResponse(request, upgrade.decision) } }, { headers: { "Cache-Control": "private, no-store" } });
     }
     const combination = runDeviceCombination(deviceIds.map(deviceId => ({ deviceId })), { now: base.evaluatedAt });
     if (combination.status === "invalid") throw new DecisionSessionError("当前组合不在已支持的目录范围内。", 400);

@@ -1,3 +1,4 @@
+import { keyFacts, shoppingSummary, upgradeSummary } from "@/lib/advisor-highlights";
 import Link from "next/link";
 import { memo } from "react";
 import type { DeviceAdvisorOutput } from "@/lib/device-advisor";
@@ -41,16 +42,12 @@ function ErrorState({ error }: { error: string }) {
 }
 
 function DecisionContext({ decision }: { decision: DecisionBundle }) {
-  if (!decision.questions.length && !decision.assumptions.length) return null;
-  return <div className="rounded-xl border border-[var(--border-strong)] bg-[var(--surface-strong)] p-4 text-sm leading-6 text-[var(--text)]">
-    {decision.questions.length > 0 && <div>
-      <p className="font-semibold text-[var(--text-strong)]">还需要确认</p>
-      <ul className="mt-1 list-disc space-y-1 pl-5">{decision.questions.map((question, index) => <li key={`${index}-${question}`}>{question}</li>)}</ul>
-    </div>}
-    {decision.assumptions.length > 0 && <div className={decision.questions.length ? "mt-3" : ""}>
-      <p className="font-semibold text-[var(--text-strong)]">当前假设</p>
-      <ul className="mt-1 list-disc space-y-1 pl-5">{decision.assumptions.map((assumption, index) => <li key={`${index}-${assumption}`}>{assumption}</li>)}</ul>
-    </div>}
+  const questions = decision.questions;
+  const assumptions = decision.assumptions.filter(item => !(item.includes("地区尚待确认") && questions.some(text => text.includes("中国大陆"))));
+  if (!questions.length && !assumptions.length) return null;
+  return <div className="advisor-questions text-sm leading-6">
+    {questions.map(text => <p key={text}>{text}</p>)}
+    {assumptions.map(text => <p key={text}>{text}</p>)}
   </div>;
 }
 
@@ -72,14 +69,21 @@ function UpgradeFacts({ decision, target, devices }: { decision: DecisionBundle;
   if (!rows.length && !canCompare) return null;
   return <div className="upgrade-facts">
     <p>与 {current?.label ?? "现有设备"} 相比</p>
-    {rows.map(row => <p key={row.predicate}>{upgradeFields[row.predicate]} · {String(row.currentValue)}{row.unit} → {String(row.candidateValue)}{row.unit}</p>)}
-    {rows.length > 0 && <References decision={assessment.evidence} claimIds={rows.flatMap(row => row.claimIds)} />}
+    {rows.filter(row => row.predicate === "weight").map(row => <p key={row.predicate}>重量 · {String(row.currentValue)}{row.unit} → {String(row.candidateValue)}{row.unit}</p>)}
+    {rows.length > 0 && <details>
+      <summary>查看换机差异与来源</summary>
+      {rows.map(row => <p key={row.predicate}>{upgradeFields[row.predicate]} · {String(row.currentValue)}{row.unit} → {String(row.candidateValue)}{row.unit}</p>)}
+      <References decision={assessment.evidence} claimIds={rows.flatMap(row => row.claimIds)} />
+    </details>}
     {canCompare && <Link href={compareHref([{ id:old },{ id:target }], current.category)} prefetch={false}>对比完整规格 →</Link>}
   </div>;
 }
 
 function RecommendationResult({ result, devices }: { result: DeviceAdvisorOutput; devices: DeviceIndex }) {
   const decision = result.decision;
+  const first = decision?.recommendations[0];
+  const current = decision?.input.currentDeviceIds?.[0];
+  const assessment = decision && first && current ? upgradeSummary(decision, first, devices.get(current)?.label ?? "现有设备") : null;
   return (
     <div className="space-y-4">
       <div className="rounded-2xl border border-[rgba(45,90,61,0.18)] bg-[var(--primary-soft)] p-4 sm:p-5">
@@ -89,29 +93,30 @@ function RecommendationResult({ result, devices }: { result: DeviceAdvisorOutput
             {result.source === "ai" ? "模型辅助" : "目录规则"}
           </span>
         </div>
-        <p className="mt-3 whitespace-pre-line text-sm leading-7 text-[var(--text-strong)]">
-          {result.source === "rules" && decision?.recommendations.length
-            ? "按当前条件，建议先核对 " + decision.recommendations.map(row => row.model).join("、") + "。"
-            : decision?.explanation ?? result.answer}
-        </p>
-        {decision?.input.budget && decision.recommendations.length > 0 && decision.budget && <p className="mt-2 text-sm leading-6">{decision.budget.reason}</p>}
-        {decision && <p className="mt-2 text-xs leading-5 text-[var(--text-muted)]">证据状态：{decision.status === "completed" ? "条件覆盖完整" : decision.status === "partial" ? "部分条件仍待核验" : decision.status === "insufficient_evidence" ? "当前证据不足" : "需要补充条件"}。未知项不会按满足处理。</p>}
+        {first && decision ? <>
+          <h2 className="advisor-verdict">{assessment?.headline ?? "优先看 " + first.model}</h2>
+          <p className="text-sm leading-6">{assessment?.detail ?? shoppingSummary(decision)}</p>
+          {!assessment && decision.input.batteryPriority === "high" && <p className="text-sm leading-6">实际续航还需对照同一使用场景的测试。</p>}
+          {decision.input.budget && <p className="mt-2 text-sm leading-6 text-[var(--text-muted)]">{decision.budget.reason}</p>}
+        </> : <p className="mt-3 text-sm leading-6">{decision?.explanation ?? result.answer}</p>}
+        {decision && <DecisionContext decision={decision} />}
       </div>
-
-      {decision && <DecisionContext decision={decision} />}
 
       {decision?.recommendations.length ? (
         <div>
           <div className="mt-2 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
             {decision.recommendations.map((candidate, index) => <article className="min-w-0 [overflow-wrap:anywhere] rounded-2xl border border-[var(--border-strong)] bg-[var(--surface-strong)] p-4 shadow-sm" key={candidate.variantId}>
               <Link prefetch={false} className="group block focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--primary)]" href={`/devices/${candidate.deviceId}`}>
-                <span className="rounded-full bg-[var(--primary-soft)] px-2 py-0.5 text-[10px] font-medium text-[var(--primary-strong)]">{index === 0 ? "条件候选" : `候选 ${index + 1}`}</span>
+                <span className="rounded-full bg-[var(--primary-soft)] px-2 py-0.5 text-[10px] font-medium text-[var(--primary-strong)]">{index === 0 ? "优先核对" : `候选 ${index + 1}`}</span>
                 <p className="mt-3 text-sm font-semibold text-[var(--text-strong)]">{candidate.model}</p>
-                <p className="mt-1 text-xs leading-5 text-[var(--text-muted)]">{candidate.brand}</p>
+                <p className="advisor-key-facts">{keyFacts(decision, candidate).join(" · ")}</p>
                 <p className="mt-1 text-xs leading-5 text-[var(--text-muted)]">{candidate.priceText}</p>
               </Link>
               <UpgradeFacts decision={decision} target={candidate.deviceId} devices={devices}/>
-              <CandidateEvidence decision={decision} candidate={candidate} />
+              <details className="advisor-checks">
+                <summary>查看条件、取舍与来源</summary>
+                <CandidateEvidence decision={decision} candidate={candidate} />
+              </details>
               <p className="mt-2 text-xs text-[var(--text-muted)]">购买状态：{candidate.purchaseReadiness === "verified_offer" ? "报价信息较完整" : candidate.purchaseReadiness === "needs_refresh" ? "报价需刷新" : candidate.purchaseReadiness === "missing_offer" ? "缺少对应报价" : "库存或费用未知"}</p>
             </article>)}
           </div>
@@ -145,10 +150,12 @@ function RecommendationResult({ result, devices }: { result: DeviceAdvisorOutput
         </div>
       ) : <p className="text-sm text-[var(--text-muted)]">可前往<Link prefetch={false} href="/devices" className="underline">设备库</Link>查看完整型号和规格。</p>}
 
-      {decision && decision.recommendations.length > 1 && <DecisionComparisonSummary compact decision={decision} category={decision.input.category}
-        deviceIds={decision.recommendations.flatMap(row => decision.variants.find(variant => variant.id === row.variantId)?.legacyIds.slice(0, 1) ?? [])} />}
-      {decision && <DecisionGaps decision={decision} />}
-      <p className="text-xs leading-relaxed text-[var(--text-muted)]">{result.disclaimer}</p>
+      {decision && decision.recommendations.length > 1 && <details className="advisor-fold">
+        <summary>比较候选机型的规格差异</summary>
+        <DecisionComparisonSummary compact decision={decision} category={decision.input.category}
+        deviceIds={decision.recommendations.flatMap(row => decision.variants.find(variant => variant.id === row.variantId)?.legacyIds.slice(0, 1) ?? [])} /></details>}
+      {decision && (first ? <details className="advisor-fold"><summary>查看待核验项和排除原因</summary><DecisionGaps decision={decision} /></details> : <DecisionGaps decision={decision} />)}
+      {!decision && <p className="text-xs leading-relaxed text-[var(--text-muted)]">{result.disclaimer}</p>}
     </div>
   );
 }

@@ -1,3 +1,4 @@
+import { decisionForResponse } from "@/lib/decision-view";
 import { runDeviceAgent } from "@/lib/decision-agent";
 import { AgentStop } from "@/lib/decision-agent-model";
 import { NextResponse } from "next/server";
@@ -21,7 +22,7 @@ export async function POST(request: Request, context: RouteContext) {
       throw new DecisionSessionError("expectedRevision and text are required.", 400);
     }
     const result = await updateOwnedDecisionSession(id, bearerFromRequest(request), body.expectedRevision, undefined, runDeviceAgent, { text: body.text, agentTurn: true, signal: request.signal });
-    return NextResponse.json({ ...result, session: sessionForResponse(request, result.session), advisor: decisionToAdvisorOutput(result.session.bundle) }, { headers: PRIVATE_HEADERS });
+    return NextResponse.json({ ...result, session: sessionForResponse(request, result.session), advisor: decisionToAdvisorOutput(decisionForResponse(request, result.session.bundle)) }, { headers: PRIVATE_HEADERS });
   } catch (error) {
     if (error instanceof AgentStop) return NextResponse.json({ error: "Decision cancelled." }, { status: 408 });
     if (error instanceof DecisionInputError || error instanceof DecisionSessionError || error instanceof DecisionRequestError) {

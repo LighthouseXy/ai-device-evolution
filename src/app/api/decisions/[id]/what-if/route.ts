@@ -1,3 +1,4 @@
+import { decisionForResponse } from "@/lib/decision-view";
 import { NextResponse } from "next/server";
 import { DecisionAdvancedInputError, runDecisionWhatIf } from "@/lib/decision-advanced";
 import { acquireDecisionQuota, DecisionRequestError, readDecisionJson } from "@/lib/decision-governance";
@@ -18,7 +19,7 @@ export async function POST(request: Request, context: RouteContext) {
     if (!session) throw new DecisionSessionError("Decision session not found.", 404);
     if (session.revision !== body.expectedRevision) throw new DecisionSessionError("Decision session revision conflict.", 409);
     const result = await runDecisionWhatIf(session.bundle, body.patch, { now: session.bundle.evaluatedAt, advisorView: request.headers.get("X-Decision-View") === "advisor" });
-    return NextResponse.json({ decisionId: session.bundle.decisionId, revision: session.revision, whatIf: result }, { headers: PRIVATE_HEADERS });
+    return NextResponse.json({ decisionId: session.bundle.decisionId, revision: session.revision, whatIf: { ...result, decision: decisionForResponse(request, result.decision) } }, { headers: PRIVATE_HEADERS });
   } catch (error) {
     if (error instanceof DecisionSessionError || error instanceof DecisionRequestError) {
       const headers = error instanceof DecisionRequestError && error.retryAfterSeconds ? { "Retry-After": String(error.retryAfterSeconds) } : undefined;

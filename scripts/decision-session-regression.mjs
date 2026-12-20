@@ -50,6 +50,12 @@ try {
   assert.deepEqual(sessionApi.parseDecisionPatch("只看能用 Google 的", input).patch.requiredSoftware, ["Final Cut", "Google"], "adding a required service preserves previously required software");
   assert.equal(sessionApi.parseDecisionPatch("存储改成512GB", input).patch.minStorageGb, 512);
   assert.equal(sessionApi.parseDecisionPatch("内存降到8GB", input).patch.minMemoryGb, 8);
+  assert.deepEqual(sessionApi.parseDecisionPatch("只看苹果品牌，存储至少 256GB。", input).patch, { requiredBrands: ["Apple"], minStorageGb: 256 });
+  assert.deepEqual(sessionApi.parseDecisionPatch("预算上限改成 5500 元，仍然需要至少 256GB 存储。", input).patch,
+    { budget: { min: 1000, max: 5500, currency: "CNY" }, minStorageGb: 256 });
+  assert.ok(sessionApi.parseDecisionPatch("预算降到 300 元", input).needsClarification);
+  assert.ok(sessionApi.parseDecisionPatch("只看苹果，存储至少256GB，存储改成512GB", input).needsClarification);
+  assert.equal(sessionApi.parseDecisionPatch("中国大陆", input).patch.market, "CN");
   assert.ok(sessionApi.parseDecisionPatch("存储改成512GB，地区改成日本", input).needsClarification, "multiple changes cannot silently drop a clause");
   assert.ok(sessionApi.parseDecisionPatch("只看 Google", input).needsClarification);
   const exclude = sessionApi.parseDecisionPatch("排除 device-2", input);

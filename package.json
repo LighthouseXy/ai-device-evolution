@@ -38,7 +38,7 @@
     "sync:google-other": "node scripts/sync-google-other-devices.mjs",
     "sync:brand-expansion": "node scripts/sync-brand-expansion.mjs",
     "test:decision-quality": "node scripts/decision-quality-regression.mjs",
-    "test:decision-core": "npm run test:decision-quality && node scripts/decision-domain-regression.mjs && node scripts/decision-core-regression.mjs && node scripts/decision-research-regression.mjs && node scripts/decision-research-route-regression.mjs && node scripts/decision-session-regression.mjs && node scripts/decision-runtime-regression.mjs && node scripts/decision-advanced-regression.mjs && node scripts/decision-analysis-regression.mjs && node scripts/decision-api-regression.mjs && node scripts/decision-price-display-regression.mjs && node scripts/decision-source-adapter-regression.mjs && node scripts/decision-flow-regression.mjs && node scripts/decision-advanced-flow-regression.mjs && node scripts/decision-explanation-regression.mjs && npm run test:decision-agent && npm run test:decision-agent-batch && npm run test:decision-cny-budget && npm run test:recommendation-eligibility",
+    "test:decision-core": "npm run test:decision-quality && node scripts/decision-domain-regression.mjs && node scripts/decision-core-regression.mjs && node scripts/decision-research-regression.mjs && node scripts/decision-research-route-regression.mjs && node scripts/decision-session-regression.mjs && node scripts/decision-runtime-regression.mjs && node scripts/decision-advisor-view-regression.mjs && node scripts/decision-advanced-regression.mjs && node scripts/decision-analysis-regression.mjs && node scripts/decision-api-regression.mjs && node scripts/decision-price-display-regression.mjs && node scripts/decision-source-adapter-regression.mjs && node scripts/decision-flow-regression.mjs && node scripts/decision-advanced-flow-regression.mjs && node scripts/decision-explanation-regression.mjs && npm run test:decision-agent && npm run test:decision-agent-batch && npm run test:decision-cny-budget && npm run test:recommendation-eligibility",
     "eval:decision-core": "node scripts/decision-core-eval.mjs",
     "test:decision-source-adapter": "node scripts/decision-source-adapter-regression.mjs",
     "test:decision-flow": "node scripts/decision-flow-regression.mjs",
@@ -59,6 +59,7 @@
     "test:device-image-production": "node scripts/device-image-production-regression.mjs"
   },
   "dependencies": {
+    "@vercel/functions": "4.0.5",
     "next": "16.2.9",
     "react": "19.2.4",
     "react-dom": "19.2.4"

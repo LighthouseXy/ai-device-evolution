@@ -322,10 +322,11 @@
 }
 
 /* 顾问的填写区保留舒适行长，候选结果可用完整页面宽度。 */
-.advisor-view { --accent: var(--green); }
+.studio.advisor-view { --accent: var(--green); font-family: "PingFang SC", -apple-system, BlinkMacSystemFont, "Helvetica Neue", sans-serif; text-rendering: auto; }
+.advisor-form :is(input,textarea,select,button) { font-family: inherit; text-rendering: auto; }
 .advisor-view .inside-title { margin-bottom: 0; }
 .advisor-form, .advisor-loading { width: min(100%, 740px); margin: 0 auto; }
-.advisor-form fieldset { min-width: 0; display: grid; gap: 21px; }
+.advisor-form fieldset { min-width: 0; display: flex; flex-direction: column; gap: 21px; }
 .advisor-modes, .advisor-submit, .advisor-budget > div:first-child, .advisor-items > div,
 .advisor-options summary, .advisor-options summary span, .advisor-cases, .advisor-receipt, .owned-device > div {
   display: flex; align-items: center;
@@ -333,10 +334,10 @@
 .advisor-modes { justify-content: center; margin: -34px auto 5px; padding: 4px; background: var(--tint); border-radius: 26px; width: fit-content; }
 .advisor-modes button { padding: 10px 24px; min-height: 40px; font-weight: 500; font-size: 15px; color: var(--sub); border-radius: 22px; }
 .advisor-modes button[aria-pressed=true] { background: var(--paper); color: var(--green); font-weight: 600; box-shadow: 0 1px 5px #10181212; }
-.advisor-equipment, .advisor-options > div { display: grid; gap: 16px; }
+.advisor-equipment, .advisor-options > div { display: grid; grid-template-columns: minmax(0,1fr); gap: 16px; }
 .advisor-equipment.with-current { grid-template-columns: minmax(0,1fr) minmax(135px,28%); }
 .advisor-form label, .advisor-form label > span, .advisor-budget > div > span, .advisor-items > div > span {
-  display: block; color: var(--ink); font-weight: 520; font-size: 14px; letter-spacing: 0; min-width: 0;
+  display: block; color: var(--ink); font-weight: 500; font-size: 14px; letter-spacing: 0; min-width: 0;
 }
 .advisor-form :is(select,input[type=text],textarea), .owned-device > div {
   width: 100%; border-radius: 12px; border: 1px solid var(--border-strong); background: var(--paper);
@@ -362,7 +363,7 @@
 .advisor-cases button { font-size: 13px; border-radius: 20px; color: var(--sub); border: 1px solid var(--line); padding: 7px 15px; }
 .advisor-cases button[aria-pressed=true] { color: var(--green); border-color: var(--green); background: var(--primary-soft); }
 .advisor-budget > div:first-child, .advisor-items > div, .advisor-receipt, .advisor-options summary { justify-content: space-between; gap: 12px; }
-.advisor-budget output { font-size: 17px; font-weight: 580; color: var(--green); }
+.advisor-budget output { font-size: 17px; font-weight: 500; color: var(--green); }
 .budget-track { position: absolute; inset: 50% 8px auto; height: 4px; border-radius: 5px; transform: translateY(-50%); background: var(--border-strong); }
 .budget-track span { position: absolute; height: 100%; background: var(--green); }
 .advisor-budget > div:last-child { margin-top: 6px; }
@@ -432,3 +433,15 @@
 .advisor-view .upgrade-facts { padding: 12px 14px; border-radius: 12px; background: var(--tint); font-size: 13px; line-height: 1.65; overflow-wrap: anywhere; margin: 12px 0; }
 .upgrade-facts > p:first-child { font-weight: 550; margin-bottom: 6px; }
 .upgrade-facts > a { display: inline-block; color: var(--green); margin-top: 5px; padding: 4px 0; font-weight: 500; }
+
+.advisor-verdict { font-size: clamp(21px, 3vw, 27px); font-weight: 600; line-height: 1.35; letter-spacing: -.02em; margin: 10px 0 8px; }
+.advisor-questions { border-top: 1px solid var(--line); margin-top: 12px; padding-top: 10px; }
+.advisor-receipt:focus { outline: none; }
+.advisor-key-facts { color: var(--green); line-height: 1.6; margin: 8px 0; }
+.advisor-checks { font-size: 14px; margin-top: 10px; }
+.advisor-checks > summary, .upgrade-facts summary { color: var(--green); }
+.advisor-fold { padding: 8px 0; border-top: 1px solid var(--line); }
+.advisor-fold > summary { font-size: 15px; font-weight: 550; }
+.advisor-fold[open] > summary { margin-bottom: 10px; }
+.advisor-form .advisor-cases[aria-label="保留的筛选条件"] { display: flex; flex-wrap: wrap; margin: 0; }
+#advisor-followup { scroll-margin: 110px; font-size: 16px; }
