@@ -3,7 +3,7 @@
 import dynamic from "next/dynamic";
 import Icon from "./studio/Icon";
 import CurrentDevice from "./studio/CurrentDevice";
-import { advisorScenarios } from "@/lib/advisor-scenarios";
+import { advisorScenarios, commonScenarios } from "@/lib/advisor-scenarios";
 import { normalizeUseCases } from "@/lib/device-advisor-normalize";
 import { useSearchParams } from "next/navigation";
 import { advisorStateKey, handoffKey, type AdvisorHandoff } from "@/lib/advisor-handoff";
@@ -57,16 +57,6 @@ const conditionPreferenceOptions = [
 const batteryPriorityOptions = [
   { value: "balanced", label: "均衡" },
   { value: "high", label: "优先续航" },
-] as const;
-
-const useCaseSuggestionOptions = [
-  "学习",
-  "办公",
-  "剪辑",
-  "游戏",
-  "拍照",
-  "通勤",
-  "追剧",
 ] as const;
 
 const formControlClassName =
@@ -182,6 +172,8 @@ function AdvisorForm({ initialCategory, categories, scope, task, setTask, upgrad
   const [conditionPreference, setConditionPreference] = useSessionState<(typeof conditionPreferenceOptions)[number]["value"]>(scoped("advisor:v1:condition"), "new_only");
   const [batteryPriority, setBatteryPriority] = useSessionState<(typeof batteryPriorityOptions)[number]["value"]>(scoped("advisor:v1:battery"), "balanced");
   const [useCasesText, setUseCasesText] = useSessionState(scoped("advisor:v1:useCases"), "");
+  const selectedCases = normalizeUseCases(useCasesText);
+  const customCases = [...new Set(selectedCases.filter(item => !commonScenarios.includes(item)))];
   const [intent, setIntent] = useSessionState(scoped("advisor:v1:intent"), task?.query ?? "");
   const [filters, setFilters] = useSessionState<Partial<DeviceAdvisorInput>>(scoped("advisor:filters"), {});
   const [loading, setLoading] = useState(false);
@@ -458,12 +450,15 @@ function AdvisorForm({ initialCategory, categories, scope, task, setTask, upgrad
               placeholder={upgrade ? "例如，想换一台更轻的手机，同时保留长焦" : "例如，常出差，需要轻便、续航长，偶尔剪视频"}
               onChange={event => { clearError(); setIntent(event.target.value); }}/>
             <div className="advisor-cases" role="group" aria-label="常用场景">
-              {useCaseSuggestionOptions.map(item => <button key={item} type="button"
-                aria-pressed={normalizeUseCases(useCasesText).includes(item)} onClick={() => handleUseCaseSuggestion(item)}>{item}</button>)}
+              {commonScenarios.map(item => <button key={item} type="button"
+                disabled={selectedCases.length >= 8 && !selectedCases.includes(item)}
+                aria-pressed={selectedCases.includes(item)} onClick={() => handleUseCaseSuggestion(item)}>{item}</button>)}
             </div>
           </div>
 
-          {Object.keys(filters).length > 0 && <div className="advisor-cases" role="group" aria-label="保留的筛选条件">
+          {(Object.keys(filters).length > 0 || customCases.length > 0) && <div className="advisor-cases" role="group" aria-label="保留的筛选条件">
+            {customCases.map(item => <button key={"scene:" + item} type="button" aria-label={"移除场景 " + item}
+              onClick={() => handleUseCaseSuggestion(item)}>{item} ×</button>)}
             {Object.entries(filters).map(([key, value]) => {
               const label = snapshotLabels[key] + " " + snapshotValue(key, value);
               return <button key={key} type="button" aria-label={"移除" + label} onClick={() =>

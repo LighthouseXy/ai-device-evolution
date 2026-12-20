@@ -297,6 +297,8 @@ async function earlyActions(width) {
     ["/", [".tasks button[value='upgrade']"], ".owned-device input"],
     ["/", ["[aria-label='加入对比 Galaxy S26']"], ".picked"],
     ["/devices/iphone-14-pro", [".device-actions .action-quiet"], ".owned-device input[data-device-id='iphone-14-pro']"],
+    ["/devices/samsung-galaxy-watch5-40-2022", ["button[name=color][value=繁樱花园]"], "button[value=繁樱花园][aria-pressed=true]"],
+    ["/devices/samsung-galaxy-watch5-40-2022", ["button[value=繁樱花园]", "button[value=幽紫秘境]"], "button[value=幽紫秘境][aria-pressed=true]"],
     ["/devices/iphone-14-pro", [".device-actions .action-primary"], ".device-actions [aria-pressed=true]"],
     ["/devices?q=iphone17", ["[aria-label='加入对比 iPhone 17 Pro']", "[aria-label='加入对比 iPhone 17']"],
       ".pick-tray a[href*='device1=iphone-17-pro&device2=iphone-17']"],

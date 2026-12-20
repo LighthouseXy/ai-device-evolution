@@ -31,6 +31,18 @@ export default function DeviceImage({ image, gallery, showColors = false, model,
   const [zoomUrl, setZoomUrl] = useState<string>();
   const [referenceUrl, setReferenceUrl] = useState<string>();
   const [loadedUrl, setLoadedUrl] = useState<string>();
+  // 图片通常先于脚本显示。表单操作按点击顺序恢复用户选择的配色。
+  function selectPhoto(data: FormData) {
+    if (data.has("coverage")) {
+      setShowCoverage(value => !value);
+      return;
+    }
+    const color = data.get("color");
+    if (typeof color !== "string" || (color && !gallery?.colors.some(item => item.name === color))) return;
+    setColorName(color);
+    setView(undefined);
+    setReferenceUrl(undefined);
+  }
   const selectable = (photo: PreviewImage) => Boolean(cachedDeviceImageUrl(photo)) && !failedUrls.includes(photo.url);
   const modelReferences = gallery?.modelReferences?.filter(selectable);
   const hash = useSyncExternalStore(subscribeHash, readHash, serverHash);
@@ -88,20 +100,20 @@ export default function DeviceImage({ image, gallery, showColors = false, model,
       </div>
       {photo && canZoom && hasImageEvidence(photo) && zoomUrl === photo.url && <DevicePhotoZoom image={photo} standardAvailable={standardAvailable} model={model} onClose={() => setZoomUrl(undefined)} />}
       {showColors && gallery && (
-        <div className="mt-3">
+        <form className="mt-3" action={selectPhoto}>
           <div className="mb-2 flex flex-wrap items-center justify-between gap-2 text-xs text-[var(--text-muted)]">
             <span>配色与款式</span>
-            <button type="button" className="coverage-toggle" aria-expanded={showCoverage} onClick={() => setShowCoverage(value => !value)}>
+            <button type="submit" name="coverage" value="toggle" className="coverage-toggle" aria-expanded={showCoverage}>
               {showCoverage ? "收起图片说明" : "图片说明"}
             </button>
             <span className="w-full" hidden={!showCoverage}>国行配色图 {cnAvailable}/{gallery.colors.length} 种；全球版参考图 {foreignReferences}/{gallery.colors.length} 种{unknownRegionAvailable ? `；地区未核实配色图 ${unknownRegionAvailable}/${gallery.colors.length} 种` : ""}{supplementalReferences ? `；补充参考图 ${supplementalReferences} 种` : ""}</span>
           </div>
           <div className="flex flex-wrap gap-2" role="group" aria-label={`${model}颜色图片`}>
-            {image && <button type="button" className={`tag ${!selected ? "tag-green" : "tag-neutral"}`}
-              aria-pressed={!selected} onClick={() => { setColorName(""); setView(undefined); setReferenceUrl(undefined); }}>{hasImageEvidence(image) && image.colorScope === "all_colors" ? "多色宣传图" : "外观参考"}</button>}
-            {gallery.colors.map((color) => <button key={color.name} type="button"
+            {image && <button type="submit" name="color" value="" className={`tag ${!selected ? "tag-green" : "tag-neutral"}`}
+              aria-pressed={!selected}>{hasImageEvidence(image) && image.colorScope === "all_colors" ? "多色宣传图" : "外观参考"}</button>}
+            {gallery.colors.map((color) => <button key={color.name} type="submit" name="color" value={color.name}
               className={`tag ${selected?.name === color.name ? "tag-green" : "tag-neutral"}`}
-              aria-pressed={selected?.name === color.name} onClick={() => { setColorName(color.name); setView(undefined); setReferenceUrl(undefined); }}>
+              aria-pressed={selected?.name === color.name}>
               {color.name}{color.image?.region === "global" && color.image.adoptedAssetId ? " · 全球版参考" : color.image?.referenceOnly ? " · 补充参考" : !selectedDevicePhoto(color) ? " · 待补图" : ""}
             </button>)}
           </div>
@@ -127,7 +139,7 @@ export default function DeviceImage({ image, gallery, showColors = false, model,
           </div>}
           {selected?.views && Object.keys(views).length < Object.keys(selected.views).length && <p className="mt-2 text-xs leading-5 text-[var(--text-soft)]" role="status">部分视角的地区或视角尚待核验，暂不展示。</p>}
           <p className="mt-2 text-xs leading-5 text-[var(--text-soft)]" hidden={!showCoverage}>配色仅切换外观图片。价格、配置和库存请向销售方核实。</p>
-        </div>
+        </form>
       )}
       {usingModelReference && <p className="mt-2 text-xs leading-5 text-[var(--text-soft)]" role="status">型号参考，图片颜色可能不同。</p>}
       {showColors && source && "sourceUrl" in source && <p className="mt-2 text-center text-xs leading-5 text-[var(--text-soft)]">

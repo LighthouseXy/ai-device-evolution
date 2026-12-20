@@ -32,6 +32,18 @@ assert.equal(resolveDecisionIntent({ intent: "至少1TB存储", minStorageGb: 51
 assert.equal(resolveDecisionIntent({ intent: "至少16GB内存", minMemoryGb: 8 }).minMemoryGb, 8);
 
 assert.equal(resolveDecisionIntent({ intent: "只看苹果品牌，存储至少 256GB" }).minStorageGb, 256);
+const plainRequest = "通勤、拍照，需要至少 256 GB 存储、苹果手机";
+const requested = decisionFor({ category:"phone", intent:plainRequest });
+assert.deepEqual(requested.input.requiredBrands, ["Apple"]);
+assert.equal(requested.input.minStorageGb, 256);
+assert.ok(requested.recommendations.length && requested.recommendations.every(row => row.brand === "Apple"));
+assert.deepEqual(resolveDecisionIntent({ intent:"请推荐一款三星手机，预算 6000 元" }).requiredBrands, ["Samsung"]);
+assert.deepEqual(resolveDecisionIntent({ intent:plainRequest, requiredBrands:["Huawei"] }).requiredBrands, ["Huawei"]);
+for (const intent of ["在用苹果手机，想换安卓", "需要兼容苹果手机", "不要苹果手机", "苹果手机，小米手机也行", "苹果手机、三星手机"]) {
+  assert.equal(resolveDecisionIntent({ intent, category:"phone" }).requiredBrands, undefined, intent);
+}
+assert.equal(resolveDecisionIntent({ intent:"苹果手机", category:"watch" }).requiredBrands, undefined);
+assert.equal(resolveDecisionIntent({ intent:"苹果手机", replacementIntent:"upgrade", currentDeviceIds:["iphone-14-pro"] }).requiredBrands, undefined);
 const storageUpgrade = decisionFor({
   category: "phone", requiredBrands: ["Apple"], replacementIntent: "upgrade", currentDeviceIds: ["iphone-14-pro"],
   intent: "通勤想要更轻，周末经常用长焦拍照", minStorageGb: 256, budget: { min: 3000, max: 9000, currency: "CNY" },

@@ -1,4 +1,4 @@
-import { parseBrandRequirements } from "@/lib/decision-requirements";
+import { parseBrandRequirements, requestedProductBrand } from "@/lib/decision-requirements";
 import { isRecommendationBrandEligible, RECOMMENDATION_POLICY_VERSION } from "@/lib/recommendation-eligibility";
 import { getCatalogDevice } from "@/lib/devices-db";
 import "server-only";
@@ -30,7 +30,11 @@ export function resolveDecisionIntent(input: DeviceAdvisorInput): DeviceAdvisorI
   }
   const { brands, googleService } = parseBrandRequirements(text);
   if (next.requiredSoftware === undefined && googleService) next.requiredSoftware = ["Google"];
-  if (next.requiredBrands === undefined && brands.length) next.requiredBrands = brands;
+  if (next.requiredBrands === undefined) {
+    const productBrand = brands.length ? undefined : requestedProductBrand(next);
+    if (brands.length) next.requiredBrands = brands;
+    else if (productBrand) next.requiredBrands = [productBrand];
+  }
   const inferredCapacity: Partial<Record<"minMemoryGb" | "minStorageGb", number>> = {};
   for (const match of text.matchAll(/(?:至少|最低|不低于)\s*(\d+(?:\.\d+)?)\s*(GB|TB|G|T)\s*(?:的)?\s*(运行内存|内存|存储|硬盘)/gi)) {
     const key = /内存/.test(match[3]) ? "minMemoryGb" : "minStorageGb";

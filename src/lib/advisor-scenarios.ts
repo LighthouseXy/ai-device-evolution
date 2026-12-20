@@ -1,5 +1,8 @@
 import { normalizeUseCases } from "@/lib/device-advisor-normalize";
 
+export const commonScenarios: readonly string[] = ["学习", "办公", "剪辑", "游戏", "拍照", "通勤", "追剧"];
+const combined = new RegExp(commonScenarios.join("|"), "g");
+
 const aliases = new Map(Object.entries({
   commute: "通勤", commuting: "通勤", "daily commute": "通勤", photography: "拍照", camera: "拍照",
   photos: "拍照", navigation: "导航", "gps navigation": "导航", lightweight: "轻便", portable: "便携",
@@ -11,6 +14,11 @@ const aliases = new Map(Object.entries({
 
 /** 已知场景与按钮共用中文名称，保留用户自定义的场景。 */
 export function advisorScenarios(value: unknown) {
-  return [...new Set(normalizeUseCases(value).map(item =>
+  const items = [...new Set(normalizeUseCases(value).map(item =>
     aliases.get(item.toLowerCase().replace(/[-_]+/g, " ")) ?? item))];
+  const expanded = new Set(items.flatMap(item => {
+    const matches = item.match(combined);
+    return matches && matches.join("") === item ? matches : [item];
+  }));
+  return expanded.size <= 8 ? [...expanded] : items;
 }

@@ -91,7 +91,8 @@ function RecommendationResult({ result, devices, onConfirmMarket }: Omit<DeviceA
 
       {decision?.recommendations.length ? (
         <div>
-          <div className="mt-2 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+          <div className={"mt-2 grid gap-3 " + (decision.recommendations.length >= 3 ? "sm:grid-cols-2 lg:grid-cols-3"
+            : decision.recommendations.length === 2 ? "sm:grid-cols-2" : "")}>
             {decision.recommendations.map((candidate, index) => <article className="min-w-0 [overflow-wrap:anywhere] rounded-2xl border border-[var(--border-strong)] bg-[var(--surface-strong)] p-4 shadow-sm" key={candidate.variantId}>
               <Link prefetch={false} className="group block focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--primary)]" href={`/devices/${candidate.deviceId}`}>
                 <span className="rounded-full bg-[var(--primary-soft)] px-2 py-0.5 text-[10px] font-medium text-[var(--primary-strong)]">{index === 0 ? "优先核对" : `候选 ${index + 1}`}</span>

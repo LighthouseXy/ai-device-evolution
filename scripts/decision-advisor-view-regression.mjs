@@ -19,6 +19,9 @@ const { advisorScenarios } = loadTsModule("@/lib/advisor-scenarios");
 const { shoppingSummary } = loadTsModule("@/lib/advisor-highlights");
 assert.deepEqual(advisorScenarios(["commute", "photography", "navigation", "通勤"]), ["通勤", "拍照", "导航"]);
 assert.deepEqual(advisorScenarios("commuting / lightweight / telephoto photography / 视频会议"), ["通勤", "轻便", "长焦拍照", "视频会议"]);
+assert.deepEqual(advisorScenarios(["通勤拍照", "导航", "周末长焦拍照", "通勤"]), ["通勤", "拍照", "导航", "周末长焦拍照"]);
+const complete = ["通勤拍照", "导航", "会议", "游戏", "阅读", "跑步", "开车", "视频"];
+assert.deepEqual(advisorScenarios(complete), complete);
 const shopping = {
   input: { intent: "通勤要轻便", batteryPriority: "high" },
   recommendations: [{ model: "甲", claimIds: ["w1", "b1"] }, { model: "乙", claimIds: ["w2", "b2"] }],
