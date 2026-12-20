@@ -6,7 +6,7 @@ import CurrentDevice from "./studio/CurrentDevice";
 import { advisorScenarios, commonScenarios } from "@/lib/advisor-scenarios";
 import { normalizeUseCases } from "@/lib/device-advisor-normalize";
 import { useSearchParams } from "next/navigation";
-import { advisorStateKey, handoffKey, type AdvisorHandoff } from "@/lib/advisor-handoff";
+import { advisorSearchDraft, advisorStateKey, handoffKey, removeSearchBudget, removeSearchMemory, removeSearchStorage, type AdvisorHandoff } from "@/lib/advisor-handoff";
 import { type FormEvent, type ReactNode, useEffect, useMemo, useState, useRef } from "react";
 import {
   categoryLabels,
@@ -162,20 +162,23 @@ function AdvisorForm({ initialCategory, categories, scope, task, setTask, upgrad
   const scoped = (key: string) => advisorStateKey(scope, key);
   const [mode, setMode] = useSessionState<boolean | null>(scoped("advisor:upgrade"), null);
   const upgrade = mode ?? initialUpgrade;
-  const preferredCategory = categories.find(value => value === task?.category) ?? initialCategory;
+  const preferredCategory = task?.category === "all" ? "all" : categories.find(value => value === task?.category) ?? initialCategory;
   const [currentId, setCurrentId] = useSessionState(scoped("current"), task?.currentId ?? "");
   const [onlySelected, setOnlySelected] = useSessionState(scoped("selected"), task?.onlySelected ?? false);
   const items = (task?.items ?? []).filter(item => !upgrade || item.id !== currentId);
-  const [budgetMin, setBudgetMin] = useSessionState(scoped("advisor:v1:budgetMin"), 3000);
-  const [budgetMax, setBudgetMax] = useSessionState(scoped("advisor:v1:budgetMax"), 10000);
+  const draft = advisorSearchDraft(task?.search);
+  const [budgetMin, setBudgetMin] = useSessionState(scoped("advisor:v1:budgetMin"), draft.budgetMin);
+  const [budgetMax, setBudgetMax] = useSessionState(scoped("advisor:v1:budgetMax"), draft.budgetMax);
   const [category, setCategory] = useSessionState<DeviceAdvisorCategory>(scoped("advisor:v1:category"), preferredCategory);
   const [conditionPreference, setConditionPreference] = useSessionState<(typeof conditionPreferenceOptions)[number]["value"]>(scoped("advisor:v1:condition"), "new_only");
   const [batteryPriority, setBatteryPriority] = useSessionState<(typeof batteryPriorityOptions)[number]["value"]>(scoped("advisor:v1:battery"), "balanced");
-  const [useCasesText, setUseCasesText] = useSessionState(scoped("advisor:v1:useCases"), "");
+  const casesFromSearch = task?.search && task.query && !/不要|不想|不打|不考虑|不喜欢|不用|不需要|不玩|不拍/.test(task.query)
+    ? commonScenarios.filter(item => task.query.includes(item)).join(" / ") : "";
+  const [useCasesText, setUseCasesText] = useSessionState(scoped("advisor:v1:useCases"), casesFromSearch);
   const selectedCases = normalizeUseCases(useCasesText);
   const customCases = [...new Set(selectedCases.filter(item => !commonScenarios.includes(item)))];
   const [intent, setIntent] = useSessionState(scoped("advisor:v1:intent"), task?.query ?? "");
-  const [filters, setFilters] = useSessionState<Partial<DeviceAdvisorInput>>(scoped("advisor:filters"), {});
+  const [filters, setFilters] = useSessionState<Partial<DeviceAdvisorInput>>(scoped("advisor:filters"), draft.filters);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
   const [closing, setClosing] = useState(false);
@@ -254,8 +257,17 @@ function AdvisorForm({ initialCategory, categories, scope, task, setTask, upgrad
         : "设备顾问尚未生成推荐";
   const handleUseCaseSuggestion = (suggestion: string) => {
     clearError();
+    if (selectedCases.includes(suggestion) && casesFromSearch.includes(suggestion)) {
+      setIntent(intent.replace(suggestion, "").trim());
+    }
     setUseCasesText((current) => toggleUseCaseSuggestion(current, suggestion));
   };
+  function changeBudget(bound: "min" | "max", value: number) {
+    clearError();
+    if (task?.search) setIntent(removeSearchBudget(intent, task.search));
+    if (bound === "min") setBudgetMin(Math.min(value, budgetMax));
+    else setBudgetMax(Math.max(value, budgetMin));
+  }
   const closeSession = async (session: { id: string; token: string } | null = activeSession, confirm = false) => {
     if (!session) return;
     const discard = () => {
@@ -461,8 +473,14 @@ function AdvisorForm({ initialCategory, categories, scope, task, setTask, upgrad
               onClick={() => handleUseCaseSuggestion(item)}>{item} ×</button>)}
             {Object.entries(filters).map(([key, value]) => {
               const label = snapshotLabels[key] + " " + snapshotValue(key, value);
-              return <button key={key} type="button" aria-label={"移除" + label} onClick={() =>
-                setFilters(current => Object.fromEntries(Object.entries(current).filter(([name]) => name !== key)))}>{label} ×</button>;
+              return <button key={key} type="button" aria-label={"移除" + label} onClick={() => {
+                if (key === "minStorageGb" && task?.search?.storageGB === value && typeof value === "number") {
+                  setIntent(removeSearchStorage(intent, value));
+                } else if (key === "minMemoryGb" && task?.search?.memoryGB === value && typeof value === "number") {
+                  setIntent(removeSearchMemory(intent, value));
+                }
+                setFilters(current => Object.fromEntries(Object.entries(current).filter(([name]) => name !== key)));
+              }}>{label} ×</button>;
             })}
           </div>}
           <div className="advisor-budget">
@@ -472,11 +490,11 @@ function AdvisorForm({ initialCategory, categories, scope, task, setTask, upgrad
                 <span style={{ left: 100 * budgetMin / budgetScale + "%", right: 100 - 100 * budgetMax / budgetScale + "%" }}/>
               </div>
               <input className={"advisor-budget-range " + (budgetMin > 28500 ? "z-30" : "z-20")} type="range"
-                min="0" max={budgetScale} step="500" value={budgetMin} aria-label="预算下限" aria-valuetext={budgetMin + " 元"}
-                onChange={event => { clearError(); setBudgetMin(Math.min(Number(event.target.value), budgetMax)); }}/>
-              <input className="advisor-budget-range z-20" type="range" min="0" max={budgetScale} step="500"
+                min="0" max={budgetScale} step={budgetMin % 500 ? 1 : 500} value={budgetMin} aria-label="预算下限" aria-valuetext={budgetMin + " 元"}
+                onChange={event => changeBudget("min", Number(event.target.value))}/>
+              <input className="advisor-budget-range z-20" type="range" min="0" max={budgetScale} step={budgetMax % 500 ? 1 : 500}
                 value={budgetMax} aria-label="预算上限" aria-valuetext={budgetMax + " 元"}
-                onChange={event => { clearError(); setBudgetMax(Math.max(Number(event.target.value), budgetMin)); }}/>
+                onChange={event => changeBudget("max", Number(event.target.value))}/>
             </div>
           </div>
           <details className="advisor-options">
@@ -494,7 +512,7 @@ function AdvisorForm({ initialCategory, categories, scope, task, setTask, upgrad
             </div>
           </details>
           <div className="advisor-submit">
-            {!task?.items.length && (task?.query || task?.currentId) && <button type="button" className="reset" onClick={clearTask}>清除转入资料</button>}
+            {!task?.items.length && (task?.query || task?.currentId || task?.search) && <button type="button" className="reset" onClick={clearTask}>清除转入资料</button>}
             <button className="action-primary" type="submit" disabled={loading || (upgrade && (!currentId || !devices.length)) || (onlySelected && !items.length)} aria-busy={loading}>
               <Icon name="spark" size={18}/>{loading ? "生成中…" : upgrade ? "确认评估换机" : "生成推荐"}
             </button>
@@ -530,7 +548,7 @@ function AdvisorForm({ initialCategory, categories, scope, task, setTask, upgrad
         </details>
         <div className="mt-3 flex flex-wrap gap-2">
           {historical && confirmedInput && <button type="button" disabled={loading} className="rounded-lg border px-3 py-2 disabled:opacity-60" onClick={restartSnapshot}>按这些条件重新开始</button>}
-          <button type="button" disabled={loading || closing} className="rounded-lg border px-3 py-2 disabled:opacity-60" onClick={clearTask}>{task?.items.length || task?.currentId || task?.query ? "清除转入资料" : "重新填写需求"}</button>
+          <button type="button" disabled={loading || closing} className="rounded-lg border px-3 py-2 disabled:opacity-60" onClick={clearTask}>{task?.items.length || task?.currentId || task?.query || task?.search ? "清除转入资料" : "重新填写需求"}</button>
         </div>
       </section>}
 

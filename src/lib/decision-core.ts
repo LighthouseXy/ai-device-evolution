@@ -168,9 +168,12 @@ export function selectionEvidence(recommendations: DecisionCandidate[], claims: 
   }
   for (const gap of general) if (!gap.deviceId) gaps.set(gap.id, gap);
   const anyQuote = recommendations.some(row => row.offerId);
+  const recent = recommendations.some(row => row.purchaseReadiness === "unknown_stock");
   const confirmed = recommendations.length > 0 && recommendations.every(row => row.constraintResults.some(item => item.key === "budget" && item.status === "pass"));
   const budget: DecisionBundle["budget"] = { status: confirmed ? "pass" : "unknown",
-    reason: !input.budget ? "未指定预算" : confirmed ? "已核验完整到手价符合预算" : !anyQuote ? "暂无能核对预算的报价。以下机型可供比较规格，购买前请先核价。" : "到手价待核实。历史报价用于筛选参考，税费、运费和优惠资格仍需确认。" };
+    reason: !input.budget ? "未指定预算" : confirmed ? "已核验完整到手价符合预算" : !anyQuote ? "暂无能核对预算的报价。以下机型可供比较规格，购买前请先核价。" :
+      recent ? "已参考近期标价。到手价待核实，请确认库存、运费、税费和优惠资格。" :
+      "到手价待核实。历史报价用于筛选参考，税费、运费和优惠资格仍需确认。" };
   return { unresolved: [...gaps.values()], budget };
 }
 
@@ -260,6 +263,7 @@ export function runDecision(rawInput: DeviceAdvisorInput, options: DecisionOptio
   // Only constraint evaluation can confirm affordability. Historical prices guide the order of further checks.
   const requestedBudget = normalizeBudget(input.budget);
   const priceRanks = new Map<string, number>();
+  const currentAmounts = new Map<string, number>();
   if (requestedBudget) {
     const offers = new Map(catalog.offers.map(offer => [offer.id, offer]));
     for (const row of eligible) {
@@ -270,6 +274,7 @@ export function runDecision(rawInput: DeviceAdvisorInput, options: DecisionOptio
       const provisional = offer.stale || isEstimatedOffer(offer);
       const rank = confirmed ? 0 : distance ? 4 + distance / (1 + distance) : provisional ? 2 : 1;
       priceRanks.set(row.variantId, rank);
+      if (!provisional) currentAmounts.set(row.variantId, offer.landedTotal ?? offer.itemPrice.amount);
     }
   }
   const pricedDevices = new Set(rows.filter(row => row.offerId).map(row => row.deviceId));
@@ -280,18 +285,22 @@ export function runDecision(rawInput: DeviceAdvisorInput, options: DecisionOptio
   const unverifiedSpecs = (row: DecisionCandidate) => specGaps.get(row.variantId) ?? 0;
   const byRequirements = (a: DecisionCandidate, b: DecisionCandidate) =>
     unverifiedSpecs(a) - unverifiedSpecs(b) || priceRank(a) - priceRank(b);
+  // 同一型号的配置在需求、预算和使用偏好上打平时，优先采用较低的近期标价。
+  const byModel = (a: DecisionCandidate, b: DecisionCandidate) => a.deviceId.localeCompare(b.deviceId)
+    || (currentAmounts.get(a.variantId) ?? Number.MAX_SAFE_INTEGER) - (currentAmounts.get(b.variantId) ?? Number.MAX_SAFE_INTEGER)
+    || a.variantId.localeCompare(b.variantId);
   const pool = new Set<DecisionCandidate>();
   const branchLimit = Math.min(eligible.length, text || input.currentDeviceIds?.length ? 48 : 32);
   for (const branch of ["structured", "keyword", "scenario", "relationship"]) {
     const branchRows = branch === "structured" ? eligible : eligible.filter(row => branchScore(row, branch) > 0);
-    const ordered = [...branchRows].sort((a, b) => branchScore(b, branch) - branchScore(a, branch) || byRequirements(a, b) || b.utility.score - a.utility.score || Number(Boolean(b.offerId)) - Number(Boolean(a.offerId)) || (devices.get(b.deviceId)?.releaseYear ?? 0) - (devices.get(a.deviceId)?.releaseYear ?? 0) || a.deviceId.localeCompare(b.deviceId) || a.variantId.localeCompare(b.variantId));
+    const ordered = [...branchRows].sort((a, b) => branchScore(b, branch) - branchScore(a, branch) || byRequirements(a, b) || b.utility.score - a.utility.score || Number(Boolean(b.offerId)) - Number(Boolean(a.offerId)) || (devices.get(b.deviceId)?.releaseYear ?? 0) - (devices.get(a.deviceId)?.releaseYear ?? 0) || byModel(a, b));
     // Each branch gives distinct models a seat before adding another configuration.
     const seen = new Set<string>();
     const diverse = ordered.filter(row => { if (seen.has(row.deviceId)) return false; seen.add(row.deviceId); return true; });
     for (const [index, row] of diverse.slice(0, branchLimit).entries()) { pool.add(row); row.retrieval.relevance += 1 / (60 + index + 1); }
   }
   if (options.deviceIds) for (const row of eligible) pool.add(row);
-  const candidates = [...pool].sort((a, b) => branchScore(b, "keyword") - branchScore(a, "keyword") || byRequirements(a, b) || b.utility.score - a.utility.score || b.retrieval.relevance - a.retrieval.relevance || a.deviceId.localeCompare(b.deviceId) || a.variantId.localeCompare(b.variantId));
+  const candidates = [...pool].sort((a, b) => branchScore(b, "keyword") - branchScore(a, "keyword") || byRequirements(a, b) || b.utility.score - a.utility.score || b.retrieval.relevance - a.retrieval.relevance || byModel(a, b));
   const dimensions = [...new Set(candidates.flatMap(row => Object.keys(row.utility.dimensions)))];
   for (const row of candidates) row.pareto = !dimensions.length || !candidates.some(other => other !== row && dimensions.every(key => (other.utility.dimensions[key] ?? 0) >= (row.utility.dimensions[key] ?? 0)) && dimensions.some(key => (other.utility.dimensions[key] ?? 0) > (row.utility.dimensions[key] ?? 0)));
   const seen = new Set<string>();

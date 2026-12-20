@@ -18,6 +18,8 @@
     "sync:honor-magic-pro": "node scripts/sync-honor-magic-pro.mjs",
     "sync:samsung-galaxy-s-ultra": "node scripts/sync-samsung-galaxy-s-ultra.mjs",
     "prices": "node scripts/price-snapshot-workflow.mjs",
+    "prices:status": "node scripts/store-prices.mjs --status",
+    "prices:refresh": "node scripts/store-prices.mjs --refresh",
     "typecheck": "tsc --noEmit --incremental false",
     "precheck": "npm run build:data",
     "check": "npm run typecheck && npm run lint && npm run test:color-provenance && npm run test:audit-diagnostics && npm run test:device-taxonomy && npm run test:price-workflow && npm run test:compare-configuration && npm run test:catalog && npm run test:device-image-production && npm run test:ai-analysis && npm run test:device-advisor && npm run test:device-advisor-api && npm run test:advisor-handoff && npm run test:decision-core",
@@ -25,7 +27,7 @@
     "test:ai-analysis": "node scripts/ai-analysis-regression.mjs",
     "test:device-taxonomy": "node scripts/validate-device-taxonomy.mjs",
     "test:device-data-quality": "node scripts/audit-device-data-quality.mjs",
-    "test:price-workflow": "node scripts/price-snapshot-workflow-regression.mjs",
+    "test:price-workflow": "node scripts/price-snapshot-workflow-regression.mjs && node scripts/store-price-regression.mjs",
     "test:compare-configuration": "node scripts/compare-configuration-regression.mjs && node scripts/studio-comparison-regression.mjs",
     "test:wearable": "node scripts/wearable-regression.mjs && node scripts/device-image-view-regression.mjs && node scripts/image-issues-regression.mjs && node scripts/image-region-review-regression.mjs && node scripts/existing-pixel-view-regression.mjs && node scripts/oppo-region-review-regression.mjs && node scripts/palette-evidence-regression.mjs && node scripts/samsung-image-review-regression.mjs && node scripts/next-image-corrections-regression.mjs && node scripts/sync-image-retention-regression.mjs && node scripts/adopted-image-assets-regression.mjs && node scripts/apple-conditional-assets-regression.mjs && node scripts/apple-conditional-followup-regression.mjs && node scripts/new-source-assets-regression.mjs && node scripts/reference-supplements-regression.mjs && node scripts/received-tail-regression.mjs && node scripts/catalog-palette-regression.mjs && node scripts/xiaomi-anniversary-palette-regression.mjs && node scripts/apple-family-reference-regression.mjs && node scripts/image211-regression.mjs && node scripts/android100-edition-regression.mjs",
     "sync:wearable": "node scripts/sync-wearable-devices.mjs",
@@ -54,8 +56,8 @@
     "test:recommendation-eligibility": "node scripts/recommendation-eligibility-regression.mjs",
     "check:research": "npm run check && npm run test:device-data-quality && npm run test:source-snapshot && npm run test:brand-expansion && npm run test:wearable",
     "test:source-snapshot": "node scripts/source-snapshot-regression.mjs",
-    "test:catalog": "node scripts/device-model-regression.mjs && node scripts/catalog-list-regression.mjs && node scripts/trend-series-regression.mjs",
-    "test:advisor-handoff": "node scripts/advisor-handoff-regression.mjs",
+    "test:catalog": "node scripts/device-model-regression.mjs && node scripts/catalog-list-regression.mjs && node scripts/trend-series-regression.mjs && node scripts/search-intent-regression.mjs && node scripts/search-actions-regression.mjs",
+    "test:advisor-handoff": "node scripts/advisor-handoff-regression.mjs && node scripts/advisor-search-draft-regression.mjs",
     "test:device-image-production": "node scripts/device-image-production-regression.mjs"
   },
   "dependencies": {

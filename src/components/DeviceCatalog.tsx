@@ -5,14 +5,17 @@ import { useRouter } from "next/navigation";
 import { useTransition } from "react";
 import DeviceCatalogFilters from "./DeviceCatalogFilters";
 import Icon from "./studio/Icon";
+import SmartSearch from "./studio/SmartSearch";
 import { LibraryPhoto } from "./studio/StudioImage";
 import { categoryLabels } from "@/lib/device-categories";
 import { formatMaybeCurrency } from "@/lib/number-format";
 import { type CatalogEntry, type CatalogFamily, type getCatalogListing } from "@/lib/catalog-list";
 import { useComparisonList } from "@/lib/use-comparison-list";
 import { MAX_COMPARISON_DEVICES } from "@/lib/comparison-selection";
+import type { cardListing } from "@/lib/price-overview";
 
-type Card = Pick<CatalogEntry, "id" | "category" | "model" | "releaseYear" | "screenSize" | "weight" | "launchPrice" | "image">;
+type Card = Pick<CatalogEntry, "id" | "category" | "model" | "releaseYear" | "screenSize" | "weight" | "launchPrice" | "image">
+  & { listing?: ReturnType<typeof cardListing> };
 type Listing = Omit<ReturnType<typeof getCatalogListing>, "devices"> & { devices: Card[] };
 type Filters = Pick<CatalogFamily, "key" | "label" | "category" | "brand">;
 
@@ -56,16 +59,9 @@ export default function DeviceCatalog({ listing, groups, search }: { listing: Li
   return <>
     <div className="inside-title">
       <h1>设备库</h1>
-      <form className="lib-search" role="search" action="/devices" onSubmit={event => {
-        event.preventDefault();
-        navigate(href(String(new FormData(event.currentTarget).get("q") ?? "").trim()));
-      }}>
-        <Icon name="find" size={19}/>
-        <input key={search} type="search" name="q" id="catalog-search" defaultValue={search} autoComplete="off"
-          placeholder="搜索型号、品牌或系列" aria-label="搜索型号、品牌或系列"
-          onChange={event => { if (search && !event.target.value) navigate(href("")); }}/>
-        <button aria-label="搜索设备" type="submit"><Icon name="go" size={19}/></button>
-      </form>
+      <SmartSearch key={search} initial={search} placement="library"
+        category={category === "all" ? undefined : category as Card["category"]}
+        onCatalog={query => navigate(href(query))}/>
     </div>
     <div className="filter-line">
       <DeviceCatalogFilters path="/devices" groups={groups} brand={brand} category={category} series={series}
@@ -96,7 +92,8 @@ export default function DeviceCatalog({ listing, groups, search }: { listing: Li
                 device.screenSize && device.screenSize + " 英寸", device.weight && device.weight + " g",
                 !device.weight && !device.model.includes(String(device.releaseYear)) && device.releaseYear + " 年",
               ].filter(Boolean).join(" · ")}</span>
-              {device.launchPrice != null && <span className="lib-price">首发 {formatMaybeCurrency(device.launchPrice)}</span>}
+              {device.listing ? <span className="lib-price listed">{device.listing.storage} 标价 {formatMaybeCurrency(device.listing.amount)}</span>
+                : device.launchPrice != null && <span className="lib-price">首发 {formatMaybeCurrency(device.launchPrice)}</span>}
             </Link>
             <button className="lib-add" disabled={blocked} aria-pressed={added}
               aria-label={(added ? "移出对比 " : blocked ? "清单已满 " : "加入对比 ") + device.model}

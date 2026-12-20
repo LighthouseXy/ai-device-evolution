@@ -2,6 +2,8 @@ import type { Metadata } from "next";
 import "./globals.css";
 import "@/components/studio/base.css";
 import "@/components/studio/interior.css";
+import "@/components/studio/smart-search.css";
+import "@/components/studio/price-check.css";
 import SiteFooter from "@/components/layout/SiteFooter";
 import SiteNav from "@/components/layout/SiteNav";
 

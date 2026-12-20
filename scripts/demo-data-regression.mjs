@@ -16,7 +16,7 @@ const { catalogDevicesFlat, getCatalogSeriesOptions, getDevicesByComparisonGroup
 assert.equal(catalogDevicesFlat.length, 30);
 assert.equal(getCatalogSeriesOptions(2).length, 10);
 for (const series of getCatalogSeriesOptions(2)) assert.equal(getDevicesByComparisonGroupKeyFlat(series.key).length, 3);
-for (const filename of ["apple-store-observations.json", "device-images.json", "device-image-galleries.json", "device-image-render-repairs.json", "adopted-image-assets.json", "device-reference-display.json", "device-gallery-identity.json", "device-image-byte-cache.json"]) {
+for (const filename of ["apple-store-observations.json", "store-price-history.json", "device-images.json", "device-image-galleries.json", "device-image-render-repairs.json", "adopted-image-assets.json", "device-reference-display.json", "device-gallery-identity.json", "device-image-byte-cache.json"]) {
   assert.equal(Object.keys(JSON.parse(fs.readFileSync(`src/data/${filename}`, "utf8"))).length, 0);
 }
 const broken = structuredClone(generated); broken.devices.push(broken.devices[0]);

@@ -8,7 +8,7 @@ export type StudioChoice = {
 export type ComparisonItem = { id: string; storage?: string; color?: string };
 export type StudioQuote = {
   kind: "current" | "used"; amount: string; configuration: string; observed?: string;
-  terms: string; source?: string; stale: boolean; matches: boolean; available: boolean;
+  terms: string; source?: string; storage?: string; memory?: string; stale: boolean; matches: boolean; available: boolean;
 };
 export type StudioDevice = StudioChoice & ComparisonItem & {
   tone: string; colors: string[]; capacities: string[]; market: string;

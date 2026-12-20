@@ -60,10 +60,11 @@ function selectPrices(
   conditionPreference: DeviceAdvisorInput["conditionPreference"],
   budget: DeviceAdvisorBudget | null,
   requirements: { minMemoryGb: number; minStorageGb: number },
+  asOf: number,
 ): SelectedPrice[] {
   const flat = flattenDevice(device);
   const types = conditionPreference === "used_ok" ? ["current", "used"] as const : ["current"] as const;
-  return types.flatMap((type) => getValidPriceFields(flat, type).map((field) => ({ field, type })))
+  return types.flatMap((type) => getValidPriceFields(flat, type, asOf).map((field) => ({ field, type })))
     .filter(({ field }) => {
       const configuration = getPriceConfiguration(flat, field);
       return configuration && capacityGb(configuration.memory) >= requirements.minMemoryGb
@@ -218,8 +219,9 @@ function normalizeCandidate(
   conditionPreference: DeviceAdvisorInput["conditionPreference"],
   budget: DeviceAdvisorBudget | null,
   requirements: ReturnType<typeof minimumRequirements>,
+  asOf: number,
 ): Candidate {
-  const prices = selectPrices(device, conditionPreference, budget, requirements);
+  const prices = selectPrices(device, conditionPreference, budget, requirements, asOf);
   const primary = prices[0];
   const alternatives = prices.slice(1).filter((quote) => !budget || !isWithinBudget(primary?.field.value ?? null, budget)
     || isWithinBudget(quote.field.value, budget));
@@ -312,7 +314,7 @@ function sortCandidates(
   });
 }
 
-export function buildDeviceAdvisorContext(input: DeviceAdvisorInput) {
+export function buildDeviceAdvisorContext(input: DeviceAdvisorInput, asOf = Date.now()) {
   const useCases = normalizeUseCases(input.useCases);
   const intent = normalizeText(input.intent);
   const category = inferCategory(input, useCases, intent);
@@ -328,7 +330,7 @@ export function buildDeviceAdvisorContext(input: DeviceAdvisorInput) {
         (category === "all" || device.category === category) &&
         matchesInterfaceNeed(device, interfaceNeed),
     )
-    .map((device) => normalizeCandidate(device, conditionPreference, budget, requirements))
+    .map((device) => normalizeCandidate(device, conditionPreference, budget, requirements, asOf))
     .filter((candidate) => (!requirements.minMemoryGb && !requirements.minStorageGb) || candidate.referencePrice !== null);
   const budgetMatches = budget
     ? candidates.filter((candidate) => isWithinBudget(candidate.referencePrice, budget))

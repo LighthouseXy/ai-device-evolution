@@ -8,6 +8,7 @@ import { deviceCategories, type DeviceCategory } from "@/lib/device-categories";
 import { useSessionState } from "@/lib/use-session-state";
 import { useComparisonList } from "@/lib/use-comparison-list";
 import Icon from "./Icon";
+import SmartSearch from "./SmartSearch";
 import { CatalogPhoto, DuoPhoto, ModelPhoto } from "./StudioImage";
 
 export type GalleryItem = {
@@ -61,16 +62,7 @@ export default function HomeExplorer({ gallery, features }: { gallery: GalleryIt
   const advisor = (intent: "buy" | "upgrade") => router.push(prepareAdvisorHandoff({ intent, category, items: [], query: "", onlySelected: false }));
   return <>
     <div className="finder">
-      <form className="searchbox" action="/devices" role="search" onSubmit={event => {
-        event.preventDefault();
-        const q = String(new FormData(event.currentTarget).get("q") ?? "").trim();
-        router.push(q ? "/devices?" + new URLSearchParams({q}) : "/devices");
-      }}>
-        <Icon name="find" size={25} stroke={1.85}/>
-        <input className="hint" name="q" id="home-search" type="search" autoComplete="off" placeholder="搜索型号、品牌或系列" aria-label="搜索型号、品牌或系列"/>
-        <kbd className="shortcut" aria-hidden="true">⌘ K</kbd>
-        <button className="enter" aria-label="搜索设备"><Icon name="go" size={23} stroke={1.9}/></button>
-      </form>
+      <SmartSearch placement="home" category={category}/>
       <form className="tasks" action={data => {
         const intent = data.get("intent");
         if (intent === "buy" || intent === "upgrade") advisor(intent);

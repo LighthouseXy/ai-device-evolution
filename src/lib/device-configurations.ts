@@ -238,6 +238,15 @@ export function isNewDevicePrice(condition: string | undefined) {
     && !/二手|成新|准新|拆封|开封|退货|资源机|官换|翻新|展示机|样机/.test((condition ?? "").replace(/未拆封|未开封/g, ""));
 }
 
+const standardPhone = /^([^，]+)，(\d+GB) 运行内存 \+ (\d+(?:GB|TB)) 存储，(?:国行，?普通版，?官方标配|官方标配，国行)$/;
+
+function standardPhoneLabel(price: PriceField) {
+  if (price.sourceType !== "official") return;
+  const text = price.configuration ?? "";
+  const parts = text.match(standardPhone) ?? text.match(/^([^，]+)，(\d+GB) 运行内存，(\d+(?:TB|GB)) 存储，国行$/);
+  return parts ? parts[1] + " · " + parts[2] + " + " + parts[3] + " · 国行" : undefined;
+}
+
 export function getValidPriceFields(
   device: FlattenedDevice,
   priceType: "current" | "used",
@@ -249,16 +258,20 @@ export function getValidPriceFields(
   const byConfiguration = new Map<string, PriceField & { value: number }>();
 
   for (const price of prices) {
-    if (price.excludedReason || (price.availableFrom && Date.parse(price.availableFrom) > asOf)) continue;
+    if (price.excludedReason || (price.availableFrom && !(Date.parse(price.availableFrom) <= asOf))) continue;
     if (priceType === "current" && !isNewDevicePrice(price.condition)) continue;
     if (typeof price.value !== "number" || !Number.isFinite(price.value) || price.value <= 0) continue;
     const config = getPriceConfiguration(device, price);
     if (!config) continue;
-    const appleStore = priceType === "current" && price.sourceType === "official" &&
-      price.sourceUrl?.startsWith("https://www.apple.com.cn/shop/buy-iphone/") && device.category === "phone";
-    const identity = appleStore
-      ? ["apple-cn", config.key, price.configuration!.split("，")[0]].join("|")
-      : [priceConfigurationIdentity(price.configuration!), price.condition ?? ""].join("|");
+    // 早期商城记录共用机型链接，后续记录使用各自的配置链接。
+    const officialPhone = priceType === "current" && price.sourceType === "official" && device.category === "phone";
+    const source = price.sourceUrl?.match(/^https:\/\/(www\.apple\.com\.cn\/shop\/buy-iphone|www\.opposhop\.cn\/cn\/web\/products|shop\.vivo\.com\.cn\/product)\//)?.[1];
+    const standard = price.availableFrom || source?.includes("apple.com.cn") || standardPhone.test(price.configuration!);
+    const identity = officialPhone && source && standard
+      ? [source, config.key, price.configuration!.split("，")[0]].join("|")
+      : price.availableFrom && price.sourceType === "official"
+        ? [price.sourceUrl, priceConfigurationIdentity(price.configuration!)].join("|")
+        : [priceConfigurationIdentity(price.configuration!), price.condition ?? ""].join("|");
     const existing = byConfiguration.get(identity);
     const observedAt = Date.parse(price.observedAt ?? "") || 0;
     const previous = Date.parse(existing?.observedAt ?? "") || 0;
@@ -269,15 +282,20 @@ export function getValidPriceFields(
   return [...byConfiguration.values()];
 }
 
-export function getPricesForComparison(device: FlattenedDevice, priceType: "current" | "used") {
+export function getPricesForComparison(device: FlattenedDevice, priceType: "current" | "used", asOf = Date.now()) {
   const hasVariants = (["chip", "cpuCores", "gpuCores"] as const).some((key) =>
     new Set(device.configurations?.map((configuration) => configuration[key]).filter(Boolean)).size > 1);
-  const entries = getValidPriceFields(device, priceType).map((price) => ({
+  const entries = getValidPriceFields(device, priceType, asOf).map((price) => ({
     value: price.value,
+    sourceName: price.sourceName,
+    sourceUrl: price.sourceUrl,
+    listing: price.availableFrom ? price.configuration : undefined,
+    compact: device.category === "phone" && priceType === "current" ? standardPhoneLabel(price) : undefined,
     observedAt: price.observedAt,
     condition: price.condition,
-    estimated: /预估到手价/.test(price.condition ?? ""),
-    availabilityNote: /暂时缺货|无货|售罄/.test(price.condition ?? "") ? "缺货标价" : undefined,
+    estimated: /预估|估算/.test(price.condition ?? ""),
+    availabilityNote: /缺货|无货|售罄/.test(price.condition ?? "") ? "缺货标价"
+      : /预售|接受预订|可预订/.test(price.condition ?? "") ? "预售标价" : undefined,
     configuration: getPriceConfiguration(device, price)!,
     description: `${price.configuration}${price.condition ? `；${price.condition}` : ""}`,
   }));
@@ -290,11 +308,16 @@ export function getPricesForComparison(device: FlattenedDevice, priceType: "curr
       : entry.description;
     return {
       value: entry.value,
+      listing: entry.listing,
+      showTerms: Boolean(entry.compact || entry.listing || !(siblings.length > 1 || hasVariants)),
+      sourceUrl: entry.sourceUrl,
+      sourceName: entry.sourceName,
       observedAt: entry.observedAt,
       condition: entry.condition,
       estimated: entry.estimated,
       availabilityNote: entry.availabilityNote,
-      configuration: siblings.length > 1 || hasVariants ? { ...entry.configuration, description } : entry.configuration,
+      configuration: entry.compact || entry.listing ? { ...entry.configuration, description: entry.compact ?? entry.listing }
+        : siblings.length > 1 || hasVariants ? { ...entry.configuration, description } : entry.configuration,
     };
   }).sort(
     (left, right) =>

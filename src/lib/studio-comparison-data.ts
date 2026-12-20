@@ -51,9 +51,10 @@ function offersFor(device: FlattenedDevice, storage: string | undefined, color: 
       && (!color || configuration.includes(color)) && device.market === "CN" && offer.itemPrice.currency === "CNY";
     const available = offer.stock !== "out_of_stock" && offer.stock !== "preorder" && !isEstimatedOffer(offer);
     return [{ kind, configuration, observed: offer.observedAt, terms: offer.conditionText,
+      storage: offer.configuration?.storage ?? undefined, memory: offer.configuration?.memory ?? undefined,
       amount: (isEstimatedOffer(offer) ? "预估 " : "") + formatCurrency(offer.itemPrice.amount),
       source: links.get(offer.sourceId ?? ""), matches, available, stale: offer.stale }];
-  }).sort((a,b) => Number(b.matches) - Number(a.matches) || (b.observed ?? "").localeCompare(a.observed ?? ""));
+  }).sort((a,b) => Number(a.stale) - Number(b.stale) || Number(b.matches) - Number(a.matches) || (b.observed ?? "").localeCompare(a.observed ?? ""));
 }
 
 function presentDevice(device: FlattenedDevice, colorQuery: string, storageQuery: string, now: string): StudioDevice {
@@ -126,8 +127,15 @@ function makeSections(raw: FlattenedDevice[], devices: StudioDevice[]): StudioSe
     return item.launchDetails || item.launch;
   }),"launchPrice");
   add("money","quotes","当前报价", devices.map(item => {
-    const fresh = item.quotes.filter(quote => quote.kind === "current" && !quote.stale && quote.matches && quote.available);
-    return fresh.length ? [...new Set(fresh.map(quote => quote.amount))].join(" / ") : "暂无有效报价";
+    const recent = item.quotes.filter(quote => quote.kind === "current" && !quote.stale && quote.available);
+    const fresh = recent.filter(quote => quote.matches);
+    if (!fresh.length) return recent.length ? "其他配置有报价" : "暂无有效报价";
+    const labels = fresh.map(quote => {
+      const distinctMemory = fresh.some(other => other.storage === quote.storage && other.memory !== quote.memory);
+      const size = distinctMemory ? [quote.memory, quote.storage].filter(Boolean).join("+") : !item.storage && quote.storage;
+      return size ? size + " " + quote.amount : quote.amount;
+    });
+    return [...new Set(labels)].join(" / ");
   }));
   if (devices.some(item => item.quotes.some(quote => quote.kind === "used" && quote.matches))) {
     add("money","used","二手报价快照", devices.map(item => {

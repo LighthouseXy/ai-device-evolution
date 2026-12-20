@@ -1,4 +1,7 @@
-import { isPriceStale } from "@/lib/price-snapshots";
+import { isPriceStale, listingAnchor } from "@/lib/price-freshness";
+import { priceOverview } from "@/lib/price-overview";
+import { searchableFields } from "@/lib/search-actions";
+import PriceCheck from "@/components/studio/PriceCheck";
 import { notFound, redirect } from "next/navigation";
 import {
   allDevices,
@@ -17,7 +20,7 @@ import DeviceImage from "@/components/DeviceImage";
 import DeviceSpecGrid from "@/components/DeviceSpecGrid";
 import { getDeviceImage } from "@/lib/device-images";
 import { getDeviceDisplayGallery } from "@/lib/device-display-images";
-import { formatConfiguration, getPricesForComparison, getLaunchPriceRows } from "@/lib/device-configurations";
+import { formatConfiguration, getLaunchPriceRows } from "@/lib/device-configurations";
 import { splitDeviceSpecDescription } from "@/lib/device-spec-fields";
 import { detailContent, hasEditionDifferences } from "@/lib/device-detail-content";
 import DeviceDetailText from "@/components/DeviceDetailText";
@@ -87,27 +90,35 @@ type DetailRow = {
   note?: string;
   preserveLines?: boolean;
   fieldKey?: string;
-  quotes?: Array<{ configuration: string; amount: string; observation?: string }>;
+  source?: string;
+  sharedCondition?: string;
+  quotes?: Array<{ configuration: string; amount: string; observation?: string; link?: string; issuer?: string; anchor?: string }>;
 };
 
-function InfoRow({ label, value, note, preserveLines, quotes, fieldKey }: DetailRow) {
+function InfoRow({ label, value, note, preserveLines, quotes, fieldKey, source, sharedCondition }: DetailRow) {
   const lines = value.split("\n");
   // 仅按原文分项，不生成摘要；配置条件保留原有行，避免拆散对应关系。
   const parts = splitDeviceSpecDescription(value);
   const detailed = value.length > 80 || parts.length > 2 || lines.length > 1 || Boolean(quotes?.length);
   return (
-    <div className={`device-spec-row${detailed ? " is-detailed" : ""}`}>
+    <div className={`device-spec-row${detailed ? " is-detailed" : ""}`} id={fieldKey ? "spec-" + fieldKey : undefined}>
       <dt className="device-spec-label">{label}</dt>
       <dd className="device-spec-value">
         {quotes?.length ? (
           <ul className="device-spec-quotes">
             {quotes.map((quote, index) => (
-              <li key={index}><span>{quote.configuration}</span><strong>{quote.amount}</strong>{quote.observation && <small>{quote.observation}</small>}</li>
+              <li key={index} id={quote.anchor}><span>{quote.configuration}</span><strong>{quote.amount}</strong>
+                {quote.observation && <small>{quote.observation}
+                  {quote.link && <a className="spec-source" href={quote.link} target="_blank" rel="noreferrer">{quote.issuer || "查看来源"} ↗</a>}
+                </small>}
+              </li>
             ))}
           </ul>
         ) : detailed ? <DeviceDetailText value={value} fieldKey={fieldKey} preserveLines={preserveLines} /> : lines.map((line, index) => <p key={index}>{line}</p>)}
+        {sharedCondition && <p className="price-condition">{sharedCondition}</p>}
       </dd>
       {note && <dd className="device-spec-note"><span>说明</span>{note.length > 200 ? <DeviceDetailText value={note} /> : note}</dd>}
+      {source && <dd className="search-evidence"><a href={source} target="_blank" rel="noreferrer">查看参数来源 ↗</a></dd>}
     </div>
   );
 }
@@ -116,14 +127,16 @@ function SpecGroup({
   title,
   rows,
   notes = [],
+  priceModel,
 }: {
   title: string;
   rows: DetailRow[];
+  priceModel?: string;
   notes?: Array<{ note: string; labels: string[] }>;
 }) {
   return (
     <section className="card device-spec-group" aria-label={`${title}参数`} id={title === "价格参考" ? "prices" : undefined}>
-      <h3>{title}</h3>
+      {priceModel ? <PriceCheck model={priceModel} heading={title}/> : <h3>{title}</h3>}
       <dl>
         {rows.map((row) => (
           <InfoRow key={row.label} {...row} />
@@ -187,23 +200,39 @@ export default async function DeviceDetailPage({
   const content = detailContent(device);
   const selectedId = typeof query.configuration === "string" && editionOptions.some(edition => edition.device.id === query.configuration) ? query.configuration : device.id;
   const specGroups = new Map<string, DetailRow[]>();
+  const specSources = rawDevice.specs as Record<string, { sourceUrl?: string } | undefined>;
   for (const field of content.rows) {
     const row = { label: field.label, value: field.value, note: field.note || undefined, fieldKey: field.key,
+      source: searchableFields.has(field.key) && !device.editions?.length && /^https?:\/\//.test(specSources[field.key]?.sourceUrl ?? "") ? specSources[field.key]?.sourceUrl : undefined,
       preserveLines: ["chip", "memory", "storage", "cpu", "gpu"].includes(field.key) };
     specGroups.set(field.group, [...(specGroups.get(field.group) ?? []), row]);
   }
-  const priceRows: DetailRow[] = (["current", "used"] as const).map((priceType) => {
-    const prices = getPricesForComparison(device, priceType);
-    return {
-      label: priceType === "current" ? "新机报价快照" : "二手报价快照",
-      value: "待补充",
-      quotes: prices.map(price => ({
-        configuration: formatConfiguration(price.configuration),
-        observation: [isPriceStale(price.observedAt, priceType, Date.now()) ? "历史快照，需刷新" : "报价快照",
-          price.observedAt?.slice(0, 10) ?? "日期待核实", price.condition].filter(Boolean).join(" · "),
-        amount: `${formatMaybeCurrency(price.value)}${price.estimated ? "（预估）" : ""}${price.availabilityNote ? `（${price.availabilityNote}）` : ""}`,
-      })),
+  const overview = priceOverview(device);
+  const { listings, now } = overview;
+  const listing = listings[0];
+  const priceRows: DetailRow[] = (["current", "used"] as const).flatMap((priceType): DetailRow[] => {
+    const prices = overview[priceType];
+    const recent = prices.filter(price => !isPriceStale(price.observedAt, priceType, now));
+    const historical = prices.filter(price => isPriceStale(price.observedAt, priceType, now));
+    const rows = (label: string, group: typeof prices, stale: boolean): DetailRow => {
+      const sharedCondition = group.length > 1 && group.every(price => price.showTerms && price.condition === group[0].condition)
+        ? group[0].condition : undefined;
+      return {
+        label, value: "待补充", sharedCondition,
+        quotes: group.map(price => ({
+          anchor: listings.find(item => item.configuration.storage === price.configuration.storage) === price
+            ? listingAnchor(price.configuration.storage) : undefined,
+          configuration: formatConfiguration(price.configuration),
+          observation: [stale ? "历史快照，需刷新" : "", price.observedAt?.slice(0, 10) ?? "日期待核实",
+            price.showTerms && !sharedCondition ? price.condition : undefined].filter(Boolean).join(" · "),
+          amount: formatMaybeCurrency(price.value) + (price.estimated ? "（预估）" : "") + (price.availabilityNote ? "（" + price.availabilityNote + "）" : ""),
+          link: /^https?:\/\//.test(price.sourceUrl) ? price.sourceUrl : undefined, issuer: price.sourceName,
+        })),
+      };
     };
+    const label = priceType === "current" ? "新机" : "二手";
+    if (!recent.length) return [rows(label + "报价快照", historical, true)];
+    return [rows(label + "报价快照", recent, false), ...(historical.length ? [rows(label + "历史记录", historical, true)] : [])];
   });
   if ((device.editions?.length ?? 0) > 1) priceRows.unshift({ label: "首发价", value: "待补充", quotes: getLaunchPriceRows(device) });
   const cameraBenchmark = device.benchmarks?.find(
@@ -239,7 +268,7 @@ export default async function DeviceDetailPage({
           <div><a href="#specs">详细参数</a><a href="#sources">资料来源</a></div>
         </div>
         <div className="profile-grid">
-          <div className="profile-title">
+          <div className="profile-title" id="release">
             <h1>{device.model}</h1>
             <p>{brandLabels[device.brand] ?? device.brand} · {comparisonGroupLabel} · {market} · {device.releaseYear} 年</p>
           </div>
@@ -253,9 +282,16 @@ export default async function DeviceDetailPage({
               </div>)}
             </dl>
             {highlights.map(item => "note" in item && item.note ? <p className="fact-note" key={item.label}>{String(item.note)}</p> : null)}
-            <div className="profile-price">
-              <span>首发价</span><strong>{formatMaybeCurrency(device.launchPrice)}{device.launchPrice != null && (device.editions?.length ?? 0) > 1 && " 起"}</strong>
-              <a href="#prices">查看报价记录<Icon name="chev" size={15}/></a>
+            <div className="profile-price" id="launch">
+              {listing ? <>
+                <span>官方标价</span><strong>{formatMaybeCurrency(listing.value)}</strong>
+                <a href="#prices">查看报价记录<Icon name="chev" size={15}/></a>
+                <span className="listing-meta">{listing.listing} · {listing.observedAt?.slice(0,10)} 核对</span>
+                {device.launchPrice != null && <span className="listing-meta">首发价 {formatMaybeCurrency(device.launchPrice)}</span>}
+              </> : <>
+                <span>首发价</span><strong>{formatMaybeCurrency(device.launchPrice)}{device.launchPrice != null && (device.editions?.length ?? 0) > 1 && " 起"}</strong>
+                <a href="#prices">查看报价记录<Icon name="chev" size={15}/></a>
+              </>}
             </div>
             <DeviceActions id={device.id} model={device.model} category={device.category}/>
           </div>
@@ -271,7 +307,7 @@ export default async function DeviceDetailPage({
             }))}/>}
           </div>
           <DeviceSpecGrid>
-            <SpecGroup title="价格参考" rows={priceRows} />
+            <SpecGroup title="价格参考" rows={priceRows} priceModel={device.model} />
             {[...specGroups].map(([title, rows]) => <SpecGroup key={title} title={title} rows={rows} notes={content.notes.filter(note => note.group === title)} />)}
           </DeviceSpecGrid>
         </section>

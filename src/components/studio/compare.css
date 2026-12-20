@@ -621,6 +621,9 @@
 .studio-compare .evitem .srcUrl { margin-top: 5px; font-size: 14px; }
 .studio-compare .quote-entry + .quote-entry { border-top: 1px dashed var(--line); margin-top: 12px; padding-top: 8px; }
 .studio-compare .evidence .pathTabs { margin-top: 20px; }
+.studio-compare .past-prices { margin-top: 8px; border-top: 1px solid var(--line); }
+.studio-compare .past-prices summary { font-size: 14px; color: var(--green); padding: 10px 0; cursor: pointer; }
+.studio-compare .past-prices + .price-check { margin-top: 0; }
 .studio-compare .series-dialog label, .studio-compare .choose-mode > button { display: flex; width: 100%; justify-content: space-between; padding: 14px 0; border-bottom: 1px solid var(--line); }
 .studio-compare .series-dialog select { max-width: 68%; font-size: 15px; color: var(--green); text-align: end; }
 .studio-compare .series-dialog .colorpick { margin-top: 24px; }

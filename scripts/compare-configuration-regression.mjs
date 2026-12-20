@@ -485,7 +485,7 @@ for (const [id, expected] of [
   ["oppo-find-x9-2025", [["12GB|256GB", 4599], ["12GB|512GB", 5299], ["16GB|512GB", 5599]]],
   ["xiaomi-17-2025", [["12GB|256GB", 5099], ["12GB|512GB", 5199], ["16GB|512GB", 5499]]],
 ]) {
-  assert.deepEqual(getPricesForComparison(devices.get(id), "current").map((price) => [price.configuration.key, price.value]), expected,
+  assert.deepEqual(getPricesForComparison(devices.get(id), "current", Date.parse("2026-12-13T00:00:00Z")).map((price) => [price.configuration.key, price.value]), expected,
     "historical models must retain distinct RAM/storage prices, not promotional or launch amounts");
 }
 const m1Air = devices.get("macbook-air-13-m1-2020");

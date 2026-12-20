@@ -170,7 +170,7 @@
 .profile-section { margin-top: 52px; padding-top: 32px; border-top: 1px solid var(--line); scroll-margin-top: 14px; }
 .profile-section #configurations { margin: 0; }
 .profile-section #configurations select { max-width: 310px; appearance: auto; padding-right: 12px; }
-.profile .device-spec-panel { gap: 20px; }
+.profile .device-spec-panel { gap: 20px; transition-property: none; }
 .profile .device-spec-panel.is-balanced { row-gap: 0; }
 .profile .card.device-spec-group {
   padding: 25px 27px; background: var(--paper); border: 1px solid var(--line); border-radius: 18px;
@@ -449,3 +449,21 @@
 .advisor-form .advisor-cases[aria-label="保留的筛选条件"] { display: flex; flex-wrap: wrap; margin: 0; }
 .advisor-form .advisor-cases[aria-label="保留的筛选条件"] button { padding-inline: 12px; max-width: 100%; overflow-wrap: anywhere; }
 #advisor-followup { scroll-margin: 110px; font-size: 16px; }
+
+.library .lib-price.listed { color: var(--green); }
+.profile .listing-meta { flex-basis: 100%; font-size: 13px; line-height: 1.45; }
+.profile .listing-meta + .listing-meta { margin-top: -7px; }
+.profile :is(.device-spec-row, .profile-title, .profile-price, #prices) { scroll-margin-top: 100px; }
+.profile .device-spec-quotes li[id] { scroll-margin-top: 100px; }
+.profile :is(.device-spec-row, .device-spec-quotes li):is(:target, [data-search-result]) { background: var(--primary-soft); border-radius: 10px; margin-inline: -10px; padding: 12px 10px; }
+.profile .search-evidence { display: none; }
+.profile .device-spec-row:is(:target, [data-search-result]) .search-evidence { display: block; flex: 1 0 100%; text-align: end; }
+.profile .device-spec-quotes li span { flex: 1 1 145px; min-width: 0; }
+.profile .device-spec-quotes li small, .profile .price-condition { color: var(--sub); line-height: 1.65; }
+.profile .price-condition { margin-top: 10px; font-size: 13px; }
+.profile #prices .price-check { margin: -9px 0 0; max-width: none; }
+.profile #prices .price-check-title { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 4px; }
+.profile #prices .price-check-fields { margin-top: 8px; }
+.profile #prices dl { margin-top: 0; }
+.profile .spec-source, .profile .search-evidence a { display: inline-block; font-size: 13px; color: var(--green); }
+.profile .spec-source { margin-inline-start: 8px; }

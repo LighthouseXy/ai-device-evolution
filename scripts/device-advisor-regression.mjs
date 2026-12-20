@@ -73,7 +73,9 @@ for (const [id, price, memory, storage] of [
   ["xiaomi-17-pro-max-2025", 6999, "12GB", "512GB"],
   ["xiaomi-17-pro-max-2025", 7299, "16GB", "512GB"],
 ]) {
-  const candidate = buildDeviceAdvisorContext({ category: "phone", budget: { min: price, max: price }, conditionPreference: "new_only" })
+  // 同一标价可能在后续观测对应不同容量，按记录当时的版本回放。
+  const candidate = buildDeviceAdvisorContext({ category: "phone", budget: { min: price, max: price }, conditionPreference: "new_only" },
+    Date.parse("2026-12-13T00:00:00Z"))
     .candidateShortlist.find((item) => item.deviceId === id);
   assert.equal(candidate?.referencePrice, price);
   assert.equal(candidate.facts.memory, memory);

@@ -1,4 +1,4 @@
-import { appleStorePrices } from "@/lib/price-snapshots";
+import { storePrices } from "@/lib/price-snapshots";
 // ==================== 新数据库模块 ====================
 // 从统一设备数据库加载多品牌数据，统一提供：
 // 1. 带来源元数据的原始 DbDevice 查询；
@@ -74,7 +74,7 @@ export function getDevicePriceFields(
   priceType: "current" | "used",
   fallback: PriceField | undefined,
 ) {
-  const updates = priceType === "current" ? appleStorePrices(deviceId) : [];
+  const updates = priceType === "current" ? storePrices(deviceId) : [];
   const stored = priceObservations[priceType][deviceId];
   if (!stored) return fallback ? [fallback, ...updates] : updates;
 

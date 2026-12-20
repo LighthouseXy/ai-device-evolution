@@ -7,6 +7,7 @@ import { startTransition, useEffect, useState } from "react";
 import { getRememberedPage, rememberCurrentPage } from "@/lib/page-navigation";
 import Icon, { Brand } from "@/components/studio/Icon";
 import Dialog from "@/components/studio/Dialog";
+import SmartSearch from "@/components/studio/SmartSearch";
 
 const links = [
   { href: "/devices", label: "设备库" },
@@ -112,17 +113,8 @@ export default function SiteNav() {
       </form>
     </div></header>
     {panel && <Dialog title={panel === "menu" ? "数码观察站" : "搜索设备"} onClose={close}>
-      <form action="/devices" method="get" role="search" onSubmit={event => {
-        event.preventDefault();
-        const q = String(new FormData(event.currentTarget).get("q") ?? "").trim();
-        const href = "/devices" + (q ? "?" + new URLSearchParams({ q }) : "");
-        close();
-        router.push(href);
-      }}>
-        <input name="q" type="search" placeholder="搜索型号、品牌或系列" aria-label="搜索设备" data-focus={panel === "search" ? "" : undefined}
-          defaultValue={pathname === "/devices" ? new URLSearchParams(window.location.search).get("q") ?? "" : ""} />
-        <button type="submit" aria-label="提交搜索"><Icon name="go"/></button>
-      </form>
+      <SmartSearch placement="dialog" onClose={close} focus={panel === "search"}
+        initial={pathname === "/devices" ? new URLSearchParams(window.location.search).get("q") ?? "" : ""}/>
       {panel === "menu" && <div className="menu-list">{items}</div>}
     </Dialog>}
   </div>;

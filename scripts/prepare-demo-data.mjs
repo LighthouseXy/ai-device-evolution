@@ -13,6 +13,7 @@ const data = {
   "devices-db.json": { metadata: { version: "2.0", totalDevices: fixture.devices.length, synthetic: true }, devices: fixture.devices },
   "price-observations.json": JSON.parse(fs.readFileSync("examples/demo-prices.json", "utf8")),
   "apple-store-observations.json": [],
+  "store-price-history.json": [],
   "device-data-manifest.json": { publishers: [{ id: "demo", name: "Demo", sourceType: "official", hosts: ["example.invalid"] }] },
   "device-model-groups.json": { groups: [], names: {} },
   "device-images.json": {}, "device-image-galleries.json": {},

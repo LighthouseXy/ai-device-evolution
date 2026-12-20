@@ -11,6 +11,7 @@ import { capacityLabel, colorTone, type StudioChoice, type StudioDevice, type St
 import { ConfigLine, DeviceRow, Dot } from "./CompareVisuals";
 import { ModelPhoto } from "./StudioImage";
 import Dialog from "./Dialog";
+import PriceCheck from "./PriceCheck";
 import Icon from "./Icon";
 
 type Close = { close: () => void };
@@ -142,6 +143,20 @@ export function ShareComparison({ devices, href, close }: Close & { devices: Stu
   </Dialog>;
 }
 
+function PriceRows({ quotes }: { quotes: StudioDevice["quotes"] }) {
+  const common = quotes.length > 1 && quotes.every(q => q.terms === quotes[0].terms) ? quotes[0].terms : undefined;
+  return <>
+    {quotes.map((quote, i) => <div key={i} className="quote-entry">
+      <div className="flex evLink"><strong>{quote.amount}</strong>
+        <span className="srcDate">{quote.observed?.slice(0,10).replaceAll("-",".")} 采集</span></div>
+      <p className="fine">{quote.configuration} · {quote.stale ? "历史价" : "近期标价"}{!quote.matches && " · 其他配置"}</p>
+      {!common && <p className="fine">{quote.terms}</p>}
+      {quote.source && /^https?:\/\//i.test(quote.source) && <a className="srcUrl" href={quote.source} rel="noreferrer" target="_blank">查看来源<Icon name="cUp" size={14}/></a>}
+    </div>)}
+    {common && <p className="fine">{common}</p>}
+  </>;
+}
+
 export function EvidenceDialog({ devices, row, close }: Close & { devices: StudioDevice[]; row: StudioRow }) {
   const video = row.key === "video";
   const prices = row.key === "quotes" || row.key === "used";
@@ -155,19 +170,20 @@ export function EvidenceDialog({ devices, row, close }: Close & { devices: Studi
     <div className="evList">{devices.map((device, index) => {
       const source = row.evidence?.[index];
       const quotes = device.quotes.filter(quote => quote.kind === kind);
+      const current = quotes.filter(quote => !quote.stale);
+      const history = quotes.filter(quote => quote.stale);
       return <div className="evitem" key={device.id}>
         <div className="flex evTitle"><Dot tone={device.tone}/>{device.model}
           {!prices && row.values[index].length < 20 && <span className="hours">{row.values[index]}</span>}
         </div>
         {prices ? <>
           {!quotes.length && <p className="fine">暂无对应报价记录</p>}
-          {quotes.map((quote, i) => <div key={i} className="quote-entry">
-            <div className="flex evLink"><strong>{quote.amount}</strong>
-              <span className="srcDate">{quote.observed?.slice(0,10).replaceAll("-",".")} 采集</span></div>
-            <p className="fine">{quote.configuration} · {quote.stale ? "历史价" : "报价快照"}{!quote.matches && " · 其他配置"}</p>
-            <p className="fine">{quote.terms}</p>
-            {quote.source && /^https?:\/\//i.test(quote.source) && <a className="srcUrl" href={quote.source} rel="noreferrer" target="_blank">查看来源<Icon name="cUp" size={14}/></a>}
-          </div>)}
+          <PriceRows quotes={current.length ? current : history}/>
+          {!!current.length && !!history.length && <details className="past-prices" key={kind + "-history"}>
+            <summary>历史报价（{history.length}）</summary>
+            <PriceRows quotes={history}/>
+          </details>}
+          <PriceCheck key={kind} model={device.model}/>
         </> : <>
           {row.values[index].length >= 20 && <p className="fine">{row.values[index]}</p>}
           {row.key === "launch" && device.launchDetails !== row.values[index] && <p className="fine">{device.launchDetails}</p>}

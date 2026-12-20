@@ -1,0 +1,37 @@
+.studio .smart-search { position: relative; min-width: 0; }
+.studio .smart-search:focus-within { z-index: 12; }
+.inside .smart-search.search-library { width: min(420px, 54%); }
+.inside .smart-search .lib-search { width: 100%; }
+.studio .smart-panel {
+  position: absolute; inset: calc(100% + 8px) 0 auto; padding: 6px; z-index: 12;
+  background: var(--surface); color: var(--ink); border: 1px solid var(--line);
+  box-shadow: 0 12px 30px #11291f12; border-radius: 17px;
+  max-height: min(345px, 50dvh); overflow-y: auto; overscroll-behavior: contain;
+}
+.studio .smart-panel [role=option] {
+  cursor: pointer; display: flex; align-items: center; gap: 12px; min-height: 48px;
+  padding: 11px 14px; border-radius: 11px; text-align: left; font-size: 15px;
+}
+.studio .smart-panel [role=option] > span { overflow-wrap: anywhere; min-width: 0; font-weight: 500; }
+.studio .smart-panel [role=option] > svg { color: var(--green); }
+.studio .smart-panel [role=option] > small {
+  margin-inline-start: auto; font-size: 13px; color: var(--sub); flex: none;
+  max-width: 48%; overflow-wrap: anywhere; text-align: right;
+}
+.studio .smart-panel [aria-selected=true] { background: var(--tint); }
+.studio .smart-panel > p, .studio .smart-wait { margin: 0; font-size: 13px; color: var(--sub); padding: 10px 15px; }
+.studio .search-dialog .smart-panel { position: relative; inset: auto; margin-top: 9px; padding: 0; border: none; box-shadow: none; }
+.studio .search-dialog .smart-panel [role=option] { padding-inline: 9px; }
+.studio .smart-search:has(.smart-panel) + .menu-list { display: none; }
+.studio .smart-search button[aria-busy=true] { opacity: .65; }
+@media (hover: hover) {
+  .studio .smart-panel [role=option]:hover { background: var(--tint); }
+}
+@media (max-width: 820px) {
+  .library .inside-title .smart-search.search-library { width: 100%; }
+  .studio .smart-panel [role=option] { padding: 11px 9px; gap: 8px; font-size: 14px; }
+  .studio .smart-panel [role=option] > small { font-size: 12px; }
+}
+@media (max-width: 640px) {
+  .chrome .smart-search input { font-size: 16px; }
+}
