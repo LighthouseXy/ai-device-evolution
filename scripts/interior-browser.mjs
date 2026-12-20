@@ -206,7 +206,59 @@ async function run(width) {
   } finally { await page.context().close(); }
 }
 
+// 先绘制服务端页面，完成点选后再放行脚本，验证首次操作能保留。
+async function earlyActions(width) {
+  const mobile = width <= 640;
+  const cases = [
+    mobile ? ["/", [".open-menu"], "dialog[open] .menu-list"]
+      : ["/devices/iphone-14-pro", [".nav-search"], "dialog[open] input"],
+    ["/", ["[aria-label='切换明暗主题']"], "html[data-theme='dark']"],
+    ["/", [".tasks button[value='upgrade']"], ".owned-device input"],
+    ["/", ["[aria-label='加入对比 Galaxy S26']"], ".picked"],
+    ["/devices/iphone-14-pro", [".device-actions .action-quiet"], ".owned-device input[data-device-id='iphone-14-pro']"],
+    ["/devices/iphone-14-pro", [".device-actions .action-primary"], ".device-actions [aria-pressed=true]"],
+    ["/devices?q=iphone17", ["[aria-label='加入对比 iPhone 17 Pro']", "[aria-label='加入对比 iPhone 17']"],
+      ".pick-tray a[href*='device1=iphone-17-pro&device2=iphone-17']"],
+    ["/trends?series=apple.phone.iphone.pro&metric=screen", ["[aria-label='选择对比 iPhone 14 Pro']", "[aria-label='选择对比 iPhone 15 Pro']"],
+      ".history-data a[href*='device1=iphone-14-pro&device2=iphone-15-pro']"],
+  ];
+  for (const [url, selectors, expected] of cases) {
+    const page = await browser.newPage({ locale: "zh-CN", viewport:{width,height:mobile ? 844 : 900}, isMobile:mobile, hasTouch:mobile });
+    let resume;
+    const scripts = new Promise(resolve => { resume = resolve; });
+    const writes = [];
+    page.on("pageerror", error => faults.push(error.message.slice(0,180)));
+    await page.route("**/*",async route => {
+      const request = route.request();
+      if (request.method() !== "GET") writes.push(request.method());
+      if (request.method() !== "GET" || !request.url().startsWith(base + "/")) return route.abort();
+      if (request.resourceType() === "script") await scripts;
+      return route.continue();
+    });
+    try {
+      await page.goto(base + url, { waitUntil:"commit" });
+      for (const selector of selectors) {
+        const target = page.locator(selector);
+        await target.waitFor();
+        assert.equal(await target.evaluate(node => Object.keys(node).some(key => key.startsWith("__reactProps"))),false);
+        if (mobile) await target.tap();
+        else await target.click();
+      }
+      resume();
+      await page.locator(expected).waitFor({ timeout:15000 });
+      assert.deepEqual(writes, []);
+    } finally {
+      resume();
+      await page.context().close();
+    }
+  }
+  console.log(width,"脚本延迟时的首页操作、旧机带入与连续选机通过");
+}
+
 try {
-  for (const width of (process.argv[6] || "1440,390").split(",").map(Number)) await run(width);
+  for (const width of (process.argv[6] || "1440,390").split(",").map(Number)) {
+    await run(width);
+    await earlyActions(width);
+  }
   assert.deepEqual(faults,[]);
 } finally { await browser.close(); }

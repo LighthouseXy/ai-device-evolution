@@ -76,7 +76,11 @@ export default function DeviceCatalog({ listing, groups, search }: { listing: Li
       </div>
     </div>
     <section id="device-catalog-results" aria-label="设备列表" aria-busy={pending}>
-      {total > 0 ? <div className="lib-grid">
+      {total > 0 ? <form className="lib-grid" action={data => {
+        const id = data.get("model");
+        const device = devices.find(item => item.id === id);
+        if (device) list.toggle(device.category, device);
+      }}>
         {devices.map((device, index) => {
           const added = list.contains(device.category, device.id);
           const blocked = !added && list.full(device.category);
@@ -97,12 +101,12 @@ export default function DeviceCatalog({ listing, groups, search }: { listing: Li
             <button className="lib-add" disabled={blocked} aria-pressed={added}
               aria-label={(added ? "移出对比 " : blocked ? "清单已满 " : "加入对比 ") + device.model}
               title={blocked ? "每组最多 " + MAX_COMPARISON_DEVICES + " 台" : added ? "移出对比" : "加入对比"}
-              onClick={() => list.toggle(device.category, device)}>
+              type="submit" name="model" value={device.id}>
               <Icon name={added ? "check" : "plus"} size={19}/>
             </button>
           </article>;
         })}
-      </div> : <div className="lib-empty"><h2>没有符合条件的设备</h2>
+      </form> : <div className="lib-empty"><h2>没有符合条件的设备</h2>
         <p>{filtered ? "试试减少筛选条件，或换个关键词。" : "试试输入品牌或更短的型号。"}</p>
         <Link href="/devices" prefetch={false} className="action-quiet">查看全部设备</Link>
       </div>}

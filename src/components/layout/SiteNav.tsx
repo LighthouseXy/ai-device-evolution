@@ -44,6 +44,15 @@ export default function SiteNav() {
     const target = getRememberedPage(href);
     if (target !== href && window.location.pathname + window.location.search !== target) router.prefetch(target);
   };
+  function control(data: FormData) {
+    const action = data.get("control");
+    if (action === "menu" || action === "search") setPanel(action);
+    if (action === "theme") {
+      const html = document.documentElement;
+      html.dataset.theme = html.dataset.theme === "dark" ? "light" : "dark";
+      try { localStorage.setItem("observation-theme", html.dataset.theme); } catch { /* 当前页面仍可切换。 */ }
+    }
+  }
   const items = links.map(link => {
     const active = pathname === link.href || pathname.startsWith(link.href + "/");
     return <Link prefetch={!active} key={link.href} href={link.href} className={active ? "current" : ""}
@@ -65,15 +74,11 @@ export default function SiteNav() {
     <header><div className="bound">
       <Link href="/" prefetch={pathname !== "/"} aria-label="返回首页"><Brand /></Link>
       <nav aria-label="主导航">{items}</nav>
-      <div className="controls">
-        {pathname !== "/" && pathname !== "/devices" && <button type="button" className="nav-search" aria-label="搜索设备" onClick={() => setPanel("search")}><Icon name="find" size={21}/></button>}
-        <button type="button" aria-label="切换明暗主题" onClick={() => {
-          const html = document.documentElement;
-          html.dataset.theme = html.dataset.theme === "dark" ? "light" : "dark";
-          try { localStorage.setItem("observation-theme", html.dataset.theme); } catch { /* 当前页面仍可切换。 */ }
-        }}><Icon name="moon" size={21}/><Icon name="day" size={21}/></button>
-        <button type="button" className="open-menu" aria-label="打开菜单" onClick={() => setPanel("menu")}><Icon name="menu" size={23} stroke={1.8}/></button>
-      </div>
+      <form className="controls" action={control}>
+        {pathname !== "/" && pathname !== "/devices" && <button type="submit" name="control" value="search" className="nav-search" aria-label="搜索设备"><Icon name="find" size={21}/></button>}
+        <button type="submit" name="control" value="theme" aria-label="切换明暗主题"><Icon name="moon" size={21}/><Icon name="day" size={21}/></button>
+        <button type="submit" name="control" value="menu" className="open-menu" aria-label="打开菜单"><Icon name="menu" size={23} stroke={1.8}/></button>
+      </form>
     </div></header>
     {panel && <Dialog title={panel === "menu" ? "数码观察站" : "搜索设备"} onClose={close}>
       <form action="/devices" method="get" role="search" onSubmit={event => {

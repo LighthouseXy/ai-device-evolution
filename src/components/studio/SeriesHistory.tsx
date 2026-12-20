@@ -65,7 +65,10 @@ export default function SeriesHistory({ groups, brand, category, series, devices
       </div>
     </section> : <p role="status">该系列的数值资料待补充。</p>}
 
-    <section className="history-data">
+    <form className="history-data" action={data => {
+      const id = data.get("model");
+      if (typeof id === "string" && devices.some(item => item.id === id)) select(id);
+    }}>
       <div className="plot-header">
         <h2>历代机型</h2>
         {comparison && <Link href={comparison} prefetch={false} className={items.length === 2 ? "action-primary" : "action-quiet"}>
@@ -74,7 +77,7 @@ export default function SeriesHistory({ groups, brand, category, series, devices
       </div>
       {items.length > 0 && <div className="history-choices" role="status">
         <span>{items.map(item => item.model).join(" · ")}</span>
-        <button className="reset" onClick={() => setPair([])}>清空</button>
+        <button type="button" className="reset" onClick={() => setPair([])}>清空</button>
       </div>}
       <div className="history-row history-labels"><span>年份</span><span>型号</span><span>{metric.label}</span><span>对比</span></div>
       {points.slice().reverse().map(point =>
@@ -85,12 +88,12 @@ export default function SeriesHistory({ groups, brand, category, series, devices
               <Link href={"/devices/" + device.id} prefetch={false}>{device.model}<Icon name="cUp" size={14}/></Link>
               <span>{metricValue(device.values[metric.key],metric)}</span>
               <button aria-pressed={pair.includes(device.id)} disabled={pair.length === 2 && !pair.includes(device.id)}
-                onClick={() => select(device.id)}
+                type="submit" name="model" value={device.id}
                 aria-label={(pair.includes(device.id) ? "取消对比 " : "选择对比 ") + device.model}>
                 <Icon name={pair.includes(device.id) ? "check" : "plus"} size={17}/>
               </button>
             </div>)) : <div className="history-row"><span>{point.year}</span><span>暂无记录</span></div>}
         </div>)}
-    </section>
+    </form>
   </>;
 }

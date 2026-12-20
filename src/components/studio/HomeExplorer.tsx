@@ -71,11 +71,14 @@ export default function HomeExplorer({ gallery, features }: { gallery: GalleryIt
         <kbd className="shortcut" aria-hidden="true">⌘ K</kbd>
         <button className="enter" aria-label="搜索设备"><Icon name="go" size={23} stroke={1.9}/></button>
       </form>
-      <div className="tasks">
+      <form className="tasks" action={data => {
+        const intent = data.get("intent");
+        if (intent === "buy" || intent === "upgrade") advisor(intent);
+      }}>
         <Link prefetch={false} href={"/compare?mode=cross&start=1&category=" + category}><Icon name="change" size={18}/>选两台对比</Link>
-        <button onClick={() => advisor("buy")}><Icon name="spark" size={19} stroke={1.65}/>按需求选购</button>
-        <button onClick={() => advisor("upgrade")}><Icon name="swap" size={18}/>评估换机</button>
-      </div>
+        <button type="submit" name="intent" value="buy"><Icon name="spark" size={19} stroke={1.65}/>按需求选购</button>
+        <button type="submit" name="intent" value="upgrade"><Icon name="swap" size={18}/>评估换机</button>
+      </form>
     </div>
     {features.length === 5 && <FeaturedPair devices={features}/>}
     <section className="gallery">
@@ -87,7 +90,11 @@ export default function HomeExplorer({ gallery, features }: { gallery: GalleryIt
         </div>
         <Link prefetch={false} className="all" href={"/devices?category=" + category}>全部设备<Icon name="cUp" size={16}/></Link>
       </div>
-      <div className="devices">
+      <form className="devices" action={data => {
+        const id = data.get("model");
+        const item = gallery.find(entry => entry.id === id);
+        if (item) list.toggle(item.category, { id:item.id, model:item.name });
+      }}>
         {gallery.filter(item => item.category === category).map(item => {
           const added = list.contains(category, item.id);
           const href = "/devices/" + item.id;
@@ -105,11 +112,11 @@ export default function HomeExplorer({ gallery, features }: { gallery: GalleryIt
               </Link>
               <button className="add" aria-label={(added ? "移出对比 " : "加入对比 ") + item.name}
                 aria-pressed={added} disabled={!added && list.full(category)}
-                onClick={() => list.toggle(category, { id: item.id, model: item.name })}><Icon name={added ? "check" : "plus"} stroke={1.8}/></button>
+                type="submit" name="model" value={item.id}><Icon name={added ? "check" : "plus"} stroke={1.8}/></button>
             </div>
           </article>;
         })}
-      </div>
+      </form>
       {selected.length > 0 && <div className="picked">
         <span aria-live="polite">已选 {selected.length} 台{categoryName[category]}</span>
         <button onClick={list.clear}>清空</button>

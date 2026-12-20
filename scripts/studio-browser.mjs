@@ -33,8 +33,9 @@ async function run(width) {
   async function load(url) {
     const res = await page.goto(base+url, { waitUntil:"domcontentloaded" });
     assert.equal(res.status(), 200, url);
-    await page.locator("main").waitFor();
-    await page.waitForFunction(() => !!document.querySelector("main") && !!Array.from(document.querySelectorAll("button")).find(el => Object.keys(el).some(k=>k.startsWith("__reactProps"))));
+    await page.locator("main:not(.page-loading) h1").first().waitFor({state:"attached"});
+    await page.waitForFunction(() => Array.from(document.querySelectorAll("main:not(.page-loading) button"))
+      .some(el => Object.keys(el).some(k => k.startsWith("__reactProps"))));
   }
   async function capture(label, fullPage = false) {
     await pause(page);
@@ -68,7 +69,12 @@ async function run(width) {
     await page.keyboard.press("Control+k");
     assert.equal(await page.evaluate(()=>document.activeElement.id),"home-search");
     await press(page,"切换明暗主题"); await capture("night"); await press(page,"切换明暗主题");
-    if (mobile) { await press(page,"打开菜单"); assert.equal(await dialog.getByRole("link").count(),4); await close(); }
+    if (mobile) {
+      await press(page,"打开菜单");
+      await dialog.waitFor();
+      assert.equal(await dialog.getByRole("link").count(),4);
+      await close();
+    }
     await page.getByRole("link",{name:"完整对比",exact:true}).click();
     await page.locator(".poster").waitFor();
     await capture("duo",true);
