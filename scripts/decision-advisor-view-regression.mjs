@@ -15,6 +15,20 @@ delete process.env.DECISION_SESSION_STORE_DIR;
 process.env.VERCEL_DEPLOYMENT_ID = "fixture";
 globalThis[Symbol.for("@vercel/request-context")] = { get: () => ({ cache }) };
 const { agentCatalog } = loadTsModule("@/lib/decision-agent-catalog");
+const { advisorScenarios } = loadTsModule("@/lib/advisor-scenarios");
+const { shoppingSummary } = loadTsModule("@/lib/advisor-highlights");
+assert.deepEqual(advisorScenarios(["commute", "photography", "navigation", "通勤"]), ["通勤", "拍照", "导航"]);
+assert.deepEqual(advisorScenarios("commuting / lightweight / telephoto photography / 视频会议"), ["通勤", "轻便", "长焦拍照", "视频会议"]);
+const shopping = {
+  input: { intent: "通勤要轻便", batteryPriority: "high" },
+  recommendations: [{ model: "甲", claimIds: ["w1", "b1"] }, { model: "乙", claimIds: ["w2", "b2"] }],
+  claims: [["w1",190],["w2",191],["b1",6040],["b2",7000]].map(([id,value]) => ({
+    id, value, predicate: id[0] === "w" ? "weight" : "batteryCapacity", unit: id[0] === "w" ? "g" : "mAh",
+    status: "reported", evidenceIds: ["source"],
+  })), sources: [{ id: "source" }],
+};
+assert.match(shoppingSummary(shopping), /只差 1 克。乙 的电池容量多 960 mAh/);
+assert.doesNotMatch(shoppingSummary({ ...shopping, sources: [] }) ?? "", /960/);
 const { runDecision } = loadTsModule("@/lib/decision-core");
 const { decisionForResponse } = loadTsModule("@/lib/decision-view");
 const { buildDecisionComparison } = loadTsModule("@/lib/decision-comparison");

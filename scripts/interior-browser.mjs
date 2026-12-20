@@ -171,6 +171,15 @@ async function run(width) {
       await shot("result-full",true);
       const first = await page.locator(".advisor-output article").first().boundingBox();
       assert.ok(first.y < 820,"候选位于首屏 " + first.y);
+      const region = page.waitForResponse(response => response.request().method() === "PATCH");
+      await button(page,"确认并更新").click();
+      const confirmed = await region;
+      assert.equal(confirmed.status(), 200);
+      const market = await confirmed.json();
+      assert.equal(market.session.revision, 2);
+      assert.equal(market.advisor.decision.input.market,"CN");
+      await page.locator(".advisor-output article").first().waitFor();
+      assert.equal(await button(page,"确认并更新").count(),0);
       await button(page,"补充条件 ↓").click();
       const followUp = page.locator("#advisor-followup");
       assert.ok(await followUp.evaluate(element => element === document.activeElement));
@@ -180,7 +189,8 @@ async function run(width) {
       const updated = await turn;
       assert.equal(updated.status(), 200);
       const { session, advisor } = await updated.json();
-      assert.equal(session.revision, 2);
+      assert.equal(session.revision, 3);
+      assert.equal(advisor.decision.input.market, "CN");
       assert.deepEqual(advisor.decision.input.requiredBrands, ["Apple"]);
       assert.equal(advisor.decision.input.minStorageGb, 256);
       assert.deepEqual(advisor.decision.input.currentDeviceIds, ["iphone-14-pro"]);
@@ -203,6 +213,7 @@ async function run(width) {
       await shot("history");
       await button(page,"修改需求").click();
       await page.getByRole("button",{name:/移除限定品牌 Apple/}).waitFor();
+      assert.equal(await button(page,"通勤").getAttribute("aria-pressed"), "true");
       await page.getByRole("button",{name:/移除最低存储.*256/}).waitFor();
       assert.equal(await page.getByLabel("预算上限",{exact:true}).inputValue(), "8000");
       await shot("edit-restored");

@@ -3,6 +3,8 @@
 import dynamic from "next/dynamic";
 import Icon from "./studio/Icon";
 import CurrentDevice from "./studio/CurrentDevice";
+import { advisorScenarios } from "@/lib/advisor-scenarios";
+import { normalizeUseCases } from "@/lib/device-advisor-normalize";
 import { useSearchParams } from "next/navigation";
 import { advisorStateKey, handoffKey, type AdvisorHandoff } from "@/lib/advisor-handoff";
 import { type FormEvent, type ReactNode, useEffect, useMemo, useState, useRef } from "react";
@@ -106,14 +108,6 @@ function SelectField<T extends string>({
   );
 }
 
-function normalizeUseCases(text: string): string[] {
-  return text
-    .split(/[,\n/|，、]/g)
-    .map((item) => item.trim())
-    .filter(Boolean)
-    .slice(0, 8);
-}
-
 function toggleUseCaseSuggestion(currentText: string, suggestion: string) {
   const items = normalizeUseCases(currentText);
   if (items.includes(suggestion)) {
@@ -155,6 +149,7 @@ function snapshotValue(key: string, value: unknown): string {
     const budget = value as { min?: number; max?: number; currency?: string };
     return `${budget.min ?? "未设下限"} – ${budget.max ?? "未设上限"} ${budget.currency ?? "CNY"}`;
   }
+  if (key === "useCases") return advisorScenarios(value).join("、");
   if (Array.isArray(value)) return value.join("、");
   const labels: Record<string, string> = { ...categoryLabels, CN: "中国大陆", portable: "便携", camera: "拍照", performance: "性能", battery: "续航", screen: "屏幕", storage: "存储", usb_c: "USB-C", all: "全品类", new_only: "只看全新", used_ok: "接受二手", refurbished_ok: "接受翻新", balanced: "均衡", high: "优先续航", any: "不限", upgrade: "升级", replace: "替换", first_device: "首次购买" };
   return labels[String(value)] ?? String(value);
@@ -203,6 +198,12 @@ function AdvisorForm({ initialCategory, categories, scope, task, setTask, upgrad
       panelRef.current.querySelector<HTMLElement>(".advisor-receipt")?.focus({ preventScroll: true });
     }
   });
+  useEffect(() => {
+    if (!loading) return;
+    const frame = requestAnimationFrame(() => panelRef.current?.querySelector(".advisor-progress")
+      ?.scrollIntoView({ block: "nearest", behavior: "instant" }));
+    return () => cancelAnimationFrame(frame);
+  }, [loading]);
   const [followUp, setFollowUp] = useState("");
   const [needsClarification, setNeedsClarification] = useState("");
 
@@ -235,7 +236,7 @@ function AdvisorForm({ initialCategory, categories, scope, task, setTask, upgrad
       if (batteryPriority) setBatteryPriority(batteryPriority);
       if (currentDeviceIds?.[0]) setCurrentId(currentDeviceIds[0]);
       if (confirmedInput.replacementIntent === "upgrade") setMode(true);
-      setUseCasesText(Array.isArray(useCases) ? useCases.join(" / ") : useCases ?? "");
+      setUseCasesText(advisorScenarios(useCases).join(" / "));
       const extras = ["market", "requiredBrands", "requiredSoftware", "excludedDeviceIds", "minMemoryGb", "minStorageGb",
         "maxWeightGrams", "interfaceNeed", "performancePreference"];
       setFilters(Object.fromEntries(Object.entries(confirmedInput).filter(([key, value]) =>
@@ -324,7 +325,7 @@ function AdvisorForm({ initialCategory, categories, scope, task, setTask, upgrad
       setResult(payload.advisor);
     } catch (cause) {
       setResult(previousResult);
-      setError(controller.signal.aborted ? "已停止本次决策，保留上次收到的结果。" : cause instanceof Error ? cause.message : "设备顾问请求失败");
+      setError(controller.signal.aborted ? "已停止本次决策，可以修改需求后重试。" : cause instanceof Error ? cause.message : "设备顾问请求失败");
     } finally {
       if (requestController.current === controller) requestController.current = null;
       setLoading(false);
@@ -398,7 +399,7 @@ function AdvisorForm({ initialCategory, categories, scope, task, setTask, upgrad
   };
 
   const applyAdvanced = async (patch: Partial<DeviceAdvisorInput>) => {
-    if (!activeSession || loading) return;
+    if (!activeSession || loading || closing) return;
     const controller = new AbortController(); requestController.current = controller;
     setLoading(true); setError("");
     try {
@@ -412,7 +413,9 @@ function AdvisorForm({ initialCategory, categories, scope, task, setTask, upgrad
         throw new Error(getReadableAdvisorError(response.status, payload));
       }
       setActiveSession({ ...activeSession, revision: payload.session.revision }); setResult(payload.advisor); setNeedsClarification("");
-    } catch (cause) { setError(cause instanceof Error ? cause.message : "需求更新失败"); }
+    } catch (cause) {
+      setError(controller.signal.aborted ? "已停止本次决策，保留上次收到的结果。" : cause instanceof Error ? cause.message : "需求更新失败");
+    }
     finally { if (requestController.current === controller) requestController.current = null; setLoading(false); revealResult(); }
   };
 
@@ -511,8 +514,12 @@ function AdvisorForm({ initialCategory, categories, scope, task, setTask, upgrad
           <button type="button" className="reset" disabled={loading || closing} onClick={editRequirements}>修改需求</button>
         </div>
       </div>}
-      {(loading || error || result) && <DeviceAdvisorResult loading={loading} error={error} result={result} devices={deviceNames}/>}
-      {result && <section className="advisor-proof text-sm leading-6" aria-label="结果对应需求">
+      {loading ? <div className="advisor-progress">
+        <span role="status">{result ? "正在更新推荐" : upgrade ? "正在对照旧机和候选机型" : "正在核对预算和候选配置"}</span>
+        <button type="button" className="reset" onClick={() => requestController.current?.abort()}>停止本次决策</button>
+      </div> : (error || result) && <DeviceAdvisorResult error={error} result={result} devices={deviceNames}
+        onConfirmMarket={activeSession && !closing ? () => void applyAdvanced({ market: "CN" }) : undefined} />}
+      {result && !loading && <section className="advisor-proof text-sm leading-6" aria-label="结果对应需求">
         {result.decision?.assessment && <details className="advisor-fold">
           <summary>完整换机评估</summary>
           <UpgradeExplanation result={{ ...result.decision.assessment, decision: result.decision }} label={deviceLabel} />
@@ -547,7 +554,6 @@ function AdvisorForm({ initialCategory, categories, scope, task, setTask, upgrad
         </div>
       </form>}
 
-      {loading && <div className="px-4 pb-3"><button type="button" className="rounded-lg border px-3 py-2 text-sm" onClick={() => requestController.current?.abort()}>停止本次决策</button></div>}
       {activeSession && !loading && !closing && result?.decision && devices.length > 0 && <DecisionAdvancedPanel key={`advanced:${activeSession.id}:${activeSession.revision}`}
         session={activeSession} decision={result.decision} devices={devices} onApply={applyAdvanced} />}
       {activeSession && !loading && !closing && result?.decision && <DecisionResearchPanel key={`${activeSession.id}:${activeSession.revision}`}

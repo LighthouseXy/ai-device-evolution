@@ -36,19 +36,30 @@ export function shoppingSummary(decision: DecisionBundle) {
     { field: "batteryCapacity", unit: "mAh", label: "电池容量", enabled: input.batteryPriority === "high" || /续航/.test(text) },
     { field: "screenSize", unit: "英寸", label: "屏幕", enabled: /屏幕|阅读|追剧|screen/.test(text) },
   ];
-  for (const {field, unit, label, enabled} of measures) {
-    if (!enabled) continue;
+  const comparisons = measures.flatMap(({field, unit, label, enabled}) => {
+    if (!enabled) return [];
     const facts = decision.claims.filter(claim => claim.predicate === field && claim.unit === unit && typeof claim.value === "number"
       && ["reported", "verified"].includes(claim.status) && claim.evidenceIds.some(id => decision.sources.some(source => source.id === id)));
     const value = (row: DecisionCandidate) => facts.find(claim => row.claimIds.includes(claim.id))?.value;
     const start = value(first);
-    if (typeof start !== "number") continue;
-    for (const other of others) {
+    if (typeof start !== "number") return [];
+    return others.flatMap(other => {
       const next = value(other);
-      if (typeof next !== "number" || Math.abs(start - next) < (field === "weight" ? 5 : 0.1)) continue;
-      return first.model + " 的" + label + "为 " + start + " " + unit + "，" + other.model + " 为 " + next + " " + unit + "。";
-    }
+      return typeof next === "number" ? [{ field, unit, label, start, next, other }] : [];
+    });
+  });
+  for (const weight of comparisons.filter(row => row.field === "weight")) {
+    const battery = comparisons.find(row => row.other === weight.other && row.field === "batteryCapacity" && row.start !== row.next);
+    if (!battery) continue;
+    const pair = first.model + " 和 " + weight.other.model;
+    const diff = Math.round(Math.abs(weight.start - weight.next) * 10) / 10;
+    const size = diff === 0 ? pair + " 重量相同" : diff < 5 ? pair + " 只差 " + diff + " 克"
+      : first.model + " 比 " + weight.other.model + (weight.start < weight.next ? " 轻 " : " 重 ") + diff + " 克";
+    const larger = battery.start > battery.next ? first.model : battery.other.model;
+    return size + "。" + larger + " 的电池容量多 " + Math.abs(battery.start - battery.next) + " mAh。";
   }
+  const match = comparisons.find(row => Math.abs(row.start - row.next) >= (row.field === "weight" ? 5 : 0.1));
+  if (match) return first.model + " 的" + match.label + "为 " + match.start + " " + match.unit + "，" + match.other.model + " 为 " + match.next + " " + match.unit + "。";
   return keyFacts(decision, first).join(" · ") || first.priceText;
 }
 
