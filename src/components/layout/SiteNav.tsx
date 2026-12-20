@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
+import { PrefetchKind } from "next/dist/client/components/router-reducer/router-reducer-types";
 import { useEffect, useState } from "react";
 import { getRememberedPage, rememberCurrentPage } from "@/lib/page-navigation";
 import Icon, { Brand } from "@/components/studio/Icon";
@@ -19,6 +20,31 @@ export default function SiteNav() {
   const router = useRouter();
   const [panel, setPanel] = useState<"menu" | "search" | null>(null);
   const close = () => setPanel(null);
+  useEffect(() => {
+    // 折叠菜单里的链接要等展开才会预取。首页加载完后，空闲时先准备默认设备库。
+    if (pathname !== "/" || !window.matchMedia("(max-width: 820px)").matches) return;
+    const connection = (navigator as Navigator & { connection?: { saveData?: boolean; effectiveType?: string } }).connection;
+    if (connection?.saveData || (connection?.effectiveType && connection.effectiveType !== "4g")) return;
+    function prepare() {
+      if (document.visibilityState === "visible" && getRememberedPage("/devices") === "/devices") {
+        router.prefetch("/devices", { kind: PrefetchKind.FULL });
+      }
+    }
+    let cancel: (() => void) | undefined;
+    function schedule() {
+      if (typeof window.requestIdleCallback === "function") {
+        const id = window.requestIdleCallback(prepare);
+        cancel = () => window.cancelIdleCallback(id);
+      } else {
+        const id = window.setTimeout(prepare, 350);
+        cancel = () => window.clearTimeout(id);
+      }
+    }
+    if (document.readyState === "complete") schedule();
+    else window.addEventListener("load", schedule, { once: true });
+    return () => { window.removeEventListener("load", schedule); cancel?.(); };
+  }, [pathname, router]);
+
   useEffect(() => {
     rememberCurrentPage();
     function shortcut(event: KeyboardEvent) {

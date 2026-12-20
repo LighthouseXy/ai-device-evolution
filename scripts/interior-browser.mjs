@@ -206,6 +206,43 @@ async function run(width) {
   } finally { await page.context().close(); }
 }
 
+async function mobileCatalogPrefetch() {
+  for (const mode of ["normal", "saveData", "slow", "filtered", "fallback"]) {
+    const page = await browser.newPage({ viewport:{width:390, height:844}, isMobile:true, hasTouch:true });
+    const requests = [];
+    try {
+      await page.addInitScript(mode => {
+        const connection = { effectiveType:mode === "slow" ? "3g" : "4g", saveData:mode === "saveData" };
+        Object.defineProperty(navigator, "connection", { value:mode === "fallback" ? undefined : connection });
+        if (mode === "fallback") window.requestIdleCallback = undefined;
+        if (mode === "filtered") sessionStorage.setItem("navigation:/devices", "/devices?q=iphone17");
+      }, mode);
+      await page.route("**/*", route => {
+        const url = new URL(route.request().url());
+        if (url.origin !== base) return route.abort();
+        if (url.pathname === "/devices") requests.push(url);
+        return route.continue();
+      });
+      page.on("pageerror", error => faults.push(error.message.slice(0,180)));
+      if (mode === "normal" || mode === "fallback") {
+        await Promise.all([
+          page.waitForResponse(async response => new URL(response.url()).pathname === "/devices"
+            && response.ok() && (await response.text()).includes('"listing"')),
+          page.goto(base + "/", { waitUntil:"load" }),
+        ]);
+        assert.ok(requests.every(url => !url.searchParams.has("q")));
+      } else {
+        await page.goto(base + "/", { waitUntil:"load" });
+        await page.waitForFunction(() => Object.keys(document.querySelector(".open-menu")).some(k => k.startsWith("__reactProps")));
+        await page.evaluate(() => new Promise(resolve => requestIdleCallback(() => resolve())));
+        await page.waitForLoadState("networkidle");
+        assert.deepEqual(requests, [], mode);
+      }
+    } finally { await page.context().close(); }
+  }
+  console.log("手机首页设备库预取、省流量、慢网、筛选和兼容模式通过");
+}
+
 // 先绘制服务端页面，完成点选后再放行脚本，验证首次操作能保留。
 async function earlyActions(width) {
   const mobile = width <= 640;
@@ -256,6 +293,7 @@ async function earlyActions(width) {
 }
 
 try {
+  await mobileCatalogPrefetch();
   for (const width of (process.argv[6] || "1440,390").split(",").map(Number)) {
     await run(width);
     await earlyActions(width);
