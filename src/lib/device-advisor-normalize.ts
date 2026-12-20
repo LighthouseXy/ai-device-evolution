@@ -71,6 +71,12 @@ export function normalizeUseCases(value: unknown): string[] {
   return value.map((item) => normalizeText(item)).filter(Boolean).slice(0, 8);
 }
 
+/** Intent revisions must not silently swap a user's lower and upper limit. */
+export function hasConflictingBudgetBounds(value: unknown): boolean {
+  return isRecord(value) && value.min !== undefined && value.max !== undefined
+    && Number.isFinite(Number(value.min)) && Number.isFinite(Number(value.max)) && Number(value.min) > Number(value.max);
+}
+
 export function normalizeBudget(value: unknown): DeviceAdvisorBudget | undefined {
   if (typeof value === "number" && Number.isFinite(value) && value >= 0) {
     return { max: value, currency: "CNY" };
@@ -151,9 +157,39 @@ export function normalizeDeviceAdvisorModelOutput(
 
 export function normalizeDeviceAdvisorInput(value: unknown): DeviceAdvisorInput | null {
   if (!isRecord(value)) return null;
+  const comparisonItems = value.comparisonItems;
+  if (value.onlySelected !== undefined && typeof value.onlySelected !== "boolean") return null;
+  if (value.onlySelected && !comparisonItems) return null;
+  if (comparisonItems !== undefined && (!Array.isArray(comparisonItems) || !comparisonItems.length || comparisonItems.length > 32 ||
+    comparisonItems.some(item => !isRecord(item) || typeof item.id !== "string" || !item.id.trim() || item.id.length > 160 ||
+      Object.keys(item).some(key => !["id", "storage", "color"].includes(key)) ||
+      [item.storage, item.color].some(field => field !== undefined && (typeof field !== "string" || !field.trim() || field.length > 100))))) return null;
+  for (const key of ["intent", "market"] as const) {
+    if (value[key] !== undefined && (typeof value[key] !== "string" || value[key].length > (key === "intent" ? 2000 : 40))) return null;
+  }
+  for (const key of ["requiredBrands", "excludedDeviceIds", "requiredSoftware", "currentDeviceIds"] as const) {
+    const items = value[key];
+    if (items !== undefined && (!Array.isArray(items) || items.length > 12 || items.some(item => typeof item !== "string" || !item.trim() || item.length > 160))) return null;
+  }
+  if (value.useCases !== undefined && (typeof value.useCases === "string" ? value.useCases.length > 2000
+    : !Array.isArray(value.useCases) || value.useCases.length > 8 || value.useCases.some(item => typeof item !== "string" || item.length > 250))) return null;
+  const enumFields = {
+    category: ["all", "phone", "tablet", "laptop", "watch", "band"],
+    performancePreference: ["balanced", "performance", "battery", "portable", "screen", "camera", "storage"],
+    conditionPreference: ["new_only", "used_ok", "refurbished_ok"],
+    batteryPriority: ["balanced", "high"], interfaceNeed: ["any", "usb_c", "magsafe", "pencil"],
+    replacementIntent: ["upgrade", "replace", "first_device"],
+  };
+  for (const [key, allowed] of Object.entries(enumFields)) {
+    if (value[key] !== undefined && !allowed.includes(value[key] as string)) return null;
+  }
+  if (value.maxWeightGrams !== undefined && (typeof value.maxWeightGrams !== "number" || !Number.isFinite(value.maxWeightGrams) || value.maxWeightGrams <= 0 || value.maxWeightGrams > 50000)) return null;
+  if (value.maxResults !== undefined && (typeof value.maxResults !== "number" || !Number.isInteger(value.maxResults) || value.maxResults < 1 || value.maxResults > 3)) return null;
 
   const budget = normalizeBudget(value.budget);
   if (value.budget !== undefined && !budget) return null;
+  if (isRecord(value.budget) && typeof value.budget.min === "number" && typeof value.budget.max === "number" && value.budget.min > value.budget.max) return null;
+  if (budget && [budget.min, budget.max].some(amount => amount !== undefined && (amount > 1_000_000_000 || Math.abs(amount * 100 - Math.round(amount * 100)) > 0.00001))) return null;
   const category = normalizeCategory(value.category);
   const performancePreference = normalizePerformancePreference(value.performancePreference);
   const useCases = normalizeUseCases(value.useCases);
@@ -174,11 +210,16 @@ export function normalizeDeviceAdvisorInput(value: unknown): DeviceAdvisorInput 
     if (value[key] !== undefined && (typeof value[key] !== "number" || !Number.isFinite(value[key]) || value[key] <= 0)) return null;
   }
 
-  if (!budget && !category && !performancePreference && !useCases.length && !intent && !conditionPreference && !batteryPriority && !interfaceNeed && !replacementIntent && maxResults === undefined && minMemoryGb === undefined && minStorageGb === undefined) {
+  if (!budget && !category && !performancePreference && !useCases.length && !intent && !conditionPreference && !batteryPriority && !interfaceNeed && !replacementIntent && maxResults === undefined && minMemoryGb === undefined && minStorageGb === undefined && !["market", "requiredBrands", "requiredSoftware", "excludedDeviceIds", "currentDeviceIds", "maxWeightGrams"].some(key => value[key] !== undefined)) {
     return null;
   }
 
   return {
+    ...(comparisonItems ? { comparisonItems: comparisonItems as DeviceAdvisorInput["comparisonItems"], onlySelected: value.onlySelected === true } : {}),
+    ...(value.market !== undefined ? { market: normalizeText(value.market) } : {}),
+    ...(value.maxWeightGrams !== undefined ? { maxWeightGrams: value.maxWeightGrams as number } : {}),
+    ...Object.fromEntries((["requiredBrands", "excludedDeviceIds", "requiredSoftware", "currentDeviceIds"] as const)
+      .filter(key => value[key] !== undefined).map(key => [key, [...new Set((value[key] as string[]).map(item => item.trim()))]])),
     budget,
     category,
     performancePreference,

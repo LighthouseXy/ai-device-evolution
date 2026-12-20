@@ -6,46 +6,27 @@
 
 > **License:** Original software and original technical documentation are [MIT licensed](LICENSE). Third-party code, dependencies, fonts, images, databases, audiovisual materials and hardware retain their own rights. See [license scope](LICENSE_SCOPE.md).
 
-DeviceScope is a web application for browsing device specifications, comparing products, viewing historical price and specification trends, and exploring AI-assisted device suggestions. It presents structured records with source metadata; it is not a real-time price tracker, benchmark suite, or guarantee of product suitability.
+DeviceScope brings together a searchable catalog, specification comparisons, historical trends and a buying advisor.
 
-- Existing project demo: [ai-device-evolution.vercel.app](https://ai-device-evolution.vercel.app/). The deployed site may not match this source candidate.
-- Existing repository reference: [LighthouseXy/ai-device-evolution](https://github.com/LighthouseXy/ai-device-evolution). Check its current release and licensing status before relying on it.
+[Home](https://ai-device-evolution.vercel.app/) · [Compare devices](https://ai-device-evolution.vercel.app/compare) · [Repository](https://github.com/LighthouseXy/ai-device-evolution)
 
-## What the candidate does
+## Features
 
-- Browses Apple, Xiaomi, Redmi, Samsung, Huawei, OPPO, vivo, and HONOR devices across phones, tablets, laptops, watches, and bands.
-- Filters from brand to device type to product series, then compares two or three devices in the same category. Comparisons can be within or across brands.
-- Displays specifications, recorded configurations, prices, sources, and available product imagery. Missing fields are not meant to be inferred from similar models.
-- Records same-model feature configurations such as NFC or eSIM in device details rather than automatically splitting them into separate model entries. Physical size, generation, and other model distinctions follow the available source data; this does not imply a blanket normalization rule.
-- Shows historical trends for selected brands, categories, series, and measures. Different price types are not presented as live market prices.
-- Provides an AI-assisted advisor that evaluates a limited candidate set and can return up to three suggestions. The server checks device and price references and can fall back to rules when a model is unavailable; these checks do not establish that every generated statement is correct.
-
-The comparison and trend-page text insights are local rules, not live model output. An AI-analysis API exists, but product comparisons are not connected to a live AI analysis flow in this candidate.
+- Search 1,072 models across 12 brands and five categories. The catalog covers phones, tablets, laptops, watches and bands.
+- Compare 2–10 devices in a category or explore the latest three, latest five or all generations in a series. Select finishes and storage, show differences and share a link to the comparison.
+- Inspect field sources and dated offers. Follow the battery capacity chart on the home page to a model or its series.
+- Transfer a shortlist and preferences to the advisor in the same browser tab. Confirm the request to start a purchase or upgrade assessment. Shared comparison links omit the personal brief.
+- The advisor supports a rules fallback and optional model providers. The catalog also lets you compare devices from brands outside the recommendation pool.
 
 ## Screenshots
 
-Five images below were provided by the user on 2026-10-21; their exact capture times and page URLs were not supplied. The advisor input and trends images are retained cloud captures with separate provenance. Original bytes are preserved. These images do not establish rights to third-party product photos, logos, specifications, or prices. See [image provenance](docs/screenshots/ai-device/README.md).
+![Device search and featured comparison](docs/images/home.jpg)
 
-![DeviceScope home overview with the device timeline](docs/screenshots/ai-device/ai-device-home-overview-user-20261021.png)
-*User-provided capture dated 2026-10-21. The home timeline/series mismatch shown here is a known issue and has not been fixed in this candidate.*
+![Configurations, key differences and specification sections](docs/images/compare.jpg)
 
-![DeviceScope AI advisor input form](docs/screenshots/ai-device/ai-device-advisor-input-2026-10-21-1179x756.jpg)
-*Candidate UI capture of the idle input form; no recommendation has been generated.*
+![Advisor budget and use cases](docs/images/advisor.jpg)
 
-![Device comparison for iPhone Pro models](docs/screenshots/ai-device/ai-device-compare-iphone-pro-user-20261021.png)
-*User-provided capture dated 2026-10-21.*
-
-![Historical launch-price trend for iPhone Pro Max](docs/screenshots/ai-device/ai-device-trends-iphone-pro-max-launch-price-2026-10-21-1179x756.jpg)
-*Candidate trends-page capture. It shows one annual sample for each year from 2018 to 2026; it is not a forecast or independent market analysis.*
-
-![Apple device catalog in DeviceScope](docs/screenshots/ai-device/ai-device-apple-catalog-user-20261021.png)
-*User-provided capture dated 2026-10-21.*
-
-![iPhone 17 product gallery in DeviceScope](docs/screenshots/ai-device/ai-device-iphone17-gallery-user-20261021.png)
-*User-provided capture dated 2026-10-21.*
-
-![iPhone 17 specifications page in DeviceScope](docs/screenshots/ai-device/ai-device-iphone17-specifications-user-20261021.png)
-*User-provided capture dated 2026-10-21.*
+The featured devices use AI-generated illustrations. See [current screenshot notes](docs/images/README.md) and [archived views and attribution](docs/screenshots/ai-device/README.md).
 
 ## Language
 
@@ -64,16 +45,14 @@ Use Node.js 24 and npm 11 with the existing `package-lock.json`. These commands 
 
 ```sh
 npm ci --ignore-scripts --no-audit --no-fund
-npm run build:data
-npm run typecheck
-npm run lint
-NEXT_TELEMETRY_DISABLED=1 OPENAI_API_KEY= DEEPSEEK_API_KEY= npm run build -- --webpack
-NEXT_TELEMETRY_DISABLED=1 OPENAI_API_KEY= DEEPSEEK_API_KEY= npm start -- --hostname 127.0.0.1
+npm run check
+npm run build
+DEVICE_AGENT_MODE=rules npm start -- --hostname 127.0.0.1
 ```
 
 For development, run `npm run dev` and open `http://localhost:3000`. Dependency installation requires the npm registry or a complete local cache.
 
-The clean-copy install, data generation, typecheck, lint and production build passed. The full `npm run check` failed at a missing offline source snapshot; later chained checks were not reached. HTTP verification was blocked by loopback `EPERM`, so no HTTP or visual acceptance is claimed. See [reproducibility](REPRODUCIBILITY.md). The complete synthetic application demo is now included: after installing dependencies, run `node scripts/export-demo.mjs` and follow [the demo steps](DEMO.md) in the new `.demo-app` directory. Production inputs are unchanged. The demo needs no model keys; HTTP verification remains blocked by loopback permissions.
+See [reproducibility](REPRODUCIBILITY.md) for the public checks and the optional offline research archive. To use fictional devices, run `node scripts/export-demo.mjs` and follow [the demo instructions](DEMO.md).
 
 ## Configuration and safety
 
@@ -83,15 +62,15 @@ Production data includes dated public-price snapshots rather than live offers. D
 
 ## Data and known limitations
 
-At the reviewed default-branch baseline, generation yields 991 source records and 926 catalog models, with 19,395 specification-field objects. See [data and material boundaries](DATA_BOUNDARIES.md) for field-level counts and review locations. The production catalog and image metadata remain partial. It does not claim every model, configuration, color, or year is covered. Price records are dated snapshots, primarily from publicly listed mainland China offers; second-hand prices are lightweight references, not current valuations. Missing values may remain blank.
+The current catalog contains 1,137 source records, 1,072 models and 21,908 specification fields. The earlier public baseline contained 991 records and 926 models. See [data and material boundaries](DATA_BOUNDARIES.md) for field-level counts and review locations. The production catalog and image metadata remain partial. It does not claim every model, configuration, color, or year is covered. Price records are dated snapshots, primarily from publicly listed mainland China offers; second-hand prices are lightweight references, not current valuations. Missing values may remain blank.
 
-The home page has a known timeline issue: its heading can identify one product series while the timeline entries include devices from other brands or series. The issue is deferred and was not fixed in this candidate. The home screenshot above shows this mismatch; it is not fixed in the candidate.
+The home chart shows battery capacity across five Xiaomi models and links each point to the corresponding device. The advisor supports brand-specific requests and keeps service requirements separate.
 
 The advisor's candidate limits and reference checks do not verify all natural-language claims. The trends view is descriptive and should not be used as a price forecast or investment advice. Product imagery, trademarks, data, quotations, external text, and dependencies may each have separate rights or notice requirements.
 
 ## Tests, maintenance, and contributions
 
-Available checks include `npm run typecheck`, `npm run lint`, `npm run test:device-advisor`, and `npm run test:device-advisor-api`. These are code and mock/regression checks, not real-model quality measurements. Ensure the required historical evidence is available before running the broader `npm run check` suite.
+Run `npm run check` for the public regression suite. Use `npm run check:research` with the additional source and image archives. Advisor integration tests use local rules and simulated responses.
 
 Project-owned software and original technical documents in the scope list use MIT. Before contributing, confirm the maintainers' current contribution workflow and that you have rights to the material you provide. Data changes should include source, date, region, and configuration context; preserve unknowns rather than extrapolating. Image contributions need asset-specific author, source, and license evidence. Do not submit credentials, personal data, uncleared third-party originals, or paid API outputs.
 

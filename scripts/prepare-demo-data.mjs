@@ -12,11 +12,14 @@ if (fixture.devices.some(device => !/^(Example|Demo) /.test(device.modelName) ||
 const data = {
   "devices-db.json": { metadata: { version: "2.0", totalDevices: fixture.devices.length, synthetic: true }, devices: fixture.devices },
   "price-observations.json": JSON.parse(fs.readFileSync("examples/demo-prices.json", "utf8")),
+  "apple-store-observations.json": [],
+  "device-data-manifest.json": { publishers: [{ id: "demo", name: "Demo", sourceType: "official", hosts: ["example.invalid"] }] },
   "device-model-groups.json": { groups: [], names: {} },
   "device-images.json": {}, "device-image-galleries.json": {},
   "device-image-render-repairs.json": [], "adopted-image-assets.json": [],
   "device-reference-display.json": [], "device-gallery-identity.json": {}, "device-image-byte-cache.json": [],
 };
 fs.mkdirSync("src/data", { recursive: true });
+fs.writeFileSync("src/lib/device-image-originals.json", "{}\n");
 for (const [name, value] of Object.entries(data)) fs.writeFileSync(path.join("src/data", name), `${JSON.stringify(value, null, 2)}\n`);
-console.log(`prepared ${fixture.devices.length} fictional records; 10 runtime JSON files; no production data or media`);
+console.log(`prepared ${fixture.devices.length} fictional records; ${Object.keys(data).length} runtime JSON files; no production data or media`);

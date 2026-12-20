@@ -1,0 +1,1555 @@
+{
+  "devices": [
+    {
+      "id": "google-pixel-watch-5-41-2026",
+      "brand": "Google",
+      "market": "GLOBAL",
+      "category": "watch",
+      "modelName": "Google Pixel Watch 5 41mm",
+      "releaseYear": 2026,
+      "officialSpecUrl": "https://support.google.com/googlepixelwatch/answer/12651869?hl=en",
+      "referenceUrls": [
+        "https://support.google.com/googlepixelwatch/answer/12651869?hl=en",
+        "https://blog.google/products-and-platforms/devices/pixel/pixel-watch-5/"
+      ],
+      "sourceStatus": "verified",
+      "sourcePageType": "brand_expansion_spec_snapshots",
+      "releaseEvidence": {
+        "value": 2026,
+        "rawText": "Aug 12, 2026",
+        "evidenceKind": "excerpt",
+        "sourceUrl": "https://blog.google/products-and-platforms/devices/pixel/pixel-watch-5/",
+        "sourceType": "official",
+        "confidence": 1,
+        "verifiedAt": "2026-10-22",
+        "fetchedAt": "2026-10-22T16:58:52.974Z",
+        "sourceSnapshotHash": "be819ecaf5b731cc79c72b41575435e89481533819cf6401143a2e728c5a0e6f"
+      },
+      "releaseDatePrecision": "day",
+      "fieldGaps": [
+        {
+          "field": "resolution",
+          "reason": "已核实型号与发布时间，本来源未提供可明确绑定的该字段；留空，不推测"
+        }
+      ],
+      "notes": "新增品牌资料；规格与来源地区/网络版本按原文保留。功能、颜色与容量不同不重复计型号；未采图片由云端按准确型号补入。",
+      "colorEvidence": [
+        {
+          "color": "Matte Black Aluminum Case / Obsidian Active Band (2nd gen)",
+          "aliases": [],
+          "sources": [
+            {
+              "device_id": "google-pixel-watch-5-41-2026",
+              "model": "Google Pixel Watch 5 41mm",
+              "release_year": "2026",
+              "category": "watch",
+              "color_index": "1",
+              "official_color_name": "Matte Black Aluminum Case / Obsidian Active Band (2nd gen)",
+              "color_verified": "True",
+              "source_url": "https://support.google.com/googlepixelwatch/answer/12651869?hl=en",
+              "source_type": "watch_support",
+              "market_note": "Official specs: Canyon combination is 41mm-only. 45mm Stephen Curry Special Edition is a US-only separate special bundle, not a standard colorway.",
+              "image_url": "https://lh3.googleusercontent.com/i13YW86qoNwI7UHVTWPMwVnvoSCGvwUh0LAVnHupuokexSjjritB5ZHgF9-e0KsQ3bSQKJfEhsRB1SDSjcrE5icXTCgyF2Q6Sj9u%3Dw188-h188-rw-nu",
+              "image_url_verified": "True",
+              "downloaded": "False",
+              "image_source_page_url": "https://store.google.com/us/product/pixel_watch_5_specs?hl=en-US&p=specs",
+              "local_path": "",
+              "sha256": "",
+              "is_special_edition": "False",
+              "image_status_note": "Official 188×188 Google Store thumbnail for the exact 41mm case+included band combination; not downloaded.",
+              "market_localized_name": "",
+              "localized_name_market": "",
+              "image_asset_type": "watch_combo_thumbnail"
+            }
+          ]
+        },
+        {
+          "color": "Polished Silver Aluminum Case / Fog Active Band (2nd gen)",
+          "aliases": [],
+          "sources": [
+            {
+              "device_id": "google-pixel-watch-5-41-2026",
+              "model": "Google Pixel Watch 5 41mm",
+              "release_year": "2026",
+              "category": "watch",
+              "color_index": "2",
+              "official_color_name": "Polished Silver Aluminum Case / Fog Active Band (2nd gen)",
+              "color_verified": "True",
+              "source_url": "https://support.google.com/googlepixelwatch/answer/12651869?hl=en",
+              "source_type": "watch_support",
+              "market_note": "Official specs: Canyon combination is 41mm-only. 45mm Stephen Curry Special Edition is a US-only separate special bundle, not a standard colorway.",
+              "image_url": "https://lh3.googleusercontent.com/QcKsl_OU97EKMAJcSwpwGxHja66M_GVpQ6V9eOr9MyTw-KL2MszlMF5gXFrRtdRxY20qSpq0qe71lPyEbD--SR7iNoc8xzxiPvo%3Dw188-h188-rw-nu",
+              "image_url_verified": "True",
+              "downloaded": "False",
+              "image_source_page_url": "https://store.google.com/us/product/pixel_watch_5_specs?hl=en-US&p=specs",
+              "local_path": "",
+              "sha256": "",
+              "is_special_edition": "False",
+              "image_status_note": "Official 188×188 Google Store thumbnail for the exact 41mm case+included band combination; not downloaded.",
+              "market_localized_name": "",
+              "localized_name_market": "",
+              "image_asset_type": "watch_combo_thumbnail"
+            }
+          ]
+        },
+        {
+          "color": "Satin Pyrite Aluminum Case / Olive Active Band (2nd gen)",
+          "aliases": [],
+          "sources": [
+            {
+              "device_id": "google-pixel-watch-5-41-2026",
+              "model": "Google Pixel Watch 5 41mm",
+              "release_year": "2026",
+              "category": "watch",
+              "color_index": "3",
+              "official_color_name": "Satin Pyrite Aluminum Case / Olive Active Band (2nd gen)",
+              "color_verified": "True",
+              "source_url": "https://support.google.com/googlepixelwatch/answer/12651869?hl=en",
+              "source_type": "watch_support",
+              "market_note": "Official specs: Canyon combination is 41mm-only. 45mm Stephen Curry Special Edition is a US-only separate special bundle, not a standard colorway.",
+              "image_url": "https://lh3.googleusercontent.com/VU_p2aEgkBptboupYnYhTmaFFa50z0Xcxedt_OIUJMLLnEce1NG3pgnWqeENy-fgpM2O2nUIyk1zN2JqVTga6QjM_ArNBnJwLfg%3Dw188-h188-rw-nu",
+              "image_url_verified": "True",
+              "downloaded": "False",
+              "image_source_page_url": "https://store.google.com/us/product/pixel_watch_5_specs?hl=en-US&p=specs",
+              "local_path": "",
+              "sha256": "",
+              "is_special_edition": "False",
+              "image_status_note": "Official 188×188 Google Store thumbnail for the exact 41mm case+included band combination; not downloaded.",
+              "market_localized_name": "",
+              "localized_name_market": "",
+              "image_asset_type": "watch_combo_thumbnail"
+            }
+          ]
+        },
+        {
+          "color": "Champagne Gold Aluminum Case / Canyon Active Band (2nd gen)",
+          "aliases": [],
+          "sources": [
+            {
+              "device_id": "google-pixel-watch-5-41-2026",
+              "model": "Google Pixel Watch 5 41mm",
+              "release_year": "2026",
+              "category": "watch",
+              "color_index": "4",
+              "official_color_name": "Champagne Gold Aluminum Case / Canyon Active Band (2nd gen)",
+              "color_verified": "True",
+              "source_url": "https://support.google.com/googlepixelwatch/answer/12651869?hl=en",
+              "source_type": "watch_support",
+              "market_note": "Official specs: Canyon combination is 41mm-only. 45mm Stephen Curry Special Edition is a US-only separate special bundle, not a standard colorway.",
+              "image_url": "https://lh3.googleusercontent.com/HKNa4aEwXHn0jS45mYCbvL4gUPoaUBIz8KmN5bDaYNeWkUtKMANVorGRzCDfRrHCp644JbeDqlbs_4-KonUcyb19MyWQ1r-p7I0%3Dw188-h188-rw-nu",
+              "image_url_verified": "True",
+              "downloaded": "False",
+              "image_source_page_url": "https://store.google.com/us/product/pixel_watch_5_specs?hl=en-US&p=specs",
+              "local_path": "",
+              "sha256": "",
+              "is_special_edition": "False",
+              "image_status_note": "Official 188×188 Google Store thumbnail for the exact 41mm case+included Canyon band combination; 41mm-only; not downloaded.",
+              "market_localized_name": "",
+              "localized_name_market": "",
+              "image_asset_type": "watch_combo_thumbnail"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "google-pixel-watch-5-45-2026",
+      "brand": "Google",
+      "market": "GLOBAL",
+      "category": "watch",
+      "modelName": "Google Pixel Watch 5 45mm",
+      "releaseYear": 2026,
+      "officialSpecUrl": "https://support.google.com/googlepixelwatch/answer/12651869?hl=en",
+      "referenceUrls": [
+        "https://support.google.com/googlepixelwatch/answer/12651869?hl=en",
+        "https://blog.google/products-and-platforms/devices/pixel/pixel-watch-5/"
+      ],
+      "sourceStatus": "verified",
+      "sourcePageType": "brand_expansion_spec_snapshots",
+      "releaseEvidence": {
+        "value": 2026,
+        "rawText": "Aug 12, 2026",
+        "evidenceKind": "excerpt",
+        "sourceUrl": "https://blog.google/products-and-platforms/devices/pixel/pixel-watch-5/",
+        "sourceType": "official",
+        "confidence": 1,
+        "verifiedAt": "2026-10-22",
+        "fetchedAt": "2026-10-22T16:58:52.974Z",
+        "sourceSnapshotHash": "be819ecaf5b731cc79c72b41575435e89481533819cf6401143a2e728c5a0e6f"
+      },
+      "releaseDatePrecision": "day",
+      "fieldGaps": [
+        {
+          "field": "resolution",
+          "reason": "已核实型号与发布时间，本来源未提供可明确绑定的该字段；留空，不推测"
+        }
+      ],
+      "notes": "新增品牌资料；规格与来源地区/网络版本按原文保留。功能、颜色与容量不同不重复计型号；未采图片由云端按准确型号补入。",
+      "colorEvidence": [
+        {
+          "color": "Matte Black Aluminum Case / Obsidian Active Band (2nd gen)",
+          "aliases": [],
+          "sources": [
+            {
+              "device_id": "google-pixel-watch-5-45-2026",
+              "model": "Google Pixel Watch 5 45mm",
+              "release_year": "2026",
+              "category": "watch",
+              "color_index": "1",
+              "official_color_name": "Matte Black Aluminum Case / Obsidian Active Band (2nd gen)",
+              "color_verified": "True",
+              "source_url": "https://support.google.com/googlepixelwatch/answer/12651869?hl=en",
+              "source_type": "watch_support",
+              "market_note": "Official specs list standard 45mm colors; the additional Rye Performance Loop is Stephen Curry Special Edition, US-only.",
+              "image_url": "https://lh3.googleusercontent.com/NOZXj9XXVQqqb_3ZpueIgiM-gawlU-9K3DBBDgyYWrz57BpAmI0rA2ha5tpxQVCFDKjpXPPhssp1k1zmFzT71jN8xKNsxoWkSio%3Dw188-h188-rw-nu",
+              "image_url_verified": "True",
+              "downloaded": "False",
+              "image_source_page_url": "https://store.google.com/us/product/pixel_watch_5_specs?hl=en-US&p=specs",
+              "local_path": "",
+              "sha256": "",
+              "is_special_edition": "False",
+              "image_status_note": "Official 188×188 Google Store thumbnail for the exact 45mm case+included band combination; not downloaded.",
+              "market_localized_name": "",
+              "localized_name_market": "",
+              "image_asset_type": "watch_combo_thumbnail"
+            }
+          ]
+        },
+        {
+          "color": "Polished Silver Aluminum Case / Fog Active Band (2nd gen)",
+          "aliases": [],
+          "sources": [
+            {
+              "device_id": "google-pixel-watch-5-45-2026",
+              "model": "Google Pixel Watch 5 45mm",
+              "release_year": "2026",
+              "category": "watch",
+              "color_index": "2",
+              "official_color_name": "Polished Silver Aluminum Case / Fog Active Band (2nd gen)",
+              "color_verified": "True",
+              "source_url": "https://support.google.com/googlepixelwatch/answer/12651869?hl=en",
+              "source_type": "watch_support",
+              "market_note": "Official specs list standard 45mm colors; the additional Rye Performance Loop is Stephen Curry Special Edition, US-only.",
+              "image_url": "https://lh3.googleusercontent.com/gSvv2Brmwpeey2jtxSRiIemy2_lBH3mFueOPwNP7alss9ySHi98vkHzPb9Zcs7F4O9HrXk8ILbxv3VoY0n4RXFYJsbjkuZjsag%3Dw188-h188-rw-nu",
+              "image_url_verified": "True",
+              "downloaded": "False",
+              "image_source_page_url": "https://store.google.com/us/product/pixel_watch_5_specs?hl=en-US&p=specs",
+              "local_path": "",
+              "sha256": "",
+              "is_special_edition": "False",
+              "image_status_note": "Official 188×188 Google Store thumbnail for the exact 45mm case+included band combination; not downloaded.",
+              "market_localized_name": "",
+              "localized_name_market": "",
+              "image_asset_type": "watch_combo_thumbnail"
+            }
+          ]
+        },
+        {
+          "color": "Satin Pyrite Aluminum Case / Olive Active Band (2nd gen)",
+          "aliases": [],
+          "sources": [
+            {
+              "device_id": "google-pixel-watch-5-45-2026",
+              "model": "Google Pixel Watch 5 45mm",
+              "release_year": "2026",
+              "category": "watch",
+              "color_index": "3",
+              "official_color_name": "Satin Pyrite Aluminum Case / Olive Active Band (2nd gen)",
+              "color_verified": "True",
+              "source_url": "https://support.google.com/googlepixelwatch/answer/12651869?hl=en",
+              "source_type": "watch_support",
+              "market_note": "Official specs list standard 45mm colors; the additional Rye Performance Loop is Stephen Curry Special Edition, US-only.",
+              "image_url": "https://lh3.googleusercontent.com/e_SMJ_IPnd9NSoPJu-AxFSfYjsMghGfx1JVDzh36UXWHB6rIoH-UNR1UgFMTXofZCdDXRjg4K-0AwsCDCiiMzNrQMqrK_YVN-g%3Dw188-h188-rw-nu",
+              "image_url_verified": "True",
+              "downloaded": "False",
+              "image_source_page_url": "https://store.google.com/us/product/pixel_watch_5_specs?hl=en-US&p=specs",
+              "local_path": "",
+              "sha256": "",
+              "is_special_edition": "False",
+              "image_status_note": "Official 188×188 Google Store thumbnail for the exact 45mm case+included band combination; not downloaded.",
+              "market_localized_name": "",
+              "localized_name_market": "",
+              "image_asset_type": "watch_combo_thumbnail"
+            }
+          ]
+        },
+        {
+          "color": "Satin Pyrite Aluminum Case / Rye Performance Loop Band (Stephen Curry Special Edition; US only)",
+          "aliases": [],
+          "sources": [
+            {
+              "device_id": "google-pixel-watch-5-45-2026",
+              "model": "Google Pixel Watch 5 45mm",
+              "release_year": "2026",
+              "category": "watch",
+              "color_index": "4",
+              "official_color_name": "Satin Pyrite Aluminum Case / Rye Performance Loop Band (Stephen Curry Special Edition; US only)",
+              "color_verified": "True",
+              "source_url": "https://support.google.com/googlepixelwatch/answer/12651869?hl=en",
+              "source_type": "watch_support",
+              "market_note": "Official specs list standard 45mm colors; the additional Rye Performance Loop is Stephen Curry Special Edition, US-only.",
+              "image_url": "https://lh3.googleusercontent.com/BQLjWm5W9XKABt34ukqhlnPjiQA4eSI4xwcP60onp5Sve2WKrWtQHJbHMNGSpBCa6Avn3o-cLepvfF2Wmar5ucb8_aaHy-XFYw%3Dw188-h188-rw-nu",
+              "image_url_verified": "True",
+              "downloaded": "False",
+              "image_source_page_url": "https://store.google.com/us/product/pixel_watch_5_specs?hl=en-US&p=specs",
+              "local_path": "",
+              "sha256": "",
+              "is_special_edition": "True",
+              "image_status_note": "Official 188×188 Google Store thumbnail for the US-only Stephen Curry Special Edition case+included Rye Performance Loop combination; not downloaded.",
+              "market_localized_name": "",
+              "localized_name_market": "",
+              "image_asset_type": "watch_combo_thumbnail"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "google-pixel-watch-4-41-2025",
+      "brand": "Google",
+      "market": "GLOBAL",
+      "category": "watch",
+      "modelName": "Google Pixel Watch 4 41mm",
+      "releaseYear": 2025,
+      "officialSpecUrl": "https://support.google.com/googlepixelwatch/answer/12651869?hl=en",
+      "referenceUrls": [
+        "https://support.google.com/googlepixelwatch/answer/12651869?hl=en",
+        "https://blog.google/products-and-platforms/devices/pixel/pixel-watch-4/"
+      ],
+      "sourceStatus": "verified",
+      "sourcePageType": "brand_expansion_spec_snapshots",
+      "releaseEvidence": {
+        "value": 2025,
+        "rawText": "Aug 20, 2025",
+        "evidenceKind": "excerpt",
+        "sourceUrl": "https://blog.google/products-and-platforms/devices/pixel/pixel-watch-4/",
+        "sourceType": "official",
+        "confidence": 1,
+        "verifiedAt": "2026-10-22",
+        "fetchedAt": "2026-10-22T17:02:53.886Z",
+        "sourceSnapshotHash": "b89c4fe8e4b24289dd86ed4bc3ae810d1a3573e852f9a87bbac2a263409fefac"
+      },
+      "releaseDatePrecision": "day",
+      "fieldGaps": [
+        {
+          "field": "resolution",
+          "reason": "已核实型号与发布时间，本来源未提供可明确绑定的该字段；留空，不推测"
+        }
+      ],
+      "notes": "新增品牌资料；规格与来源地区/网络版本按原文保留。功能、颜色与容量不同不重复计型号；未采图片由云端按准确型号补入。",
+      "colorEvidence": [
+        {
+          "color": "Matte Black Aluminum Case / Obsidian Active Band",
+          "aliases": [],
+          "sources": [
+            {
+              "device_id": "google-pixel-watch-4-41-2025",
+              "model": "Google Pixel Watch 4 41mm",
+              "release_year": "2025",
+              "category": "watch",
+              "color_index": "1",
+              "official_color_name": "Matte Black Aluminum Case / Obsidian Active Band",
+              "color_verified": "True",
+              "source_url": "https://support.google.com/googlepixelwatch/answer/12651869?hl=en",
+              "source_type": "watch_support",
+              "market_note": "Google source is authoritative for names; Google notes color availability may vary by region/channel where applicable.",
+              "image_url": "",
+              "image_url_verified": "False",
+              "downloaded": "False",
+              "image_source_page_url": "",
+              "local_path": "",
+              "sha256": "",
+              "is_special_edition": "False",
+              "image_status_note": "No exact direct image URL was verified for this color; no image downloaded. A generic/default device image is not mapped as a color image.",
+              "market_localized_name": "",
+              "localized_name_market": "",
+              "image_asset_type": ""
+            }
+          ]
+        },
+        {
+          "color": "Polished Silver Aluminum Case / Porcelain Active Band",
+          "aliases": [],
+          "sources": [
+            {
+              "device_id": "google-pixel-watch-4-41-2025",
+              "model": "Google Pixel Watch 4 41mm",
+              "release_year": "2025",
+              "category": "watch",
+              "color_index": "2",
+              "official_color_name": "Polished Silver Aluminum Case / Porcelain Active Band",
+              "color_verified": "True",
+              "source_url": "https://support.google.com/googlepixelwatch/answer/12651869?hl=en",
+              "source_type": "watch_support",
+              "market_note": "Google source is authoritative for names; Google notes color availability may vary by region/channel where applicable.",
+              "image_url": "",
+              "image_url_verified": "False",
+              "downloaded": "False",
+              "image_source_page_url": "",
+              "local_path": "",
+              "sha256": "",
+              "is_special_edition": "False",
+              "image_status_note": "No exact direct image URL was verified for this color; no image downloaded. A generic/default device image is not mapped as a color image.",
+              "market_localized_name": "",
+              "localized_name_market": "",
+              "image_asset_type": ""
+            }
+          ]
+        },
+        {
+          "color": "Champagne Gold Aluminum Case / Lemongrass Active Band",
+          "aliases": [],
+          "sources": [
+            {
+              "device_id": "google-pixel-watch-4-41-2025",
+              "model": "Google Pixel Watch 4 41mm",
+              "release_year": "2025",
+              "category": "watch",
+              "color_index": "3",
+              "official_color_name": "Champagne Gold Aluminum Case / Lemongrass Active Band",
+              "color_verified": "True",
+              "source_url": "https://support.google.com/googlepixelwatch/answer/12651869?hl=en",
+              "source_type": "watch_support",
+              "market_note": "Google source is authoritative for names; Google notes color availability may vary by region/channel where applicable.",
+              "image_url": "",
+              "image_url_verified": "False",
+              "downloaded": "False",
+              "image_source_page_url": "",
+              "local_path": "",
+              "sha256": "",
+              "is_special_edition": "False",
+              "image_status_note": "No exact direct image URL was verified for this color; no image downloaded. A generic/default device image is not mapped as a color image.",
+              "market_localized_name": "",
+              "localized_name_market": "",
+              "image_asset_type": ""
+            }
+          ]
+        },
+        {
+          "color": "Polished Silver Aluminum Case / Iris Active Band",
+          "aliases": [],
+          "sources": [
+            {
+              "device_id": "google-pixel-watch-4-41-2025",
+              "model": "Google Pixel Watch 4 41mm",
+              "release_year": "2025",
+              "category": "watch",
+              "color_index": "4",
+              "official_color_name": "Polished Silver Aluminum Case / Iris Active Band",
+              "color_verified": "True",
+              "source_url": "https://support.google.com/googlepixelwatch/answer/12651869?hl=en",
+              "source_type": "watch_support",
+              "market_note": "Google source is authoritative for names; Google notes color availability may vary by region/channel where applicable.",
+              "image_url": "",
+              "image_url_verified": "False",
+              "downloaded": "False",
+              "image_source_page_url": "",
+              "local_path": "",
+              "sha256": "",
+              "is_special_edition": "False",
+              "image_status_note": "No exact direct image URL was verified for this color; no image downloaded. A generic/default device image is not mapped as a color image.",
+              "market_localized_name": "",
+              "localized_name_market": "",
+              "image_asset_type": ""
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "google-pixel-watch-4-45-2025",
+      "brand": "Google",
+      "market": "GLOBAL",
+      "category": "watch",
+      "modelName": "Google Pixel Watch 4 45mm",
+      "releaseYear": 2025,
+      "officialSpecUrl": "https://support.google.com/googlepixelwatch/answer/12651869?hl=en",
+      "referenceUrls": [
+        "https://support.google.com/googlepixelwatch/answer/12651869?hl=en",
+        "https://blog.google/products-and-platforms/devices/pixel/pixel-watch-4/"
+      ],
+      "sourceStatus": "verified",
+      "sourcePageType": "brand_expansion_spec_snapshots",
+      "releaseEvidence": {
+        "value": 2025,
+        "rawText": "Aug 20, 2025",
+        "evidenceKind": "excerpt",
+        "sourceUrl": "https://blog.google/products-and-platforms/devices/pixel/pixel-watch-4/",
+        "sourceType": "official",
+        "confidence": 1,
+        "verifiedAt": "2026-10-22",
+        "fetchedAt": "2026-10-22T17:02:53.886Z",
+        "sourceSnapshotHash": "b89c4fe8e4b24289dd86ed4bc3ae810d1a3573e852f9a87bbac2a263409fefac"
+      },
+      "releaseDatePrecision": "day",
+      "fieldGaps": [
+        {
+          "field": "resolution",
+          "reason": "已核实型号与发布时间，本来源未提供可明确绑定的该字段；留空，不推测"
+        }
+      ],
+      "notes": "新增品牌资料；规格与来源地区/网络版本按原文保留。功能、颜色与容量不同不重复计型号；未采图片由云端按准确型号补入。",
+      "colorEvidence": [
+        {
+          "color": "Matte Black Aluminum Case / Obsidian Active Band",
+          "aliases": [],
+          "sources": [
+            {
+              "device_id": "google-pixel-watch-4-45-2025",
+              "model": "Google Pixel Watch 4 45mm",
+              "release_year": "2025",
+              "category": "watch",
+              "color_index": "1",
+              "official_color_name": "Matte Black Aluminum Case / Obsidian Active Band",
+              "color_verified": "True",
+              "source_url": "https://support.google.com/googlepixelwatch/answer/12651869?hl=en",
+              "source_type": "watch_support",
+              "market_note": "Google source is authoritative for names; Google notes color availability may vary by region/channel where applicable.",
+              "image_url": "",
+              "image_url_verified": "False",
+              "downloaded": "False",
+              "image_source_page_url": "",
+              "local_path": "",
+              "sha256": "",
+              "is_special_edition": "False",
+              "image_status_note": "No exact direct image URL was verified for this color; no image downloaded. A generic/default device image is not mapped as a color image.",
+              "market_localized_name": "",
+              "localized_name_market": "",
+              "image_asset_type": ""
+            }
+          ]
+        },
+        {
+          "color": "Polished Silver Aluminum Case / Porcelain Active Band",
+          "aliases": [],
+          "sources": [
+            {
+              "device_id": "google-pixel-watch-4-45-2025",
+              "model": "Google Pixel Watch 4 45mm",
+              "release_year": "2025",
+              "category": "watch",
+              "color_index": "2",
+              "official_color_name": "Polished Silver Aluminum Case / Porcelain Active Band",
+              "color_verified": "True",
+              "source_url": "https://support.google.com/googlepixelwatch/answer/12651869?hl=en",
+              "source_type": "watch_support",
+              "market_note": "Google source is authoritative for names; Google notes color availability may vary by region/channel where applicable.",
+              "image_url": "",
+              "image_url_verified": "False",
+              "downloaded": "False",
+              "image_source_page_url": "",
+              "local_path": "",
+              "sha256": "",
+              "is_special_edition": "False",
+              "image_status_note": "No exact direct image URL was verified for this color; no image downloaded. A generic/default device image is not mapped as a color image.",
+              "market_localized_name": "",
+              "localized_name_market": "",
+              "image_asset_type": ""
+            }
+          ]
+        },
+        {
+          "color": "Satin Moonstone Aluminum Case / Moonstone Active Band",
+          "aliases": [],
+          "sources": [
+            {
+              "device_id": "google-pixel-watch-4-45-2025",
+              "model": "Google Pixel Watch 4 45mm",
+              "release_year": "2025",
+              "category": "watch",
+              "color_index": "3",
+              "official_color_name": "Satin Moonstone Aluminum Case / Moonstone Active Band",
+              "color_verified": "True",
+              "source_url": "https://support.google.com/googlepixelwatch/answer/12651869?hl=en",
+              "source_type": "watch_support",
+              "market_note": "Google source is authoritative for names; Google notes color availability may vary by region/channel where applicable.",
+              "image_url": "",
+              "image_url_verified": "False",
+              "downloaded": "False",
+              "image_source_page_url": "",
+              "local_path": "",
+              "sha256": "",
+              "is_special_edition": "False",
+              "image_status_note": "No exact direct image URL was verified for this color; no image downloaded. A generic/default device image is not mapped as a color image.",
+              "market_localized_name": "",
+              "localized_name_market": "",
+              "image_asset_type": ""
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "google-pixel-watch-3-41-2024",
+      "brand": "Google",
+      "market": "GLOBAL",
+      "category": "watch",
+      "modelName": "Google Pixel Watch 3 41mm",
+      "releaseYear": 2024,
+      "officialSpecUrl": "https://support.google.com/googlepixelwatch/answer/12651869?hl=en",
+      "referenceUrls": [
+        "https://support.google.com/googlepixelwatch/answer/12651869?hl=en",
+        "https://blog.google/products-and-platforms/devices/pixel/google-pixel-watch-3/"
+      ],
+      "sourceStatus": "verified",
+      "sourcePageType": "brand_expansion_spec_snapshots",
+      "releaseEvidence": {
+        "value": 2024,
+        "rawText": "Aug 13, 2024",
+        "evidenceKind": "excerpt",
+        "sourceUrl": "https://blog.google/products-and-platforms/devices/pixel/google-pixel-watch-3/",
+        "sourceType": "official",
+        "confidence": 1,
+        "verifiedAt": "2026-10-22",
+        "fetchedAt": "2026-10-22T16:58:52.654Z",
+        "sourceSnapshotHash": "7e19d09d32e0a6de1e4b5bec183b3df5062ceb9114d3a320402c526904248ac1"
+      },
+      "releaseDatePrecision": "day",
+      "fieldGaps": [
+        {
+          "field": "resolution",
+          "reason": "已核实型号与发布时间，本来源未提供可明确绑定的该字段；留空，不推测"
+        }
+      ],
+      "notes": "新增品牌资料；规格与来源地区/网络版本按原文保留。功能、颜色与容量不同不重复计型号；未采图片由云端按准确型号补入。",
+      "colorEvidence": [
+        {
+          "color": "Matte Black Aluminum Case / Obsidian Active Band",
+          "aliases": [],
+          "sources": [
+            {
+              "device_id": "google-pixel-watch-3-41-2024",
+              "model": "Google Pixel Watch 3 41mm",
+              "release_year": "2024",
+              "category": "watch",
+              "color_index": "1",
+              "official_color_name": "Matte Black Aluminum Case / Obsidian Active Band",
+              "color_verified": "True",
+              "source_url": "https://support.google.com/googlepixelwatch/answer/12651869?hl=en",
+              "source_type": "watch_support",
+              "market_note": "Google notes colors may vary and change over time with use; not all colors are available in all regions.",
+              "image_url": "",
+              "image_url_verified": "False",
+              "downloaded": "False",
+              "image_source_page_url": "",
+              "local_path": "",
+              "sha256": "",
+              "is_special_edition": "False",
+              "image_status_note": "No exact direct image URL was verified for this color; no image downloaded. A generic/default device image is not mapped as a color image.",
+              "market_localized_name": "",
+              "localized_name_market": "",
+              "image_asset_type": ""
+            }
+          ]
+        },
+        {
+          "color": "Polished Silver Aluminum Case / Porcelain Active Band",
+          "aliases": [],
+          "sources": [
+            {
+              "device_id": "google-pixel-watch-3-41-2024",
+              "model": "Google Pixel Watch 3 41mm",
+              "release_year": "2024",
+              "category": "watch",
+              "color_index": "2",
+              "official_color_name": "Polished Silver Aluminum Case / Porcelain Active Band",
+              "color_verified": "True",
+              "source_url": "https://support.google.com/googlepixelwatch/answer/12651869?hl=en",
+              "source_type": "watch_support",
+              "market_note": "Google notes colors may vary and change over time with use; not all colors are available in all regions.",
+              "image_url": "",
+              "image_url_verified": "False",
+              "downloaded": "False",
+              "image_source_page_url": "",
+              "local_path": "",
+              "sha256": "",
+              "is_special_edition": "False",
+              "image_status_note": "No exact direct image URL was verified for this color; no image downloaded. A generic/default device image is not mapped as a color image.",
+              "market_localized_name": "",
+              "localized_name_market": "",
+              "image_asset_type": ""
+            }
+          ]
+        },
+        {
+          "color": "Champagne Gold Aluminum Case / Hazel Active Band",
+          "aliases": [],
+          "sources": [
+            {
+              "device_id": "google-pixel-watch-3-41-2024",
+              "model": "Google Pixel Watch 3 41mm",
+              "release_year": "2024",
+              "category": "watch",
+              "color_index": "3",
+              "official_color_name": "Champagne Gold Aluminum Case / Hazel Active Band",
+              "color_verified": "True",
+              "source_url": "https://support.google.com/googlepixelwatch/answer/12651869?hl=en",
+              "source_type": "watch_support",
+              "market_note": "Google notes colors may vary and change over time with use; not all colors are available in all regions.",
+              "image_url": "",
+              "image_url_verified": "False",
+              "downloaded": "False",
+              "image_source_page_url": "",
+              "local_path": "",
+              "sha256": "",
+              "is_special_edition": "False",
+              "image_status_note": "No exact direct image URL was verified for this color; no image downloaded. A generic/default device image is not mapped as a color image.",
+              "market_localized_name": "",
+              "localized_name_market": "",
+              "image_asset_type": ""
+            }
+          ]
+        },
+        {
+          "color": "Polished Silver Aluminum Case / Rose Quartz Active Band",
+          "aliases": [],
+          "sources": [
+            {
+              "device_id": "google-pixel-watch-3-41-2024",
+              "model": "Google Pixel Watch 3 41mm",
+              "release_year": "2024",
+              "category": "watch",
+              "color_index": "4",
+              "official_color_name": "Polished Silver Aluminum Case / Rose Quartz Active Band",
+              "color_verified": "True",
+              "source_url": "https://support.google.com/googlepixelwatch/answer/12651869?hl=en",
+              "source_type": "watch_support",
+              "market_note": "Google notes colors may vary and change over time with use; not all colors are available in all regions.",
+              "image_url": "",
+              "image_url_verified": "False",
+              "downloaded": "False",
+              "image_source_page_url": "",
+              "local_path": "",
+              "sha256": "",
+              "is_special_edition": "False",
+              "image_status_note": "No exact direct image URL was verified for this color; no image downloaded. A generic/default device image is not mapped as a color image.",
+              "market_localized_name": "",
+              "localized_name_market": "",
+              "image_asset_type": ""
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "google-pixel-watch-3-45-2024",
+      "brand": "Google",
+      "market": "GLOBAL",
+      "category": "watch",
+      "modelName": "Google Pixel Watch 3 45mm",
+      "releaseYear": 2024,
+      "officialSpecUrl": "https://support.google.com/googlepixelwatch/answer/12651869?hl=en",
+      "referenceUrls": [
+        "https://support.google.com/googlepixelwatch/answer/12651869?hl=en",
+        "https://blog.google/products-and-platforms/devices/pixel/google-pixel-watch-3/"
+      ],
+      "sourceStatus": "verified",
+      "sourcePageType": "brand_expansion_spec_snapshots",
+      "releaseEvidence": {
+        "value": 2024,
+        "rawText": "Aug 13, 2024",
+        "evidenceKind": "excerpt",
+        "sourceUrl": "https://blog.google/products-and-platforms/devices/pixel/google-pixel-watch-3/",
+        "sourceType": "official",
+        "confidence": 1,
+        "verifiedAt": "2026-10-22",
+        "fetchedAt": "2026-10-22T16:58:52.654Z",
+        "sourceSnapshotHash": "7e19d09d32e0a6de1e4b5bec183b3df5062ceb9114d3a320402c526904248ac1"
+      },
+      "releaseDatePrecision": "day",
+      "fieldGaps": [
+        {
+          "field": "resolution",
+          "reason": "已核实型号与发布时间，本来源未提供可明确绑定的该字段；留空，不推测"
+        }
+      ],
+      "notes": "新增品牌资料；规格与来源地区/网络版本按原文保留。功能、颜色与容量不同不重复计型号；未采图片由云端按准确型号补入。",
+      "colorEvidence": [
+        {
+          "color": "Matte Black Aluminum Case / Obsidian Active Band",
+          "aliases": [],
+          "sources": [
+            {
+              "device_id": "google-pixel-watch-3-45-2024",
+              "model": "Google Pixel Watch 3 45mm",
+              "release_year": "2024",
+              "category": "watch",
+              "color_index": "1",
+              "official_color_name": "Matte Black Aluminum Case / Obsidian Active Band",
+              "color_verified": "True",
+              "source_url": "https://support.google.com/googlepixelwatch/answer/12651869?hl=en",
+              "source_type": "watch_support",
+              "market_note": "Google notes colors may vary and change over time with use; not all colors are available in all regions.",
+              "image_url": "",
+              "image_url_verified": "False",
+              "downloaded": "False",
+              "image_source_page_url": "",
+              "local_path": "",
+              "sha256": "",
+              "is_special_edition": "False",
+              "image_status_note": "No exact direct image URL was verified for this color; no image downloaded. A generic/default device image is not mapped as a color image.",
+              "market_localized_name": "",
+              "localized_name_market": "",
+              "image_asset_type": ""
+            }
+          ]
+        },
+        {
+          "color": "Polished Silver Aluminum Case / Porcelain Active Band",
+          "aliases": [],
+          "sources": [
+            {
+              "device_id": "google-pixel-watch-3-45-2024",
+              "model": "Google Pixel Watch 3 45mm",
+              "release_year": "2024",
+              "category": "watch",
+              "color_index": "2",
+              "official_color_name": "Polished Silver Aluminum Case / Porcelain Active Band",
+              "color_verified": "True",
+              "source_url": "https://support.google.com/googlepixelwatch/answer/12651869?hl=en",
+              "source_type": "watch_support",
+              "market_note": "Google notes colors may vary and change over time with use; not all colors are available in all regions.",
+              "image_url": "",
+              "image_url_verified": "False",
+              "downloaded": "False",
+              "image_source_page_url": "",
+              "local_path": "",
+              "sha256": "",
+              "is_special_edition": "False",
+              "image_status_note": "No exact direct image URL was verified for this color; no image downloaded. A generic/default device image is not mapped as a color image.",
+              "market_localized_name": "",
+              "localized_name_market": "",
+              "image_asset_type": ""
+            }
+          ]
+        },
+        {
+          "color": "Matte Hazel Aluminum Case / Hazel Active Band",
+          "aliases": [],
+          "sources": [
+            {
+              "device_id": "google-pixel-watch-3-45-2024",
+              "model": "Google Pixel Watch 3 45mm",
+              "release_year": "2024",
+              "category": "watch",
+              "color_index": "3",
+              "official_color_name": "Matte Hazel Aluminum Case / Hazel Active Band",
+              "color_verified": "True",
+              "source_url": "https://support.google.com/googlepixelwatch/answer/12651869?hl=en",
+              "source_type": "watch_support",
+              "market_note": "Google notes colors may vary and change over time with use; not all colors are available in all regions.",
+              "image_url": "",
+              "image_url_verified": "False",
+              "downloaded": "False",
+              "image_source_page_url": "",
+              "local_path": "",
+              "sha256": "",
+              "is_special_edition": "False",
+              "image_status_note": "No exact direct image URL was verified for this color; no image downloaded. A generic/default device image is not mapped as a color image.",
+              "market_localized_name": "",
+              "localized_name_market": "",
+              "image_asset_type": ""
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "google-pixel-watch-2-41-2023",
+      "brand": "Google",
+      "market": "GLOBAL",
+      "category": "watch",
+      "modelName": "Google Pixel Watch 2 41mm",
+      "releaseYear": 2023,
+      "officialSpecUrl": "https://support.google.com/googlepixelwatch/answer/12651869?hl=en",
+      "referenceUrls": [
+        "https://support.google.com/googlepixelwatch/answer/12651869?hl=en",
+        "https://blog.google/products-and-platforms/devices/pixel/google-pixel-watch-2/"
+      ],
+      "sourceStatus": "verified",
+      "sourcePageType": "brand_expansion_spec_snapshots",
+      "releaseEvidence": {
+        "value": 2023,
+        "rawText": "Oct 04, 2023",
+        "evidenceKind": "excerpt",
+        "sourceUrl": "https://blog.google/products-and-platforms/devices/pixel/google-pixel-watch-2/",
+        "sourceType": "official",
+        "confidence": 1,
+        "verifiedAt": "2026-10-22",
+        "fetchedAt": "2026-10-22T16:58:51.912Z",
+        "sourceSnapshotHash": "bd562c92161b313b6af31fff774fdeb8bc564228d80c3b9c336ad0def5fbf458"
+      },
+      "releaseDatePrecision": "day",
+      "fieldGaps": [
+        {
+          "field": "resolution",
+          "reason": "已核实型号与发布时间，本来源未提供可明确绑定的该字段；留空，不推测"
+        }
+      ],
+      "notes": "新增品牌资料；规格与来源地区/网络版本按原文保留。功能、颜色与容量不同不重复计型号；未采图片由云端按准确型号补入。",
+      "colorEvidence": [
+        {
+          "color": "Matte Black Aluminum Case / Obsidian Active Band",
+          "aliases": [],
+          "sources": [
+            {
+              "device_id": "google-pixel-watch-2-41-2023",
+              "model": "Google Pixel Watch 2 41mm",
+              "release_year": "2023",
+              "category": "watch",
+              "color_index": "1",
+              "official_color_name": "Matte Black Aluminum Case / Obsidian Active Band",
+              "color_verified": "True",
+              "source_url": "https://support.google.com/googlepixelwatch/answer/12651869?hl=en",
+              "source_type": "watch_support",
+              "market_note": "Google source is authoritative for names; Google notes color availability may vary by region/channel where applicable.",
+              "image_url": "",
+              "image_url_verified": "False",
+              "downloaded": "False",
+              "image_source_page_url": "",
+              "local_path": "",
+              "sha256": "",
+              "is_special_edition": "False",
+              "image_status_note": "No exact direct image URL was verified for this color; no image downloaded. A generic/default device image is not mapped as a color image.",
+              "market_localized_name": "",
+              "localized_name_market": "",
+              "image_asset_type": ""
+            }
+          ]
+        },
+        {
+          "color": "Polished Silver Aluminum Case / Porcelain Active Band",
+          "aliases": [],
+          "sources": [
+            {
+              "device_id": "google-pixel-watch-2-41-2023",
+              "model": "Google Pixel Watch 2 41mm",
+              "release_year": "2023",
+              "category": "watch",
+              "color_index": "2",
+              "official_color_name": "Polished Silver Aluminum Case / Porcelain Active Band",
+              "color_verified": "True",
+              "source_url": "https://support.google.com/googlepixelwatch/answer/12651869?hl=en",
+              "source_type": "watch_support",
+              "market_note": "Google source is authoritative for names; Google notes color availability may vary by region/channel where applicable.",
+              "image_url": "",
+              "image_url_verified": "False",
+              "downloaded": "False",
+              "image_source_page_url": "",
+              "local_path": "",
+              "sha256": "",
+              "is_special_edition": "False",
+              "image_status_note": "No exact direct image URL was verified for this color; no image downloaded. A generic/default device image is not mapped as a color image.",
+              "market_localized_name": "",
+              "localized_name_market": "",
+              "image_asset_type": ""
+            }
+          ]
+        },
+        {
+          "color": "Polished Silver Aluminum Case / Bay Active Band",
+          "aliases": [],
+          "sources": [
+            {
+              "device_id": "google-pixel-watch-2-41-2023",
+              "model": "Google Pixel Watch 2 41mm",
+              "release_year": "2023",
+              "category": "watch",
+              "color_index": "3",
+              "official_color_name": "Polished Silver Aluminum Case / Bay Active Band",
+              "color_verified": "True",
+              "source_url": "https://support.google.com/googlepixelwatch/answer/12651869?hl=en",
+              "source_type": "watch_support",
+              "market_note": "Google source is authoritative for names; Google notes color availability may vary by region/channel where applicable.",
+              "image_url": "",
+              "image_url_verified": "False",
+              "downloaded": "False",
+              "image_source_page_url": "",
+              "local_path": "",
+              "sha256": "",
+              "is_special_edition": "False",
+              "image_status_note": "No exact direct image URL was verified for this color; no image downloaded. A generic/default device image is not mapped as a color image.",
+              "market_localized_name": "",
+              "localized_name_market": "",
+              "image_asset_type": ""
+            }
+          ]
+        },
+        {
+          "color": "Champagne Gold Aluminum Case / Hazel Active Band",
+          "aliases": [],
+          "sources": [
+            {
+              "device_id": "google-pixel-watch-2-41-2023",
+              "model": "Google Pixel Watch 2 41mm",
+              "release_year": "2023",
+              "category": "watch",
+              "color_index": "4",
+              "official_color_name": "Champagne Gold Aluminum Case / Hazel Active Band",
+              "color_verified": "True",
+              "source_url": "https://support.google.com/googlepixelwatch/answer/12651869?hl=en",
+              "source_type": "watch_support",
+              "market_note": "Google source is authoritative for names; Google notes color availability may vary by region/channel where applicable.",
+              "image_url": "",
+              "image_url_verified": "False",
+              "downloaded": "False",
+              "image_source_page_url": "",
+              "local_path": "",
+              "sha256": "",
+              "is_special_edition": "False",
+              "image_status_note": "No exact direct image URL was verified for this color; no image downloaded. A generic/default device image is not mapped as a color image.",
+              "market_localized_name": "",
+              "localized_name_market": "",
+              "image_asset_type": ""
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "google-pixel-watch-1-41-2022",
+      "brand": "Google",
+      "market": "GLOBAL",
+      "category": "watch",
+      "modelName": "Google Pixel Watch 1 41mm",
+      "releaseYear": 2022,
+      "officialSpecUrl": "https://support.google.com/googlepixelwatch/answer/12651869?hl=en",
+      "referenceUrls": [
+        "https://support.google.com/googlepixelwatch/answer/12651869?hl=en",
+        "https://blog.google/products-and-platforms/devices/pixel/google-pixel-watch/"
+      ],
+      "sourceStatus": "verified",
+      "sourcePageType": "brand_expansion_spec_snapshots",
+      "releaseEvidence": {
+        "value": 2022,
+        "rawText": "Oct 06, 2022",
+        "evidenceKind": "excerpt",
+        "sourceUrl": "https://blog.google/products-and-platforms/devices/pixel/google-pixel-watch/",
+        "sourceType": "official",
+        "confidence": 1,
+        "verifiedAt": "2026-10-22",
+        "fetchedAt": "2026-10-22T16:58:51.935Z",
+        "sourceSnapshotHash": "b95aba548e92184c06cdec5bc24c0cacf6b9ac77424bee274158011dd40bfe83"
+      },
+      "releaseDatePrecision": "day",
+      "fieldGaps": [
+        {
+          "field": "resolution",
+          "reason": "已核实型号与发布时间，本来源未提供可明确绑定的该字段；留空，不推测"
+        }
+      ],
+      "notes": "新增品牌资料；规格与来源地区/网络版本按原文保留。功能、颜色与容量不同不重复计型号；未采图片由云端按准确型号补入。",
+      "colorEvidence": [
+        {
+          "color": "Matte Black Stainless Steel Case / Obsidian Active Band",
+          "aliases": [],
+          "sources": [
+            {
+              "device_id": "google-pixel-watch-1-41-2022",
+              "model": "Google Pixel Watch 1 41mm",
+              "release_year": "2022",
+              "category": "watch",
+              "color_index": "1",
+              "official_color_name": "Matte Black Stainless Steel Case / Obsidian Active Band",
+              "color_verified": "True",
+              "source_url": "https://support.google.com/googlepixelwatch/answer/12651869?hl=en",
+              "source_type": "watch_support",
+              "market_note": "Google source is authoritative for names; Google notes color availability may vary by region/channel where applicable.",
+              "image_url": "",
+              "image_url_verified": "False",
+              "downloaded": "False",
+              "image_source_page_url": "",
+              "local_path": "",
+              "sha256": "",
+              "is_special_edition": "False",
+              "image_status_note": "No exact direct image URL was verified for this color; no image downloaded. A generic/default device image is not mapped as a color image.",
+              "market_localized_name": "",
+              "localized_name_market": "",
+              "image_asset_type": ""
+            }
+          ]
+        },
+        {
+          "color": "Polished Silver Stainless Steel Case / Charcoal Active Band",
+          "aliases": [],
+          "sources": [
+            {
+              "device_id": "google-pixel-watch-1-41-2022",
+              "model": "Google Pixel Watch 1 41mm",
+              "release_year": "2022",
+              "category": "watch",
+              "color_index": "2",
+              "official_color_name": "Polished Silver Stainless Steel Case / Charcoal Active Band",
+              "color_verified": "True",
+              "source_url": "https://support.google.com/googlepixelwatch/answer/12651869?hl=en",
+              "source_type": "watch_support",
+              "market_note": "Google source is authoritative for names; Google notes color availability may vary by region/channel where applicable.",
+              "image_url": "",
+              "image_url_verified": "False",
+              "downloaded": "False",
+              "image_source_page_url": "",
+              "local_path": "",
+              "sha256": "",
+              "is_special_edition": "False",
+              "image_status_note": "No exact direct image URL was verified for this color; no image downloaded. A generic/default device image is not mapped as a color image.",
+              "market_localized_name": "",
+              "localized_name_market": "",
+              "image_asset_type": ""
+            }
+          ]
+        },
+        {
+          "color": "Polished Silver Stainless Steel Case / Chalk Active Band",
+          "aliases": [],
+          "sources": [
+            {
+              "device_id": "google-pixel-watch-1-41-2022",
+              "model": "Google Pixel Watch 1 41mm",
+              "release_year": "2022",
+              "category": "watch",
+              "color_index": "3",
+              "official_color_name": "Polished Silver Stainless Steel Case / Chalk Active Band",
+              "color_verified": "True",
+              "source_url": "https://support.google.com/googlepixelwatch/answer/12651869?hl=en",
+              "source_type": "watch_support",
+              "market_note": "Google source is authoritative for names; Google notes color availability may vary by region/channel where applicable.",
+              "image_url": "",
+              "image_url_verified": "False",
+              "downloaded": "False",
+              "image_source_page_url": "",
+              "local_path": "",
+              "sha256": "",
+              "is_special_edition": "False",
+              "image_status_note": "No exact direct image URL was verified for this color; no image downloaded. A generic/default device image is not mapped as a color image.",
+              "market_localized_name": "",
+              "localized_name_market": "",
+              "image_asset_type": ""
+            }
+          ]
+        },
+        {
+          "color": "Champagne Gold Stainless Steel Case / Hazel Active Band",
+          "aliases": [],
+          "sources": [
+            {
+              "device_id": "google-pixel-watch-1-41-2022",
+              "model": "Google Pixel Watch 1 41mm",
+              "release_year": "2022",
+              "category": "watch",
+              "color_index": "4",
+              "official_color_name": "Champagne Gold Stainless Steel Case / Hazel Active Band",
+              "color_verified": "True",
+              "source_url": "https://support.google.com/googlepixelwatch/answer/12651869?hl=en",
+              "source_type": "watch_support",
+              "market_note": "Google source is authoritative for names; Google notes color availability may vary by region/channel where applicable.",
+              "image_url": "",
+              "image_url_verified": "False",
+              "downloaded": "False",
+              "image_source_page_url": "",
+              "local_path": "",
+              "sha256": "",
+              "is_special_edition": "False",
+              "image_status_note": "No exact direct image URL was verified for this color; no image downloaded. A generic/default device image is not mapped as a color image.",
+              "market_localized_name": "",
+              "localized_name_market": "",
+              "image_asset_type": ""
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "google-pixel-tablet-2023",
+      "brand": "Google",
+      "market": "GLOBAL",
+      "category": "tablet",
+      "modelName": "Google Pixel Tablet",
+      "releaseYear": 2023,
+      "officialSpecUrl": "https://support.google.com/googlepixeltablet/answer/13555146?hl=en",
+      "referenceUrls": [
+        "https://support.google.com/googlepixeltablet/answer/13555146?hl=en",
+        "https://blog.google/products-and-platforms/devices/pixel/google-pixel-tablet/",
+        "https://blog.google/products-and-platforms/devices/pixel/google-pixel-fold-tablet-7a-design/"
+      ],
+      "sourceStatus": "verified",
+      "sourcePageType": "brand_expansion_spec_snapshots",
+      "releaseEvidence": {
+        "value": 2023,
+        "rawText": "May 10, 2023",
+        "evidenceKind": "excerpt",
+        "sourceUrl": "https://blog.google/products-and-platforms/devices/pixel/google-pixel-tablet/",
+        "sourceType": "official",
+        "confidence": 1,
+        "verifiedAt": "2026-10-22",
+        "fetchedAt": "2026-10-22T16:46:39.446Z",
+        "sourceSnapshotHash": "9372455213c265da5fd64b3a2d1e5226f8766f5bc459ff7cbe36f9adfc3be0df"
+      },
+      "releaseDatePrecision": "day",
+      "fieldGaps": [
+        {
+          "field": "launchPrice",
+          "reason": "未核实本具体配置的历史首发价；不将电商当前报价或海外换汇伪装为国行首发价"
+        },
+        {
+          "field": "port",
+          "reason": "已核实型号与发布时间，本来源未提供可明确绑定的该字段；留空，不推测"
+        }
+      ],
+      "notes": "新增品牌资料；规格与来源地区/网络版本按原文保留。功能、颜色与容量不同不重复计型号；未采图片由云端按准确型号补入。",
+      "colorEvidence": [
+        {
+          "color": "Porcelain",
+          "aliases": [],
+          "sources": [
+            {
+              "device_id": "google-pixel-tablet-2023",
+              "model": "Google Pixel Tablet",
+              "release_year": "2023",
+              "category": "tablet",
+              "color_index": "1",
+              "official_color_name": "Porcelain",
+              "color_verified": "True",
+              "source_url": "https://blog.google/products-and-platforms/devices/pixel/google-pixel-fold-tablet-7a-design/",
+              "source_type": "blog",
+              "market_note": "Global design/launch article lists Porcelain, Rose, Hazel. Google Japan article specified Porcelain and Hazel for Japan; an Australia launch page also listed Porcelain and Hazel. Preserve market distinction rather than treating those as global omissions.",
+              "image_url": "",
+              "image_url_verified": "False",
+              "downloaded": "False",
+              "image_source_page_url": "",
+              "local_path": "",
+              "sha256": "",
+              "is_special_edition": "False",
+              "image_status_note": "No exact direct image URL was verified for this color; no image downloaded. A generic/default device image is not mapped as a color image.",
+              "market_localized_name": "",
+              "localized_name_market": "",
+              "image_asset_type": ""
+            }
+          ]
+        },
+        {
+          "color": "Rose",
+          "aliases": [],
+          "sources": [
+            {
+              "device_id": "google-pixel-tablet-2023",
+              "model": "Google Pixel Tablet",
+              "release_year": "2023",
+              "category": "tablet",
+              "color_index": "2",
+              "official_color_name": "Rose",
+              "color_verified": "True",
+              "source_url": "https://blog.google/products-and-platforms/devices/pixel/google-pixel-fold-tablet-7a-design/",
+              "source_type": "blog",
+              "market_note": "Global design/launch article lists Porcelain, Rose, Hazel. Google Japan article specified Porcelain and Hazel for Japan; an Australia launch page also listed Porcelain and Hazel. Preserve market distinction rather than treating those as global omissions.",
+              "image_url": "",
+              "image_url_verified": "False",
+              "downloaded": "False",
+              "image_source_page_url": "",
+              "local_path": "",
+              "sha256": "",
+              "is_special_edition": "False",
+              "image_status_note": "No exact direct image URL was verified for this color; no image downloaded. A generic/default device image is not mapped as a color image.",
+              "market_localized_name": "",
+              "localized_name_market": "",
+              "image_asset_type": ""
+            }
+          ]
+        },
+        {
+          "color": "Hazel",
+          "aliases": [],
+          "sources": [
+            {
+              "device_id": "google-pixel-tablet-2023",
+              "model": "Google Pixel Tablet",
+              "release_year": "2023",
+              "category": "tablet",
+              "color_index": "3",
+              "official_color_name": "Hazel",
+              "color_verified": "True",
+              "source_url": "https://blog.google/products-and-platforms/devices/pixel/google-pixel-fold-tablet-7a-design/",
+              "source_type": "blog",
+              "market_note": "Global design/launch article lists Porcelain, Rose, Hazel. Google Japan article specified Porcelain and Hazel for Japan; an Australia launch page also listed Porcelain and Hazel. Preserve market distinction rather than treating those as global omissions.",
+              "image_url": "",
+              "image_url_verified": "False",
+              "downloaded": "False",
+              "image_source_page_url": "",
+              "local_path": "",
+              "sha256": "",
+              "is_special_edition": "False",
+              "image_status_note": "No exact direct image URL was verified for this color; no image downloaded. A generic/default device image is not mapped as a color image.",
+              "market_localized_name": "",
+              "localized_name_market": "",
+              "image_asset_type": ""
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "google-pixelbook-2017",
+      "brand": "Google",
+      "market": "GLOBAL",
+      "category": "laptop",
+      "modelName": "Google Pixelbook",
+      "releaseYear": 2017,
+      "officialSpecUrl": "https://support.google.com/pixelbook/answer/7504948?hl=en",
+      "referenceUrls": [
+        "https://support.google.com/pixelbook/answer/7504948?hl=en",
+        "https://blog.google/products-and-platforms/devices/pixelbook/introducing-pixelbook/",
+        "https://support.google.com/pixelbook/answer/7504948?hl=en-GB"
+      ],
+      "sourceStatus": "verified",
+      "sourcePageType": "brand_expansion_spec_snapshots",
+      "releaseEvidence": {
+        "value": 2017,
+        "rawText": "Oct 04, 2017",
+        "evidenceKind": "excerpt",
+        "sourceUrl": "https://blog.google/products-and-platforms/devices/pixelbook/introducing-pixelbook/",
+        "sourceType": "official",
+        "confidence": 1,
+        "verifiedAt": "2026-10-22",
+        "fetchedAt": "2026-10-22T17:02:54.617Z",
+        "sourceSnapshotHash": "13130e3e855f67e90cb8b4a8b0c884518f4920666500de25b9bc94a1a93925ce"
+      },
+      "releaseDatePrecision": "day",
+      "fieldGaps": [
+        {
+          "field": "launchPrice",
+          "reason": "未核实本具体配置的历史首发价；不将电商当前报价或海外换汇伪装为国行首发价"
+        },
+        {
+          "field": "screenSize",
+          "reason": "已核实型号与发布时间，本来源未提供可明确绑定的该字段；留空，不推测"
+        },
+        {
+          "field": "resolution",
+          "reason": "已核实型号与发布时间，本来源未提供可明确绑定的该字段；留空，不推测"
+        }
+      ],
+      "notes": "新增品牌资料；规格与来源地区/网络版本按原文保留。功能、颜色与容量不同不重复计型号；未采图片由云端按准确型号补入。",
+      "colorEvidence": [
+        {
+          "color": "Silver",
+          "aliases": [],
+          "sources": [
+            {
+              "device_id": "google-pixelbook-2017",
+              "model": "Google Pixelbook",
+              "release_year": "2017",
+              "category": "laptop",
+              "color_index": "1",
+              "official_color_name": "Silver",
+              "color_verified": "True",
+              "source_url": "https://support.google.com/pixelbook/answer/7504948?hl=en-GB",
+              "source_type": "device_support",
+              "market_note": "Google source is authoritative for names; Google notes color availability may vary by region/channel where applicable.",
+              "image_url": "",
+              "image_url_verified": "False",
+              "downloaded": "False",
+              "image_source_page_url": "",
+              "local_path": "",
+              "sha256": "",
+              "is_special_edition": "False",
+              "image_status_note": "No exact direct image URL was verified for this color; no image downloaded. A generic/default device image is not mapped as a color image.",
+              "market_localized_name": "",
+              "localized_name_market": "",
+              "image_asset_type": ""
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "google-pixelbook-go-2019",
+      "brand": "Google",
+      "market": "GLOBAL",
+      "category": "laptop",
+      "modelName": "Google Pixelbook Go",
+      "releaseYear": 2019,
+      "officialSpecUrl": "https://support.google.com/pixelbook/answer/9481398?hl=en",
+      "referenceUrls": [
+        "https://support.google.com/pixelbook/answer/9481398?hl=en",
+        "https://blog.google/products-and-platforms/devices/pixelbook/pixelbook-go/"
+      ],
+      "sourceStatus": "verified",
+      "sourcePageType": "brand_expansion_spec_snapshots",
+      "releaseEvidence": {
+        "value": 2019,
+        "rawText": "Oct 15, 2019",
+        "evidenceKind": "excerpt",
+        "sourceUrl": "https://blog.google/products-and-platforms/devices/pixelbook/pixelbook-go/",
+        "sourceType": "official",
+        "confidence": 1,
+        "verifiedAt": "2026-10-22",
+        "fetchedAt": "2026-10-22T17:02:55.335Z",
+        "sourceSnapshotHash": "da0b0f762710b15a90250018590d63b0f555b4719bfa062bf45cd9726bdbfe0f"
+      },
+      "releaseDatePrecision": "day",
+      "fieldGaps": [
+        {
+          "field": "launchPrice",
+          "reason": "未核实本具体配置的历史首发价；不将电商当前报价或海外换汇伪装为国行首发价"
+        },
+        {
+          "field": "screenSize",
+          "reason": "已核实型号与发布时间，本来源未提供可明确绑定的该字段；留空，不推测"
+        },
+        {
+          "field": "resolution",
+          "reason": "已核实型号与发布时间，本来源未提供可明确绑定的该字段；留空，不推测"
+        }
+      ],
+      "notes": "新增品牌资料；规格与来源地区/网络版本按原文保留。功能、颜色与容量不同不重复计型号；未采图片由云端按准确型号补入。",
+      "colorEvidence": [
+        {
+          "color": "Just Black",
+          "aliases": [],
+          "sources": [
+            {
+              "device_id": "google-pixelbook-go-2019",
+              "model": "Google Pixelbook Go",
+              "release_year": "2019",
+              "category": "laptop",
+              "color_index": "1",
+              "official_color_name": "Just Black",
+              "color_verified": "True",
+              "source_url": "https://blog.google/products-and-platforms/devices/pixelbook/pixelbook-go/",
+              "source_type": "blog",
+              "market_note": "Google launch article lists Just Black and Not Pink; Not Pink was not immediately available in Canada at launch.",
+              "image_url": "",
+              "image_url_verified": "False",
+              "downloaded": "False",
+              "image_source_page_url": "",
+              "local_path": "",
+              "sha256": "",
+              "is_special_edition": "False",
+              "image_status_note": "No exact direct image URL was verified for this color; no image downloaded. A generic/default device image is not mapped as a color image.",
+              "market_localized_name": "",
+              "localized_name_market": "",
+              "image_asset_type": ""
+            }
+          ]
+        },
+        {
+          "color": "Not Pink",
+          "aliases": [],
+          "sources": [
+            {
+              "device_id": "google-pixelbook-go-2019",
+              "model": "Google Pixelbook Go",
+              "release_year": "2019",
+              "category": "laptop",
+              "color_index": "2",
+              "official_color_name": "Not Pink",
+              "color_verified": "True",
+              "source_url": "https://blog.google/products-and-platforms/devices/pixelbook/pixelbook-go/",
+              "source_type": "blog",
+              "market_note": "Google launch article lists Just Black and Not Pink; Not Pink was not immediately available in Canada at launch.",
+              "image_url": "",
+              "image_url_verified": "False",
+              "downloaded": "False",
+              "image_source_page_url": "",
+              "local_path": "",
+              "sha256": "",
+              "is_special_edition": "False",
+              "image_status_note": "No exact direct image URL was verified for this color; no image downloaded. A generic/default device image is not mapped as a color image.",
+              "market_localized_name": "",
+              "localized_name_market": "",
+              "image_asset_type": ""
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "google-pixel-slate-2018",
+      "brand": "Google",
+      "market": "GLOBAL",
+      "category": "tablet",
+      "modelName": "Google Pixel Slate",
+      "releaseYear": 2018,
+      "officialSpecUrl": "https://blog.google/intl/en-ca/products/devices-services/google-pixel-slate-perfect-for-work-and/",
+      "referenceUrls": [
+        "https://blog.google/intl/en-ca/products/devices-services/google-pixel-slate-perfect-for-work-and/",
+        "https://support.google.com/pixelslate/answer/9131920?hl=en"
+      ],
+      "sourceStatus": "verified",
+      "sourcePageType": "brand_expansion_spec_snapshots",
+      "releaseEvidence": {
+        "value": 2018,
+        "rawText": "Oct 09, 2018",
+        "evidenceKind": "excerpt",
+        "sourceUrl": "https://blog.google/intl/en-ca/products/devices-services/google-pixel-slate-perfect-for-work-and/",
+        "sourceType": "official",
+        "confidence": 1,
+        "verifiedAt": "2026-10-22",
+        "fetchedAt": "2026-10-22T17:02:56.045Z",
+        "sourceSnapshotHash": "c07f937c4cd8aaac33587fc6e717eb8df1c06ccba3bbfebfffb70e9040eaa86e"
+      },
+      "releaseDatePrecision": "day",
+      "fieldGaps": [
+        {
+          "field": "chip",
+          "reason": "已核实型号与发布时间，本来源未提供可明确绑定的该字段；留空，不推测"
+        },
+        {
+          "field": "memory",
+          "reason": "已核实型号与发布时间，本来源未提供可明确绑定的该字段；留空，不推测"
+        },
+        {
+          "field": "storage",
+          "reason": "已核实型号与发布时间，本来源未提供可明确绑定的该字段；留空，不推测"
+        },
+        {
+          "field": "launchPrice",
+          "reason": "未核实本具体配置的历史首发价；不将电商当前报价或海外换汇伪装为国行首发价"
+        },
+        {
+          "field": "screenSize",
+          "reason": "已核实型号与发布时间，本来源未提供可明确绑定的该字段；留空，不推测"
+        },
+        {
+          "field": "resolution",
+          "reason": "已核实型号与发布时间，本来源未提供可明确绑定的该字段；留空，不推测"
+        },
+        {
+          "field": "port",
+          "reason": "已核实型号与发布时间，本来源未提供可明确绑定的该字段；留空，不推测"
+        }
+      ],
+      "notes": "新增品牌资料；规格与来源地区/网络版本按原文保留。功能、颜色与容量不同不重复计型号；未采图片由云端按准确型号补入。",
+      "colorEvidence": [
+        {
+          "color": "Midnight Blue",
+          "aliases": [],
+          "sources": [
+            {
+              "device_id": "google-pixel-slate-2018",
+              "model": "Google Pixel Slate",
+              "release_year": "2018",
+              "category": "tablet",
+              "color_index": "1",
+              "official_color_name": "Midnight Blue",
+              "color_verified": "True",
+              "source_url": "https://support.google.com/pixelslate/answer/9131920?hl=en",
+              "source_type": "device_support",
+              "market_note": "Google source is authoritative for names; Google notes color availability may vary by region/channel where applicable.",
+              "image_url": "",
+              "image_url_verified": "False",
+              "downloaded": "False",
+              "image_source_page_url": "",
+              "local_path": "",
+              "sha256": "",
+              "is_special_edition": "False",
+              "image_status_note": "No exact direct image URL was verified for this color; no image downloaded. A generic/default device image is not mapped as a color image.",
+              "market_localized_name": "",
+              "localized_name_market": "",
+              "image_asset_type": ""
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

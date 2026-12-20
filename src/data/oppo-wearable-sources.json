@@ -723,7 +723,8 @@
       "referenceUrls": [
         "https://detail.zol.com.cn/2165/2164102/param.shtml",
         "https://www.ithome.com/0/941/822.htm",
-        "https://detail.zol.com.cn/GPSwatch/index2164102.shtml"
+        "https://detail.zol.com.cn/GPSwatch/index2164102.shtml",
+        "https://www.opposhop.cn/cn/web/products/39844.html"
       ],
       "fieldGaps": [],
       "notes": "尺寸、网络、材质版本条件保留；健康记录不用于医疗诊断。首发价、当前价、二手价无明确对应证据时留空。",
@@ -740,7 +741,40 @@
         },
         "licenseStatus": "unknown"
       },
-      "category": "watch"
+      "category": "watch",
+      "rejectedColorNames": [
+        "摩卡棕",
+        "高光金"
+      ],
+      "colorVersionVerification": {
+        "reader": "oppo_watch_mini_sku_matrix",
+        "targetId": "oppo-watch-x3-mini-bluetooth-2026",
+        "sourceUrl": "https://www.opposhop.cn/cn/web/products/39844.html",
+        "sourceSnapshotHash": "be1aade19c8884b28d80eadf0388e7918a075886e7acbdb9ccee6a51be98f27b",
+        "fetchedAt": "2026-10-11T03:08:44.311Z",
+        "allowedColors": [
+          "星光银"
+        ],
+        "rawText": "[{\"key1\":\"星光银\",\"key2\":\"蓝牙版\",\"key3\":null,\"key4\":null,\"key5\":null,\"image\":null,\"skuId\":\"39844\",\"stock\":true}]",
+        "rejectedEvidence": {
+          "value": [
+            "星光银",
+            "摩卡棕",
+            "高光金"
+          ],
+          "rawText": "星光银，摩卡棕，高光金",
+          "evidenceKind": "excerpt",
+          "sourceUrl": "https://detail.zol.com.cn/2165/2164102/param.shtml",
+          "sourceType": "reference",
+          "confidence": 0.8,
+          "verifiedAt": "2026-10-07",
+          "fetchedAt": "2026-10-07T07:25:56.454Z",
+          "sourceSnapshotHash": "f814435069714ac623fbd9d8289a2326c1075f6bb40cb93df3095ebc12b68d3d"
+        },
+        "ledger": "docs/research/image-corrections-20261019/correction-ledger.json",
+        "verifiedAt": "2026-10-19",
+        "note": "已保存商城SKU矩阵：39844星光银为蓝牙；39841高光金、39843摩卡棕为eSIM。仅修正当前确认palette，不证明历史上从未存在其它SKU。"
+      }
     }
   ],
   "band": [

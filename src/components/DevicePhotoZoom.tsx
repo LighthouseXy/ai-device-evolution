@@ -1,12 +1,14 @@
 "use client";
 
 import Image from "next/image";
+import ImageAttribution from "@/components/ImageAttribution";
+import { cachedDeviceImageUrl } from "@/lib/device-image-byte-cache";
 import { useEffect, useRef, useState, type PointerEvent } from "react";
 import type { DeviceProductImage } from "@/lib/device-images";
 import { transformPhoto, type PhotoView } from "@/lib/photo-zoom";
 
-export default function DevicePhotoZoom({ image, model, onClose }: {
-  image: DeviceProductImage; model: string; onClose: () => void;
+export default function DevicePhotoZoom({ image, model, onClose, standardAvailable = false }: {
+  image: DeviceProductImage; model: string; onClose: () => void; standardAvailable?: boolean;
 }) {
   const dialog = useRef<HTMLDialogElement>(null), canvas = useRef<HTMLDivElement>(null);
   const pointers = useRef(new Map<number, { x: number; y: number }>());
@@ -54,6 +56,7 @@ export default function DevicePhotoZoom({ image, model, onClose }: {
         <button type="button" onClick={onClose} aria-label="关闭图片预览">关闭</button>
       </div>
     </div>
+    {image.referenceCaption && <p className="px-3 py-2 text-center text-xs leading-5 text-[var(--text-muted)]" role="note">{standardAvailable && image.region !== "global" ? image.referenceCaption.replace(/标准图仍待补/g, "此参考不计标准覆盖") : image.referenceCaption}</p>}
     <div ref={canvas} className="photo-zoom-canvas" tabIndex={0} role="region" aria-label="图片缩放和拖动区域"
       onPointerDown={event => { if (event.button !== 0 || failed || pointers.current.size >= 2) return;
         event.currentTarget.setPointerCapture(event.pointerId); pointers.current.set(event.pointerId, { x: event.clientX, y: event.clientY }); }}
@@ -65,10 +68,11 @@ export default function DevicePhotoZoom({ image, model, onClose }: {
         else if (event.key === "+" || event.key === "=") { event.preventDefault(); change(1.25); }
         else if (event.key === "-") { event.preventDefault(); change(1 / 1.25); }
       }}>
-      {failed ? <p role="status">图片暂无法加载，请关闭后重试。</p> : <Image src={image.url} alt={image.alt}
+      {failed ? <p role="status">图片暂无法加载，请关闭后重试。</p> : <Image src={cachedDeviceImageUrl(image)} alt={image.alt}
         width={2400} height={1800} unoptimized referrerPolicy="no-referrer" draggable={false}
         style={{ transform: `translate(${view.x}px, ${view.y}px) scale(${view.scale})` }} onError={() => setFailed(true)} />}
     </div>
-    <p className="px-3 py-2 text-center text-xs text-[var(--text-muted)]">滚轮或双指缩放，拖动查看细节；方向键移动，Esc 关闭。外观图不代表配置、附件标配或现货。</p>
+    <ImageAttribution image={image} />
+    <p className="px-3 py-2 text-center text-xs text-[var(--text-muted)]">{image.referenceOnly ? standardAvailable ? "补充参考，不计标准覆盖。" : "补充参考，标准图待补。" : ""}{image.region === "global" ? "全球版参考，不计国行覆盖。" : image.region === "unknown" ? "素材地区未登记。" : ""}滚轮或双指缩放，拖动查看细节；方向键移动，Esc 关闭。外观图不代表配置、附件标配或现货。</p>
   </dialog>;
 }

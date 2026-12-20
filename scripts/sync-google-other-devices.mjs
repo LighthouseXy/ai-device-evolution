@@ -1,0 +1,12 @@
+import fs from "node:fs/promises";
+import { getSourceSnapshot } from "./lib/source-snapshot.mjs";
+import { readGoogleWatches, readGoogleTablet, readGoogleBook, readGoogleSlate } from "./lib/google-other-devices.mjs";
+const options={offline:process.argv.includes('--offline')};const page=url=>getSourceSnapshot(url,options);
+const releases=new Map();for(const[gen,slug]of [[1,'google-pixel-watch'],[2,'google-pixel-watch-2'],[3,'google-pixel-watch-3'],[4,'pixel-watch-4'],[5,'pixel-watch-5']])releases.set(gen,await page(`https://blog.google/products-and-platforms/devices/pixel/${slug}/`));
+const rows=readGoogleWatches(await page('https://support.google.com/googlepixelwatch/answer/12651869?hl=en'),releases);
+rows.push(readGoogleTablet(await page('https://support.google.com/googlepixeltablet/answer/13555146?hl=en'),await page('https://blog.google/products-and-platforms/devices/pixel/google-pixel-tablet/')));
+rows.push(readGoogleBook(await page('https://support.google.com/pixelbook/answer/7504948?hl=en'),await page('https://blog.google/products-and-platforms/devices/pixelbook/introducing-pixelbook/')));
+rows.push(readGoogleBook(await page('https://support.google.com/pixelbook/answer/9481398?hl=en'),await page('https://blog.google/products-and-platforms/devices/pixelbook/pixelbook-go/'),true));
+rows.push(readGoogleSlate(await page('https://blog.google/intl/en-ca/products/devices-services/google-pixel-slate-perfect-for-work-and/')));
+for(const[name,value]of[['google-other-devices-db.json',{metadata:{version:'1.0',generatedAt:'2026-10-22',coverage:{window:[2017,2026],partial:true,notes:'真实已发布其他品类；Pixel Slate依2018官方发布资料入库；未提供的芯片/内存/容量等保持字段缺口，不虚构每年手表或新笔记本'}},devices:rows.map(x=>x.device)}],['google-other-sources.json',{devices:rows.map(x=>x.source)}]])await fs.writeFile(`src/data/${name}`,JSON.stringify(value,null,2)+'\n');
+console.log(`Google other categories: ${rows.length} verified models (watch 8, tablet 2, laptop 2)`);

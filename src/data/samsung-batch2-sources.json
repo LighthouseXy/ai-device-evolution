@@ -1379,7 +1379,8 @@
         "https://detail.zol.com.cn/cell_phone/index1463249.shtml",
         "https://detail.zol.com.cn/1464/1463249/param.shtml",
         "https://www.ithome.com/0/726/260.htm",
-        "https://detail.zol.com.cn/picture_index_2474/index24730414_0_p1463249.shtml"
+        "https://detail.zol.com.cn/picture_index_2474/index24730414_0_p1463249.shtml",
+        "https://www.samsung.com.cn/news/product/samsung-galaxy-fe-series/"
       ],
       "releaseEvidence": {
         "value": "2023-10-27",
@@ -1441,12 +1442,25 @@
         "fetchedAt": "2026-10-05T18:52:25.429Z",
         "sourceSnapshotHash": "99b6cfb9f2bbd18b2ab0ca1b7d5c7e4a23a0ace96a40f8a59e9183c830046ef2"
       },
-      "colorNames": [],
+      "colorNames": [
+        "湖泊绿",
+        "晴云白",
+        "山岩灰",
+        "浆果紫"
+      ],
       "colorGallery": {
         "sourceUrl": "https://detail.zol.com.cn/picture_index_2474/index24730414_0_p1463249.shtml",
         "fetchedAt": "2026-10-05T19:04:38.913Z",
         "sourceSnapshotHash": "de80a09a544d4368ca4667a3dcd441805cef2f3b45856ba49b25b9df7e94f10a",
         "colors": []
+      },
+      "colorPaletteEvidence": {
+        "sourceUrl": "https://www.samsung.com.cn/news/product/samsung-galaxy-fe-series/",
+        "sourceType": "official",
+        "sourceSnapshotHash": "ad921fe296a941b542140feb210fd06ec0a3b1a5d8abaefc39447446ac09c341",
+        "snapshotFile": "docs/research/samsung-phase2-20261019/sources/ad921fe296a9-s23-fe-news.html",
+        "verifiedAt": "2026-10-19",
+        "evidenceKind": "official_palette_text_or_sku_dom"
       }
     },
     {
@@ -1623,7 +1637,8 @@
         "https://detail.zol.com.cn/series/702/98/param_29772_0_1.html",
         "https://detail.zol.com.cn/1314/1313069/param.shtml",
         "https://www.ithome.com/0/488/940.htm",
-        "https://detail.zol.com.cn/picture_index_2044/index20435229_0_p1313069.shtml"
+        "https://detail.zol.com.cn/picture_index_2044/index20435229_0_p1313069.shtml",
+        "https://www.samsung.com.cn/business/tablets/galaxy-tab-s/galaxy-tab-s6-lite-wlan-sm-p610nzbechn/"
       ],
       "releaseEvidence": {
         "value": "2020",
@@ -1678,12 +1693,24 @@
         "fetchedAt": "2026-10-05T18:52:24.342Z",
         "sourceSnapshotHash": "437f134d2d6786f02bc5f79d788f3b98371e281d998d55aa01ef6ccc79dad658"
       },
-      "colorNames": [],
+      "colorNames": [
+        "牛津灰",
+        "静谧蓝",
+        "樱花粉"
+      ],
       "colorGallery": {
         "sourceUrl": "https://detail.zol.com.cn/picture_index_2044/index20435229_0_p1313069.shtml",
         "fetchedAt": "2026-10-05T19:04:40.037Z",
         "sourceSnapshotHash": "f558cb3f0e12bae5290bb3621a3159b90a1749a0a393dc8b4ccd5d7248c8b19b",
         "colors": []
+      },
+      "colorPaletteEvidence": {
+        "sourceUrl": "https://www.samsung.com.cn/business/tablets/galaxy-tab-s/galaxy-tab-s6-lite-wlan-sm-p610nzbechn/",
+        "sourceType": "official",
+        "sourceSnapshotHash": "75da5d74a60174a30905496a40f438c349c1f2824aba3588b5e33909e6c07669",
+        "snapshotFile": "docs/research/samsung-phase2-20261019/sources/75da5d74a601-tab-s6-lite-business.html",
+        "verifiedAt": "2026-10-19",
+        "evidenceKind": "official_palette_text_or_sku_dom"
       }
     },
     {

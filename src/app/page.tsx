@@ -1,277 +1,107 @@
 import Link from "next/link";
-import {
-  catalogDevicesFlat as allDevicesFlat,
-  categoryLabels,
-  categoryNames,
-  deviceCountByCategory,
-  formatMaybeCurrency,
-  summaryStatsFlat,
-} from "@/lib/devices-db";
-import SectionHeader from "@/components/layout/SectionHeader";
-import TickDivider from "@/components/layout/TickDivider";
+import { getCatalogDevice, type DeviceCategory } from "@/lib/devices-db";
+import { getDeviceImage, getDeviceRenderableImage } from "@/lib/device-images";
+import primaryImages from "@/data/device-images.json";
+import { getDeviceDisplayGallery } from "@/lib/device-display-images";
+import { cachedDeviceImageUrl } from "@/lib/device-image-byte-cache";
+import { deviceCategories } from "@/lib/device-categories";
+import HomeExplorer, { type GalleryItem } from "@/components/studio/HomeExplorer";
+import Icon from "@/components/studio/Icon";
+import "@/components/studio/home.css";
 
-const categoryDisplay: Record<(typeof categoryNames)[number], string> = {
-  phone: "智能手机",
-  tablet: "平板电脑",
-  laptop: "笔记本电脑",
-  watch: "手表",
-  band: "手环",
+export const metadata = {
+  description: "搜索中国大陆和国际市场的手机、平板、笔记本、手表与手环，比较规格、版本、价格和历代变化。",
 };
 
-const orderedDevices = [...allDevicesFlat].sort((left, right) => {
-  if (right.releaseYear !== left.releaseYear) return right.releaseYear - left.releaseYear;
-  if ((right.launchPrice ?? Number.POSITIVE_INFINITY) !== (left.launchPrice ?? Number.POSITIVE_INFINITY)) {
-    return (left.launchPrice ?? Number.POSITIVE_INFINITY) - (right.launchPrice ?? Number.POSITIVE_INFINITY);
-  }
-  return left.model.localeCompare(right.model, "zh-CN");
+const selections: Record<DeviceCategory, string[]> = {
+  phone: ["samsung-galaxy-s26-2026", "honor-magic8-pro-2025", "google-pixel-10-pro-2025", "sony-xperia-1-vii-2025"],
+  tablet: ["ipad-air-m4-2025", "xiaomi-pad-8-2025", "huawei-matepad-pro-12-2026", "vivo-pad6-pro-2026"],
+  laptop: ["macbook-air-13-m5-2026", "xiaomi-book-pro-14-2026", "huawei-matebook-14-harmonyos-2026", "macbook-neo-13-2026"],
+  watch: ["apple-watch-series-12-2026", "xiaomi-watch-s5-2026", "samsung-galaxy-watch9-40-2026", "huawei-watch-fit-5-2026"],
+  band: ["xiaomi-band-11-2026", "honor-band-11-2026", "huawei-band-11-2026", "xiaomi-band-10-pro-2026"],
+};
+const featuredColors: Record<string, string> = { "google-pixel-10-pro-2025": "薄雾绿", "sony-xperia-1-vii-2025": "Moss Green" };
+const gallery: GalleryItem[] = deviceCategories.flatMap(category => selections[category].flatMap(id => {
+  const device = getCatalogDevice(id);
+  if (!device) return [];
+  const color = featuredColors[id];
+  const back = id === "honor-magic8-pro-2025" ? getDeviceRenderableImage(id, primaryImages[id]) : undefined;
+  const photo = back || (color && getDeviceDisplayGallery(device.id)?.colors.find(option => option.name === color)?.image) || getDeviceImage(device.id);
+  return [{
+    category, id: device.id, name: device.model.replace(/^(Google|Sony|Samsung) /, ""),
+    style: category === "phone" ? id.split("-")[0] : "whole",
+    size: device.screenSize, weight: device.weight, year: device.releaseYear,
+    url: photo && cachedDeviceImageUrl(photo), original: photo?.originalUrl ?? photo?.url,
+  }];
+}));
+
+const features = ["iphone-air", "iphone-17-pro", "iphone-17", "iphone-16-pro", "iphone-15-pro"].map(id => {
+  const device = getCatalogDevice(id)!;
+  return { id, model: device.model, weight: device.weight!, size: device.screenSize!,
+    thickness: parseFloat(String(device.specs?.dimensions).split(" x ")[2]) };
 });
 
-const latestDevices = orderedDevices.slice(0, 6);
-
-const categoryHighlights = categoryNames.map((category) => {
-  const devices = allDevicesFlat
-    .filter((item) => item.category === category)
-    .sort((left, right) => {
-      if (right.releaseYear !== left.releaseYear) return right.releaseYear - left.releaseYear;
-      return left.model.localeCompare(right.model, "zh-CN");
-    });
-
-  return {
-    category,
-    label: categoryDisplay[category],
-    brandLabel: categoryLabels[category],
-    count: deviceCountByCategory[category],
-    latest: devices[0],
-  };
+const timeline = ["xiaomi-12-2021","xiaomi-13-2022","xiaomi-14-2023","xiaomi-15-2024","xiaomi-17-2025"].map(id => {
+  const device = getCatalogDevice(id)!;
+  return { id, label: device.model.replace(/^小米\s*/, "小米 "), year: device.releaseYear,
+    capacity: Number(device.specs?.batteryCapacity), series: device.comparisonGroupId };
 });
+const trendHref = "/trends?" + new URLSearchParams({ brand: "Xiaomi", category: "phone", series: timeline[0].series, metric: "battery" });
 
-function formatStatValue(value: number | string) {
-  return typeof value === "number"
-    ? new Intl.NumberFormat("zh-CN").format(value)
-    : value;
-}
-
-function StatCard({
-  label,
-  value,
-  hint,
-}: {
-  label: string;
-  value: number | string;
-  hint: string;
-}) {
-  return (
-    <div className="home-hero-stat">
-      <span className="home-hero-stat-value">{formatStatValue(value)}</span>
-      <span className="home-hero-stat-label">{label}</span>
-      <span className="home-hero-stat-hint">{hint}</span>
-    </div>
-  );
-}
-
-function DevicePreview({
-  device,
-}: {
-  device: (typeof allDevicesFlat)[number];
-}) {
-  return (
-    <Link href={`/devices/${device.id}`} className="card group block p-5">
-      <div className="flex items-start justify-between gap-4">
-        <div className="grid gap-1">
-          <span className="tag tag-green w-fit">{device.brand}</span>
-          <span className="text-[11px] font-semibold uppercase tracking-[0.16em] text-[var(--text-soft)]">
-            {device.series}
-          </span>
-        </div>
-        <span className="tag tag-neutral">{device.releaseYear}</span>
-      </div>
-
-      <div className="mt-5 flex items-end justify-between gap-4">
-        <div className="grid gap-2">
-          <h3 className="text-xl leading-tight text-[var(--text-strong)] group-hover:text-[var(--primary)]">
-            {device.model}
-          </h3>
-          <p className="max-w-[20rem] text-sm leading-7 text-[var(--text-muted)]">
-            {device.category === "phone"
-              ? "面向日常使用和移动场景的真实样本。"
-              : device.category === "tablet"
-                ? "面向学习、创作和阅读的真实样本。"
-                : device.category === "laptop"
-                  ? "面向办公、创作和开发场景的真实样本。"
-                  : "面向运动、日常健康记录和随身连接的真实样本。"}
-          </p>
-        </div>
-        <div className="rounded-full bg-[var(--primary-soft)] px-3 py-2 text-right">
-          <div className="text-[11px] font-semibold uppercase tracking-[0.16em] text-[var(--primary)]">价格</div>
-          <div className="mt-1 text-sm font-semibold text-[var(--text-strong)]">
-            {formatMaybeCurrency(device.launchPrice)}
-          </div>
-        </div>
-      </div>
-
-      <div className="mt-5 flex flex-wrap gap-2">
-        <span className="tag tag-amber">{device.chip || "芯片待补充"}</span>
-        <span className="tag tag-neutral">{typeof device.screenSize === "number" ? `${device.screenSize}"` : "屏幕待补充"}</span>
-        <span className="tag tag-neutral">{device.weight ? `${device.weight}g` : "重量待补充"}</span>
-      </div>
-    </Link>
-  );
+function BatteryChart({ compact = false }: { compact?: boolean }) {
+  const width = compact ? 322 : 672, height = compact ? 173 : 190, inset = compact ? 27 : 42;
+  const baseline = compact ? 103 : 122, top = compact ? 30 : 31;
+  const min = Math.min(...timeline.map(item => item.capacity)), max = Math.max(...timeline.map(item => item.capacity));
+  const points = timeline.map((item, index) => ({ ...item,
+    x: inset + index * (width - 2 * inset) / (timeline.length - 1),
+    y: Math.round(baseline - (item.capacity - min) / Math.max(max - min, 1) * (baseline - top)),
+  }));
+  const line = points.map(({ x, y }, index) => (index ? "L" : "M") + x + " " + y).join(" ");
+  const color = "battery-fill-" + (compact ? "small" : "large");
+  return <svg className={"graphic " + (compact ? "compact" : "wide")} viewBox={`0 0 ${width} ${height}`} aria-label="电池容量变化，点击机型查看详情">
+    <defs><linearGradient id={color} x1="0" x2="0" y1="0" y2="1">
+      <stop offset="0" stopColor="#689582" stopOpacity=".22"/><stop offset="1" stopColor="#689582" stopOpacity=".01"/>
+    </linearGradient></defs>
+    {points.map(({ x }) => <path key={x} d={`M${x} 31 V${baseline + 14}`} stroke="#cbd5cf" strokeDasharray="2 4" strokeWidth=".8"/>)}
+    <path d={line + ` L${width - inset} ${baseline + 14}H${inset} Z`} fill={`url(#${color})`}/>
+    <path d={line} fill="none" stroke="var(--green)" strokeLinejoin="round" strokeWidth={compact ? 2.2 : 2.8}/>
+    {points.map(({ id, x, y, label, capacity, year }, index) => {
+      const last = index === points.length - 1;
+      return <a href={"/devices/" + id} key={id} aria-label={label + "，" + capacity + " mAh"}>
+        <g transform={`translate(${x},0)`} textAnchor="middle">
+          <rect x={-inset} y={0} width={2*inset} height={height} fill="transparent"/>
+          {last && <circle cy={y} r={9} fill="#1c7669" opacity=".13"/>}
+          <circle cy={y} r={last ? 4.8 : 3.8} fill={last ? "var(--green)" : "var(--paper)"} stroke="var(--green)" strokeWidth={2}/>
+          <text y={y - (compact ? 14 : 15)} fontWeight={last ? 700 : 550} fontSize={compact ? 12 : 15} fill={last ? "var(--green)" : "currentColor"}>{capacity.toLocaleString("en-US")}</text>
+          <text y={baseline + 36} fontSize={compact ? 11.5 : 14} fontWeight={500} fill="currentColor">{label}</text>
+          <text y={baseline + 56} fontSize={compact ? 10 : 12} fill="var(--sub)">{year}</text>
+        </g>
+      </a>;
+    })}
+  </svg>;
 }
 
 export default function Home() {
-  const spotlight = latestDevices[0];
-  const timelineDevices = latestDevices.slice(0, 5).reverse();
-
-  return (
-    <main className="site-main">
-      <section className="home-hero">
-        <div className="home-hero-inner">
-          <div className="home-hero-content">
-            <div className="home-hero-text">
-              <div className="home-hero-badge">AI 设备演进分析平台</div>
-              <h1 className="home-hero-title">
-                整理<span className="accent">过去</span>
-                <br />
-                预测<span className="amber">未来</span>
-              </h1>
-              <p className="home-hero-desc">
-                基于真实本地数据库，串联设备库、产品对比、趋势观察和 AI 顾问；现已接入苹果、小米、红米、三星、华为、OPPO、vivo 与荣耀中国大陆设备数据。
-              </p>
-
-              <div className="home-hero-actions">
-                <Link href="/devices" className="btn btn-primary btn-lg">
-                  浏览设备库
-                </Link>
-                <Link href="/advisor" className="btn btn-ghost btn-lg">
-                  问问 AI 顾问
-                </Link>
-              </div>
-
-              <div className="home-hero-stats">
-                <StatCard label="收录设备" value={summaryStatsFlat.modelCount} hint="真实样本" />
-                <StatCard label="品牌范围" value={summaryStatsFlat.brandCount} hint="持续扩充" />
-                <StatCard label="可比系列" value={summaryStatsFlat.seriesCount} hint={`${summaryStatsFlat.startYear}—${summaryStatsFlat.endYear}`} />
-              </div>
-            </div>
-
-            <div className="home-hero-visual">
-              <div className="home-timeline-card">
-                <div className="home-timeline-header">
-                  <span className="home-timeline-series">{spotlight?.series ?? "设备"} 最新序列</span>
-                  <span className="home-timeline-range">{summaryStatsFlat.startYear} — {summaryStatsFlat.endYear}</span>
-                </div>
-
-                <div className="home-timeline-track">
-                  <div className="home-timeline-line" />
-                  <div className="home-timeline-nodes">
-                    {timelineDevices.map((device, index) => (
-                      <Link key={device.id} href={`/devices/${device.id}`} className="home-timeline-node">
-                        <span className={`home-node-dot${index === timelineDevices.length - 1 ? " active" : ""}`} />
-                        <span className="home-node-year">{device.releaseYear}</span>
-                        <span className="home-node-name">
-                          {device.model.replace(device.series, "").trim() || device.model}
-                        </span>
-                      </Link>
-                    ))}
-                  </div>
-                </div>
-
-                <div className="home-timeline-metrics">
-                  <div className="home-metric">
-                    <span className="home-metric-value">{spotlight?.chip ?? "待补充"}</span>
-                    <span className="home-metric-label">最新样本芯片</span>
-                  </div>
-                  <div className="home-metric">
-                    <span className="home-metric-value">{spotlight ? formatMaybeCurrency(spotlight.launchPrice) : "待补充"}</span>
-                    <span className="home-metric-label">起售价</span>
-                  </div>
-                  <div className="home-metric">
-                    <span className="home-metric-value">
-                      {typeof spotlight?.aiFeatureLevel === "number" ? `${spotlight.aiFeatureLevel}/10` : "待补充"}
-                    </span>
-                    <span className="home-metric-label">AI 能力</span>
-                  </div>
-                </div>
-              </div>
-            </div>
-          </div>
+  const first = timeline[0], last = timeline[timeline.length - 1];
+  const delta = last.capacity - first.capacity;
+  return <main className="site-main studio studio-home">
+    <div className="bound">
+      <h1 className="sr">数码观察站</h1>
+      <HomeExplorer gallery={gallery} features={features}/>
+      <section className="trends">
+        <div className="sectionline">
+          <h2>趋势观察</h2>
+          <Link className="all" href="/trends">全部趋势<Icon name="cUp" size={16}/></Link>
+        </div>
+        <div className="trendbox">
+          <Link className="trendcopy" href={trendHref}>
+            <span className="trendseries">小米数字系列</span><h3>电池容量</h3>
+            <div className="delta">{delta > 0 && "+"}{delta.toLocaleString("en-US")} <span>mAh</span></div>
+            <span className="range">{first.label} 至{last.label}</span>
+          </Link>
+          <div className="graph"><BatteryChart/><BatteryChart compact/></div>
         </div>
       </section>
-
-      <div className="section-inner">
-        <TickDivider className="home-section-divider" />
-      </div>
-
-      <section className="section">
-        <div className="section-inner">
-          <SectionHeader
-            eyebrow="类别概览"
-            title="按设备类别浏览"
-            description="从类别进入真实样本，再查看单机参数与同系列趋势。"
-          />
-
-          <div className="grid gap-4 md:grid-cols-3">
-            {categoryHighlights.map((item) => (
-              <Link
-                key={item.category}
-                href={`/devices?category=${item.category}`}
-                className="card group block p-5"
-              >
-                <div className="flex items-start justify-between gap-4">
-                  <div className="grid gap-1">
-                    <span className="tag tag-neutral w-fit">{item.brandLabel}</span>
-                    <h3 className="text-xl text-[var(--text-strong)] group-hover:text-[var(--primary)]">
-                      {item.label}
-                    </h3>
-                  </div>
-                  <span className="tag tag-amber">{item.count} 台</span>
-                </div>
-
-                <div className="mt-4 rounded-2xl bg-[var(--bg-soft)] p-4">
-                  <div className="text-[11px] font-semibold uppercase tracking-[0.16em] text-[var(--text-soft)]">
-                    最新入库
-                  </div>
-                  <div className="mt-2 text-sm leading-7 text-[var(--text-muted)]">
-                    <div className="font-medium text-[var(--text-strong)]">
-                      {item.latest?.model ?? "暂无"}
-                    </div>
-                    <div>
-                      {item.latest
-                        ? `${item.latest.series} · ${item.latest.releaseYear} · ${formatMaybeCurrency(item.latest.launchPrice)}`
-                        : "等待数据"}
-                    </div>
-                  </div>
-                </div>
-              </Link>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      <div className="section-inner">
-        <TickDivider className="home-section-divider" />
-      </div>
-
-      <section className="section">
-        <div className="section-inner">
-          <SectionHeader
-            eyebrow="最近更新"
-            title="最新入库样本"
-            description="按发布时间排序，快速定位最新设备。"
-            action={
-              <Link href="/devices" className="section-link">
-                查看完整设备库 →
-              </Link>
-            }
-          />
-
-          <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
-            {latestDevices.map((device) => (
-              <DevicePreview key={device.id} device={device} />
-            ))}
-          </div>
-        </div>
-      </section>
-    </main>
-  );
+    </div>
+  </main>;
 }

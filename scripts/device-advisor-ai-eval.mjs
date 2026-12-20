@@ -1,497 +1,173 @@
 import fs from "node:fs";
 import path from "node:path";
 import { performance } from "node:perf_hooks";
+import { createHash } from "node:crypto";
 import { loadTsModule } from "./lib/load-ts-module.mjs";
-import { reviewAdvisorFacts } from "./lib/advisor-fact-review.mjs";
 
 const projectRoot = process.cwd();
-const routeUrl = "http://localhost/api/device-advisor";
 const fixturePath = path.join(projectRoot, "scripts/fixtures/device-advisor-ai-eval.json");
-const envKeys = ["AI_PROVIDER", "OPENAI_API_KEY", "DEEPSEEK_API_KEY"];
+const goldPath = path.join(projectRoot, "scripts/fixtures/decision-core-gold.json");
+const evaluationTime = "2026-10-23T00:00:00.000Z";
 
 function parseArgs(argv) {
-  const options = {
-    provider: "offline",
-    runs: 1,
-    out: null,
-    limit: null,
-    sample: null,
-  };
-
+  const options = { provider: "offline", runs: 1, out: null, limit: null, sample: null };
   for (const arg of argv) {
-    if (arg.startsWith("--provider=")) {
-      options.provider = arg.slice("--provider=".length);
-    } else if (arg.startsWith("--runs=")) {
-      options.runs = Number(arg.slice("--runs=".length));
-    } else if (arg.startsWith("--out=")) {
-      options.out = arg.slice("--out=".length);
-    } else if (arg.startsWith("--limit=")) {
-      options.limit = Number(arg.slice("--limit=".length));
-    } else if (arg.startsWith("--sample=")) {
-      options.sample = arg.slice("--sample=".length);
-      if (!options.sample) throw new Error("--sample must not be empty");
-    } else {
-      throw new Error(`Unknown argument: ${arg}`);
-    }
+    if (arg.startsWith("--provider=")) options.provider = arg.slice("--provider=".length);
+    else if (arg.startsWith("--runs=")) options.runs = Number(arg.slice("--runs=".length));
+    else if (arg.startsWith("--out=")) options.out = arg.slice("--out=".length);
+    else if (arg.startsWith("--limit=")) options.limit = Number(arg.slice("--limit=".length));
+    else if (arg.startsWith("--sample=")) options.sample = arg.slice("--sample=".length);
+    else throw new Error(`Unknown argument: ${arg}`);
   }
-
-  if (options.provider !== "offline" && options.provider !== "deepseek") {
-    throw new Error("--provider must be offline or deepseek");
+  if (options.provider === "deepseek") {
+    throw new Error("--provider=deepseek is unavailable: no validated decision-core model adapter exists; this evaluator never reads environment secrets or makes provider calls.");
   }
-
-  if (!Number.isInteger(options.runs) || options.runs < 1) {
-    throw new Error("--runs must be a positive integer");
-  }
-
-  if (options.limit !== null && (!Number.isInteger(options.limit) || options.limit < 1)) {
-    throw new Error("--limit must be a positive integer");
-  }
-
+  if (options.provider !== "offline") throw new Error("--provider must be offline");
+  if (!Number.isInteger(options.runs) || options.runs < 1) throw new Error("--runs must be a positive integer");
+  if (options.limit !== null && (!Number.isInteger(options.limit) || options.limit < 1)) throw new Error("--limit must be a positive integer");
+  if (options.sample === "") throw new Error("--sample must not be empty");
   return options;
 }
 
-function loadLocalEnvFile() {
-  const envPath = path.join(projectRoot, ".env.local");
-  if (!fileExists(envPath)) return;
-
-  const lines = fs.readFileSync(envPath, "utf8").split(/\r?\n/);
-  for (const line of lines) {
-    const trimmed = line.trim();
-    if (!trimmed || trimmed.startsWith("#")) continue;
-
-    const separator = trimmed.indexOf("=");
-    if (separator === -1) continue;
-
-    const key = trimmed.slice(0, separator).trim();
-    const value = trimmed
-      .slice(separator + 1)
-      .trim()
-      .replace(/^["']|["']$/g, "");
-
-    if (key && process.env[key] === undefined) {
-      process.env[key] = value;
-    }
-  }
-}
-
-function fileExists(filePath) {
-  try {
-    return fs.statSync(filePath).isFile();
-  } catch {
-    return false;
-  }
-}
-
-function makeJsonRequest(body) {
-  return new Request(routeUrl, {
-    method: "POST",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify(body),
-  });
-}
-
-async function readJsonResponse(response) {
-  const text = await response.text();
-  return text ? JSON.parse(text) : null;
-}
-
-function withOfflineProviderEnv(run) {
-  const snapshot = new Map(envKeys.map((key) => [key, process.env[key]]));
-
-  for (const key of envKeys) {
-    delete process.env[key];
-  }
-
-  return Promise.resolve()
-    .then(run)
-    .finally(() => {
-      for (const [key, value] of snapshot) {
-        if (value === undefined) {
-          delete process.env[key];
-        } else {
-          process.env[key] = value;
-        }
-      }
-    });
-}
-
-function withProviderEnv(provider, run) {
-  if (provider === "offline") {
-    return withOfflineProviderEnv(run);
-  }
-
-  loadLocalEnvFile();
-  if (!process.env.DEEPSEEK_API_KEY) {
-    throw new Error("DEEPSEEK_API_KEY is required for --provider=deepseek");
-  }
-
-  const snapshot = new Map(envKeys.map((key) => [key, process.env[key]]));
-  process.env.AI_PROVIDER = "deepseek";
-  delete process.env.OPENAI_API_KEY;
-
-  return Promise.resolve()
-    .then(run)
-    .finally(() => {
-      for (const [key, value] of snapshot) {
-        if (value === undefined) {
-          delete process.env[key];
-        } else {
-          process.env[key] = value;
-        }
-      }
-    });
-}
-
-function emptySummary() {
+function summaryFor(results) {
+  const latencies = results.map(item => item.latencyMs).sort((a, b) => a - b);
+  const average = values => values.length ? Number((values.reduce((sum, value) => sum + value, 0) / values.length).toFixed(1)) : null;
+  const percentile = p => latencies.length ? Number(latencies[Math.min(latencies.length - 1, Math.ceil(p * latencies.length) - 1)].toFixed(1)) : null;
+  const missing = new Map();
+  for (const result of results) for (const key of result.missingFields) missing.set(key, (missing.get(key) ?? 0) + 1);
   return {
-    total: 0,
-    source: { ai: 0, rules: 0, error: 0 },
+    total: results.length,
+    source: { ai: 0, rules: results.length, error: 0 },
     partialRepair: 0,
     finalFallback: 0,
     noMatchEmptyAi: 0,
-    confidenceTotal: 0,
-    confidenceCount: 0,
-    latencyTotalMs: 0,
-    latenciesMs: [],
-    initialLatencyTotalMs: 0,
-    initialLatencyCount: 0,
-    retryLatencyTotalMs: 0,
-    retryLatencyCount: 0,
+    averageConfidence: null,
+    averageLatencyMs: average(latencies),
+    latencyP50Ms: percentile(0.5),
+    latencyP95Ms: percentile(0.95),
+    averageInitialLatencyMs: null,
+    averageRetryLatencyMs: null,
     retryUsed: 0,
-    retryReasons: new Map(),
-    missingFields: new Map(),
+    retryRate: results.length ? 0 : null,
+    retryReasons: {},
+    missingFieldsTopN: Object.fromEntries([...missing.entries()].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0])).slice(0, 10)),
   };
 }
 
-function percentile(values, percentileValue) {
-  if (values.length === 0) return null;
-
-  const sorted = [...values].sort((left, right) => left - right);
-  const index = Math.ceil((percentileValue / 100) * sorted.length) - 1;
-  return sorted[Math.min(Math.max(index, 0), sorted.length - 1)];
-}
-
-function mapTopN(map, limit = 10) {
-  return Object.fromEntries(
-    Array.from(map.entries())
-      .sort((left, right) => right[1] - left[1] || left[0].localeCompare(right[0]))
-      .slice(0, limit),
-  );
-}
-
-function finalizeSummary(summary) {
-  return {
-    total: summary.total,
-    source: summary.source,
-    partialRepair: summary.partialRepair,
-    finalFallback: summary.finalFallback,
-    noMatchEmptyAi: summary.noMatchEmptyAi,
-    averageConfidence:
-      summary.confidenceCount > 0 ? Number((summary.confidenceTotal / summary.confidenceCount).toFixed(3)) : null,
-    averageLatencyMs:
-      summary.total > 0 ? Number((summary.latencyTotalMs / summary.total).toFixed(1)) : null,
-    latencyP50Ms:
-      summary.latenciesMs.length > 0 ? Number(percentile(summary.latenciesMs, 50).toFixed(1)) : null,
-    latencyP95Ms:
-      summary.latenciesMs.length > 0 ? Number(percentile(summary.latenciesMs, 95).toFixed(1)) : null,
-    averageInitialLatencyMs:
-      summary.initialLatencyCount > 0
-        ? Number((summary.initialLatencyTotalMs / summary.initialLatencyCount).toFixed(1))
-        : null,
-    averageRetryLatencyMs:
-      summary.retryLatencyCount > 0
-        ? Number((summary.retryLatencyTotalMs / summary.retryLatencyCount).toFixed(1))
-        : null,
-    retryUsed: summary.retryUsed,
-    retryRate:
-      summary.total > 0 ? Number((summary.retryUsed / summary.total).toFixed(3)) : null,
-    retryReasons: mapTopN(summary.retryReasons),
-    missingFieldsTopN: mapTopN(summary.missingFields),
-  };
-}
-
-function updateSummary(summary, result) {
-  summary.total += 1;
-  summary.source[result.source] = (summary.source[result.source] ?? 0) + 1;
-  summary.latencyTotalMs += result.latencyMs;
-  summary.latenciesMs.push(result.latencyMs);
-
-  if (result.partialRepair) summary.partialRepair += 1;
-  if (result.finalFallback) summary.finalFallback += 1;
-  if (result.noMatchEmptyAi) summary.noMatchEmptyAi += 1;
-  if (typeof result.confidence === "number") {
-    summary.confidenceTotal += result.confidence;
-    summary.confidenceCount += 1;
-  }
-
-  if (typeof result.initialLatencyMs === "number") {
-    summary.initialLatencyTotalMs += result.initialLatencyMs;
-    summary.initialLatencyCount += 1;
-  }
-
-  if (typeof result.retryLatencyMs === "number") {
-    summary.retryLatencyTotalMs += result.retryLatencyMs;
-    summary.retryLatencyCount += 1;
-  }
-
-  if (result.retryUsed) {
-    summary.retryUsed += 1;
-    if (result.retryReason) {
-      summary.retryReasons.set(result.retryReason, (summary.retryReasons.get(result.retryReason) ?? 0) + 1);
+function validateBindings(decision) {
+  const errors = [];
+  const variants = new Map(decision.variants.map(variant => [variant.id, variant]));
+  const claims = new Map(decision.claims.map(claim => [claim.id, claim]));
+  const sources = new Map(decision.sources.map(source => [source.id, source]));
+  const offers = new Map(decision.offers.map(offer => [offer.id, offer]));
+  for (const row of decision.recommendations) {
+    const variant = variants.get(row.variantId);
+    if (!variant || variant.deviceId !== row.deviceId) errors.push(`variant_mismatch:${row.deviceId}`);
+    if (!Array.isArray(row.claimIds) || row.claimIds.some(id => {
+      const claim = claims.get(id);
+      return !claim || !variant?.legacyIds.includes(claim.rawDeviceId)
+        || (claim.subject.type === "variant" && claim.subject.id !== row.variantId)
+        || (claim.subject.type === "device" && claim.subject.id !== row.deviceId);
+    })) errors.push(`claim_scope_mismatch:${row.deviceId}`);
+    for (const id of row.claimIds ?? []) {
+      const claim = claims.get(id);
+      if (claim?.evidenceIds.some(sourceId => !sources.has(sourceId))) errors.push(`missing_claim_source:${id}`);
+    }
+    if (row.offerId) {
+      const offer = offers.get(row.offerId);
+      if (!offer || offer.variantId !== row.variantId) errors.push(`invalid_offer_binding:${row.deviceId}`);
+      else if (offer.stale && row.constraintResults.find(item => item.key === "budget")?.status === "pass") {
+        errors.push(`stale_offer_budget_pass:${row.deviceId}`);
+      }
+    }
+    if (row.constraintResults.some(item => item.status === "fail")) errors.push(`failed_constraint_recommended:${row.deviceId}`);
+    for (const constraint of row.constraintResults) {
+      if (constraint.claimIds.some(id => !(row.claimIds ?? []).includes(id))) errors.push(`constraint_claim_unbound:${row.deviceId}:${constraint.key}`);
     }
   }
-
-  for (const field of result.missingFields) {
-    summary.missingFields.set(field, (summary.missingFields.get(field) ?? 0) + 1);
-  }
-}
-
-function normalizeAttemptDiagnostics(value) {
-  if (!value || typeof value !== "object") return null;
-
-  const missingFields = Array.isArray(value.missingFields)
-    ? value.missingFields.filter((item) => typeof item === "string")
-    : [];
-
-  return {
-    phase: typeof value.phase === "string" ? value.phase : null,
-    latencyMs: typeof value.latencyMs === "number" ? value.latencyMs : null,
-    finishReason: typeof value.finishReason === "string" ? value.finishReason : null,
-    retryReason: typeof value.retryReason === "string" ? value.retryReason : null,
-    hasReasoningContent: value.hasReasoningContent === true,
-    rawTextEmpty: value.rawTextEmpty === true,
-    parseError: typeof value.parseError === "string" ? value.parseError : null,
-    missingFields,
-    outputSource: value.outputSource === "ai" || value.outputSource === "rules" ? value.outputSource : null,
-    partialRepair: value.partialRepair === true,
-  };
-}
-
-function normalizeDiagnostics(data, source, latencyMs, partialRepair, finalFallback) {
-  const diagnostics = data && typeof data === "object" ? data._diagnostics : null;
-  const attempts = Array.isArray(diagnostics?.attempts)
-    ? diagnostics.attempts.map((item) => normalizeAttemptDiagnostics(item)).filter(Boolean)
-    : [];
-  const initial = attempts.find((item) => item.phase === "initial") ?? null;
-  const retry = attempts.find((item) => item.phase === "retry") ?? null;
-  const retryUsed = diagnostics?.retryUsed === true || Boolean(retry);
-  const retryReason =
-    typeof diagnostics?.retryReason === "string"
-      ? diagnostics.retryReason
-      : initial?.retryReason ?? null;
-
-  return {
-    initial,
-    retry,
-    final: {
-      source,
-      confidence: typeof data?.confidence === "number" ? data.confidence : null,
-      latencyMs,
-      partialRepair,
-      finalFallback,
-    },
-    retryUsed,
-    retryReason,
-    missingFields: Array.from(new Set(attempts.flatMap((item) => item.missingFields))),
-  };
-}
-
-function classifyResult(sample, status, data, latencyMs) {
-  if (!data || typeof data !== "object" || status >= 400) {
-    const diagnostics = normalizeDiagnostics(data, "error", latencyMs, false, false);
-    return {
-      id: sample.id,
-      group: sample.group,
-      source: "error",
-      status,
-      confidence: null,
-      latencyMs,
-      partialRepair: false,
-      finalFallback: false,
-      noMatchEmptyAi: false,
-      recommendationCount: null,
-      alternativeCount: null,
-      summary: data?.error ?? null,
-      stages: diagnostics,
-      retryUsed: diagnostics.retryUsed,
-      retryReason: diagnostics.retryReason,
-      missingFields: diagnostics.missingFields,
-      initialLatencyMs: diagnostics.initial?.latencyMs ?? null,
-      retryLatencyMs: diagnostics.retry?.latencyMs ?? null,
-    };
-  }
-
-  const source = data.source === "ai" || data.source === "rules" ? data.source : "error";
-  const devices = Array.isArray(data.devices) ? data.devices : [];
-  const disclaimer = typeof data.disclaimer === "string" ? data.disclaimer : "";
-  const partialRepair = source === "rules" && disclaimer.includes("AI 输出不完整");
-  const finalFallback = source === "rules" && !partialRepair;
-  const diagnostics = normalizeDiagnostics(data, source, latencyMs, partialRepair, finalFallback);
-
-  return {
-    id: sample.id,
-    group: sample.group,
-    source,
-    status,
-    confidence: typeof data.confidence === "number" ? data.confidence : null,
-    latencyMs,
-    partialRepair,
-    finalFallback,
-    noMatchEmptyAi: source === "ai" && devices.length === 0,
-    recommendationCount: devices.length,
-    alternativeCount: 0,
-    summary: typeof data.answer === "string" ? data.answer : null,
-    stages: diagnostics,
-    retryUsed: diagnostics.retryUsed,
-    retryReason: diagnostics.retryReason,
-    missingFields: diagnostics.missingFields,
-    initialLatencyMs: diagnostics.initial?.latencyMs ?? null,
-    retryLatencyMs: diagnostics.retry?.latencyMs ?? null,
-  };
+  return errors;
 }
 
 async function main() {
   const options = parseArgs(process.argv.slice(2));
-  const loadedSamples = JSON.parse(fs.readFileSync(fixturePath, "utf8"));
-  const selectedSamples = options.sample ? loadedSamples.filter((sample) => sample.id === options.sample) : loadedSamples;
-  if (!selectedSamples.length) throw new Error("Unknown or empty sample selection");
-  const samples = options.limit === null ? selectedSamples : selectedSamples.slice(0, options.limit);
-  const { POST } = loadTsModule("./src/app/api/device-advisor/route.ts");
-  const { buildDeviceAdvisorContext, buildDeviceAdvisorPrompt } = loadTsModule("./src/lib/device-advisor.ts");
-  const total = emptySummary();
-  const byGroup = new Map();
-  const bySample = new Map();
+  const fixtureBytes = fs.readFileSync(fixturePath);
+  const samples = JSON.parse(fixtureBytes.toString("utf8"));
+  const fixtureSha256 = createHash("sha256").update(fixtureBytes).digest("hex");
+  const gold = JSON.parse(fs.readFileSync(goldPath, "utf8"));
+  if (samples.length !== 26 || samples.length !== gold.legacyFixture.caseCount || fixtureSha256 !== gold.legacyFixture.sha256) {
+    throw new Error("The original 26-case AI eval fixture changed; refusing to claim compatibility coverage.");
+  }
+  const selected = options.sample ? samples.filter(sample => sample.id === options.sample) : samples;
+  if (!selected.length) throw new Error("Unknown or empty sample selection");
+  const chosen = options.limit === null ? selected : selected.slice(0, options.limit);
+  const { runDecision } = loadTsModule("@/lib/decision-core");
+  const { buildDeviceAdvisorContext } = loadTsModule("@/lib/device-advisor-rules");
   const results = [];
-
-  await withProviderEnv(options.provider, async () => {
-    for (const sample of samples) {
-      for (let run = 1; run <= options.runs; run += 1) {
-        const start = performance.now();
-        let response;
-        let data;
-        const providerAnswers = [];
-        const originalFetch = globalThis.fetch;
-        if (options.provider === "deepseek") {
-          globalThis.fetch = async (...args) => {
-            const response = await originalFetch(...args);
-            try {
-              const payload = await response.clone().json();
-              providerAnswers.push(...(payload.choices ?? []).map((choice) => ({
-                finishReason: choice.finish_reason,
-                text: choice.message?.content ?? "",
-              })));
-            } catch { /* A malformed response remains visible in route diagnostics. */ }
-            return response;
-          };
-        }
-
-        try {
-          response = await POST(makeJsonRequest(sample.input));
-          data = await readJsonResponse(response);
-        } catch (error) {
-          data = { error: error instanceof Error ? error.message : String(error) };
-          response = { status: 500 };
-        } finally {
-          globalThis.fetch = originalFetch;
-        }
-
-        const latencyMs = Number((performance.now() - start).toFixed(1));
-        const prompt = buildDeviceAdvisorPrompt(sample.input);
-        const modelInput = JSON.parse(prompt.split("输入数据：\n")[1].split("\n\n请直接")[0]);
-        const result = {
-          run,
-          ...classifyResult(sample, response.status, data, latencyMs),
-          promptCharacters: prompt.length,
-          modelInput,
-          factReview: reviewAdvisorFacts(data, modelInput),
-          providerAnswers,
-          usage: (data?._diagnostics?.attempts ?? []).map((attempt) => attempt.usage).filter(Boolean),
-          recommendations: (data?.devices ?? []).map(({ deviceId, quoteId, priceText }) => ({ deviceId, quoteId, priceText })),
-        };
-        const candidates = new Map(buildDeviceAdvisorContext(sample.input).candidateShortlist.map((candidate) => [candidate.deviceId, candidate]));
-        result.validationErrors = (data?.devices ?? []).flatMap((device) => {
-          const candidate = candidates.get(device.deviceId);
-          const quote = candidate?.quotes.find((item) => item.quoteId === device.quoteId);
-          return !candidate ? ["unknown_device"] : !quote || quote.priceText !== device.priceText ? ["quote_mismatch"] : [];
-        });
-
-        results.push(result);
-        updateSummary(total, result);
-
-        const groupSummary = byGroup.get(sample.group) ?? emptySummary();
-        byGroup.set(sample.group, groupSummary);
-        updateSummary(groupSummary, result);
-
-        const sampleSummary = bySample.get(sample.id) ?? emptySummary();
-        bySample.set(sample.id, sampleSummary);
-        updateSummary(sampleSummary, result);
-      }
+  const baseline = new Map();
+  for (const sample of chosen) {
+    const legacy = buildDeviceAdvisorContext(sample.input);
+    baseline.set(sample.id, [...new Set(legacy.candidateShortlist.map(row => row.deviceId))].slice(0, 12));
+  }
+  for (const sample of chosen) {
+    for (let run = 1; run <= options.runs; run += 1) {
+      const start = performance.now();
+      const decision = runDecision(sample.input, { now: evaluationTime });
+      const latencyMs = Number((performance.now() - start).toFixed(1));
+      const validationErrors = validateBindings(decision);
+      const recommended = decision.recommendations.map(row => ({
+        deviceId: row.deviceId, variantId: row.variantId, offerId: row.offerId ?? null, priceText: row.priceText,
+      }));
+      const missingFields = [...new Set(decision.recommendations.flatMap(row =>
+        row.constraintResults.filter(item => item.status === "unknown").map(item => item.key)))];
+      results.push({
+        run, id: sample.id, group: sample.group, source: "rules", status: 0, confidence: null,
+        latencyMs, partialRepair: false, finalFallback: false, noMatchEmptyAi: false,
+        recommendationCount: recommended.length, alternativeCount: 0,
+        summary: decision.status, decisionStatus: decision.status, snapshotId: decision.snapshotId,
+        evaluationTime, promptCharacters: 0, modelInput: decision.input,
+        validationErrors, missingFields, retryUsed: false, retryReason: null,
+        initialLatencyMs: null, retryLatencyMs: null,
+        stages: { initial: null, retry: null, final: { source: "rules", confidence: null, latencyMs, partialRepair: false, finalFallback: false }, retryUsed: false, retryReason: null, missingFields },
+        providerAnswers: [], usage: [], recommendations: recommended,
+        baselineTop12: baseline.get(sample.id),
+        decisionCoreTop12: [...new Set(decision.candidates.map(row => row.deviceId))].slice(0, 12),
+      });
     }
-  });
-
+  }
+  const groups = [...new Set(chosen.map(sample => sample.group))];
+  const byGroup = Object.fromEntries(groups.map(group => [group, summaryFor(results.filter(item => item.group === group))]));
+  const bySample = Object.fromEntries(chosen.map(sample => [sample.id, summaryFor(results.filter(item => item.id === sample.id))]));
   const output = {
     metadata: {
-      provider: options.provider,
-      runs: options.runs,
-      sampleCount: samples.length,
-      totalCalls: results.length,
+      provider: "decision-core-offline", scope: "decision-core-offline", transport: "direct-function", evaluationTime,
+      runs: options.runs, sampleCount: chosen.length, totalCalls: results.length,
+      externalModelCalls: 0, realModelAccuracyClaim: false,
+      preservedLegacyFixture: { path: "scripts/fixtures/device-advisor-ai-eval.json", count: samples.length, sha256: fixtureSha256 },
       generatedAt: new Date().toISOString(),
     },
-    summary: finalizeSummary(total),
+    summary: summaryFor(results),
     quality: {
-      bindingFailures: results.filter((result) => result.validationErrors.length).length,
-      factualReviewPending: results.filter((result) => result.factReview.status === "pending_manual_review").length,
-      flaggedForFactReview: results.filter((result) => result.factReview.flags.length).length,
-      averagePromptCharacters: Math.round(results.reduce((sum, result) => sum + result.promptCharacters, 0) / results.length),
-      usageReportedAttempts: results.flatMap((result) => result.usage).length,
-      totalTokens: results.some((result) => result.usage.length)
-        ? results.flatMap((result) => result.usage).reduce((sum, usage) => sum + usage.totalTokens, 0) : null,
-      note: "Binding checks and numeric/configuration triage are not factual approval. AI prose requires manual review against saved modelInput; aliases, per-device attribution, derived amounts, negation and qualitative claims are not fully checked.",
+      bindingFailures: results.filter(result => result.validationErrors.length).length,
+      factualReviewPending: 0,
+      flaggedForFactReview: 0,
+      averagePromptCharacters: 0,
+      usageReportedAttempts: 0,
+      totalTokens: null,
+      note: "Offline decision-core/domain binding regression only. The 26 preserved inputs have no complete manual relevance labels and do not support real-model accuracy claims; baseline and core rankings are shown for inspection, without quality percentages.",
     },
-    byGroup: Object.fromEntries(
-      Array.from(byGroup.entries()).map(([group, summary]) => [group, finalizeSummary(summary)]),
-    ),
-    bySample: Object.fromEntries(
-      Array.from(bySample.entries()).map(([sampleId, summary]) => [sampleId, finalizeSummary(summary)]),
-    ),
-    runs: results,
+    byGroup, bySample, runs: results,
   };
-
-  console.log(
-    `Device advisor AI eval: ${samples.length} ${options.provider} samples x ${options.runs} run(s)`,
-  );
-  console.log("Overall:");
+  const outputText = `${JSON.stringify(output, null, 2)}\n`;
+  console.log(`Device advisor core eval: ${chosen.length} preserved inputs x ${options.runs} offline run(s); external model calls=0`);
   console.log(JSON.stringify(output.summary, null, 2));
-  console.log("Quality:", JSON.stringify(output.quality));
-
-  console.log("By group:");
-  for (const [group, summary] of Object.entries(output.byGroup)) {
-    console.log(`- ${group}: ${JSON.stringify(summary)}`);
-  }
-
-  console.log("Cases:");
-  for (const result of results) {
-    console.log(
-      [
-        result.id,
-        `run=${result.run}`,
-        `group=${result.group}`,
-        `source=${result.source}`,
-        `confidence=${result.confidence ?? "n/a"}`,
-        `latencyMs=${result.latencyMs}`,
-        `partialRepair=${result.partialRepair}`,
-        `finalFallback=${result.finalFallback}`,
-        `noMatchEmptyAi=${result.noMatchEmptyAi}`,
-      ].join(" | "),
-    );
-  }
-
+  console.log(`Binding failures: ${output.quality.bindingFailures}`);
   if (options.out) {
     const outPath = path.resolve(projectRoot, options.out);
     fs.mkdirSync(path.dirname(outPath), { recursive: true });
-    fs.writeFileSync(outPath, `${JSON.stringify(output, null, 2)}\n`);
+    fs.writeFileSync(outPath, outputText);
     console.log(`Wrote result file: ${path.relative(projectRoot, outPath)}`);
-  }
+  } else process.stdout.write(outputText);
+  if (output.quality.bindingFailures) process.exitCode = 1;
 }
 
 await main();

@@ -4,8 +4,10 @@
 
 | 文件 | 用途 |
 |------|------|
-| `apple-devices-db.json` | 唯一设备主数据，58 台 Apple 设备；页面和分析模块统一通过 `src/lib/devices-db.ts` 读取 |
-| `apple-sources.json` | 官方来源登记，仅用于来源审计，不参与页面运行时查询 |
+| device-data-manifest.json | 登记 59 个品牌与地区分库和来源文件 |
+| devices-db.json、device-sources.json | 由 npm run build:data 汇总。当前共 1,137 条原始记录，归并后 1,072 款，覆盖 12 个品牌 |
+| price-observations.json | 历史新机和二手报价，保留原始配置、地区、成色和日期 |
+| apple-store-observations.json | 苹果中国大陆商店逐配置报价。顾问按决策时间选取已采集的数据，详情和对比展示观测日期 |
 
 ## archive/ 目录
 

@@ -173,6 +173,7 @@ function seriesRank(series: Series) {
 }
 export function compareCatalogSeries(a: Series, b: Series) {
   return rank(brandOrder, a.brand) - rank(brandOrder, b.brand)
+    || a.brand.localeCompare(b.brand, "zh-CN")
     || rank(["phone", "tablet", "laptop", "watch", "band"], a.category) - rank(["phone", "tablet", "laptop", "watch", "band"], b.category)
     || seriesRank(a) - seriesRank(b) || a.label.localeCompare(b.label, "zh-CN");
 }

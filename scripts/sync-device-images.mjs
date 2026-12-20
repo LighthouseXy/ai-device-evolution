@@ -1,7 +1,8 @@
 import assert from "node:assert/strict";
 import fs from "node:fs/promises";
+import { applyReviewedColorLabels } from "./lib/reviewed-color-labels.mjs";
 import { getSourceSnapshot } from "./lib/source-snapshot.mjs";
-import { readReviewedZolColorImages, readReviewedSamsungWatchColors, readReviewedAppleColorImages } from "./lib/device-images.mjs";
+import { applyExistingImageViewReview, applyReviewedImageRegion, readReviewedZolColorImages, readReviewedSamsungWatchColors, readReviewedAppleColorImages } from "./lib/device-images.mjs";
 import { extractZolProductImage, plainText } from "./lib/zol-device.mjs";
 import { mergeColorImages, readAppleColorImages, readAppleIdentificationImage, readAppleProductImage, readAppleSupportColorImages, readOfficialColorGallery, readPconlineProductImage, readReviewedCssColorImages, readReviewedOppoColorImages, readReviewedSamsungPanelColors, readReviewedProductImage, readShihuoColorImages, readXiaomiPro2017Image, readZolColorImages, readZolGalleryImage, readZolColors, safeImageUrl } from "./lib/device-images.mjs";
 
@@ -17,6 +18,9 @@ if (targetIds) for (const id of targetIds) assert.ok(models.has(id), `补图目�
 const imageRecovery = JSON.parse(await fs.readFile("scripts/fixtures/xiaomi-image-recovery.json", "utf8"));
 const reviewedImages = JSON.parse(await fs.readFile("scripts/fixtures/reviewed-primary-images.json", "utf8"));
 const reviewedColorViews = JSON.parse(await fs.readFile("scripts/fixtures/reviewed-color-views.json", "utf8"));
+const reviewedSeparateViews = JSON.parse(await fs.readFile("scripts/fixtures/reviewed-separate-views.json", "utf8"));
+const existingImageViewReviews = JSON.parse(await fs.readFile("scripts/fixtures/reviewed-existing-image-views.json", "utf8")).reviews;
+const imageRegionReviews = JSON.parse(await fs.readFile("scripts/fixtures/reviewed-image-regions.json", "utf8")).reviews;
 const reviewedSamsungWatchColors = JSON.parse(await fs.readFile("scripts/fixtures/reviewed-samsung-watch-colors.json", "utf8"));
 const stillRegistered = (id, value) => {
   const source = sources.find((item) => item.id === id);
@@ -210,12 +214,7 @@ async function sync(source) {
       sourceSnapshotHash: legacyGallery.sourceSnapshotHash })),
   } : null);
   if (recorded) {
-    // 即使某张证据页未缓存，也不能把已排除的特别版颜色重新并入标准版。
-    if (recorded.modelName === device.modelName && recorded.colors?.length && galleries[device.id]) {
-      const standardColors = new Set(recorded.colors.map((color) => color.name));
-      galleries[device.id] = { ...galleries[device.id],
-        colors: galleries[device.id].colors.filter((color) => standardColors.has(color.name)) };
-    }
+    // 旧清单不能提前裁掉图库；下方全部证据重放成功后才提交标准版配色。
     try {
       assert.equal(recorded.modelName, device.modelName, "图片清单的型号必须一致");
       const registered = new Set([source.officialSpecUrl, ...references].filter(Boolean));
@@ -359,6 +358,7 @@ async function sync(source) {
   }
   for (const candidate of source.colorImageCandidates ?? []) {
     if (candidate.status !== "downloaded_and_visually_reviewed") continue;
+    if (device.specs.colors?.paletteEvidence && !priorGalleries[device.id]?.colors.some(row => row.name === candidate.color && row.image?.url === candidate.url)) continue;
     const recordedColors = source.colorEvidence?.value ?? device.specs.colors?.value ?? galleries[device.id]?.colors.map(color => color.name) ?? "";
     const knownColors = Array.isArray(recordedColors) ? recordedColors : recordedColors.replace(/\s*查看外观.*$/, "").split(/[,，]/).map((name) => name.trim());
     // 此后续配色由已登记图库及精确780G商城SKU双重补证，不放开其他旧候选。
@@ -389,6 +389,21 @@ async function sync(source) {
       image: { ...colorImage, alt: `${device.modelName} ${candidate.color}` } }]);
     galleries[device.id] = gallery;
   }
+  for (const [color, views] of Object.entries(reviewedSeparateViews[device.id] ?? {})) {
+    const entry = galleries[device.id]?.colors.find(row => row.name === color);
+    assert.ok(entry, "独立视角不能新增未经确认的配色");
+    for (const [view, candidate] of Object.entries(views)) {
+      try {
+        assert.equal(candidate.color, color);
+        assert.equal(candidate.separateView, view);
+        assert.ok(references.includes(candidate.sourceUrl) || source.officialSpecUrl === candidate.sourceUrl);
+        const page = await snapshot(candidate.sourceUrl);
+        assert.equal(page.sha256, candidate.sourceSnapshotHash);
+        const photo = asset(readReviewedProductImage(page.html, device, candidate), device, page, candidate.sourceName);
+        entry.views = { ...entry.views, [view]: photo };
+      } catch (error) { gaps.push(`${device.id}/${color}/${view}: ${error.message}`); }
+    }
+  }
   // 明确拒绝的型号/年份图片不能被通用系列页自动抓取重新写回。
   const rejectedColorNames = [...(source.rejectedColorNames ?? []), ...(reviewedPrimary?.rejectedColorNames ?? []), ...(reviewedColorViews[device.id]?.rejectedColorNames ?? [])];
   if (galleries[device.id] && rejectedColorNames.length) {
@@ -417,6 +432,21 @@ for (let i = 0; i < selectedSources.length; i += 3) {
 if (targetIds) {
   for (const [id, value] of Object.entries(priorImages)) if (!targetIds.has(id)) images[id] = value;
   for (const [id, value] of Object.entries(priorGalleries)) if (!targetIds.has(id)) galleries[id] = value;
+}
+for (const id of targetIds ?? new Set([...Object.keys(galleries), ...Object.keys(images)])) {
+  const source = sources.find(source => source.id === id);
+  if (source?.colorLabelReview) galleries[id] = applyReviewedColorLabels(models.get(id), source, galleries[id]);
+  images[id] = applyExistingImageViewReview(images[id], id, "__primary__", existingImageViewReviews);
+  for (const color of galleries[id]?.colors ?? []) {
+    // 复核键包含源页和哈希；同步清理空白时仍保留既有已审核槽的精确名称。
+    const registered = imageRegionReviews.find(proof => proof.modelId === id && proof.color.trim() === color.name.trim()
+      && proof.imageUrl === color.image?.url && proof.modelName === color.image?.modelName
+      && proof.sourceUrl === color.image?.sourceUrl && proof.sourceSnapshotHash === color.image?.sourceSnapshotHash);
+    if (registered) color.name = registered.color;
+    color.image = applyExistingImageViewReview(color.image, id, color.name, existingImageViewReviews);
+    color.image = applyReviewedImageRegion(color.image, id, color.name, imageRegionReviews);
+    if (images[id]?.url === color.image?.url) images[id] = applyExistingImageViewReview(images[id], id, color.name, existingImageViewReviews.filter(review => !review.pixelEvidence));
+  }
 }
 for (const id of Object.keys(images)) if (!images[id]) delete images[id];
 assert.ok(Object.keys(images).length, "没有可核对型号的产品图，保留现有登记");

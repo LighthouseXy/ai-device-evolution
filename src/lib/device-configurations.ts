@@ -241,6 +241,7 @@ export function isNewDevicePrice(condition: string | undefined) {
 export function getValidPriceFields(
   device: FlattenedDevice,
   priceType: "current" | "used",
+  asOf = Date.now(),
 ) {
   const prices = priceType === "current"
     ? device.currentPrices ?? (device.currentPrice ? [device.currentPrice] : [])
@@ -248,14 +249,20 @@ export function getValidPriceFields(
   const byConfiguration = new Map<string, PriceField & { value: number }>();
 
   for (const price of prices) {
-    if (price.excludedReason) continue;
+    if (price.excludedReason || (price.availableFrom && Date.parse(price.availableFrom) > asOf)) continue;
     if (priceType === "current" && !isNewDevicePrice(price.condition)) continue;
     if (typeof price.value !== "number" || !Number.isFinite(price.value) || price.value <= 0) continue;
-    if (!getPriceConfiguration(device, price)) continue;
-    const identity = `${priceConfigurationIdentity(price.configuration!)}|${price.condition ?? ""}`;
+    const config = getPriceConfiguration(device, price);
+    if (!config) continue;
+    const appleStore = priceType === "current" && price.sourceType === "official" &&
+      price.sourceUrl?.startsWith("https://www.apple.com.cn/shop/buy-iphone/") && device.category === "phone";
+    const identity = appleStore
+      ? ["apple-cn", config.key, price.configuration!.split("，")[0]].join("|")
+      : [priceConfigurationIdentity(price.configuration!), price.condition ?? ""].join("|");
     const existing = byConfiguration.get(identity);
-    const observedAt = price.observedAt ?? "";
-    if (!existing || observedAt > (existing.observedAt ?? "") || (observedAt === (existing.observedAt ?? "") && price.value < existing.value)) {
+    const observedAt = Date.parse(price.observedAt ?? "") || 0;
+    const previous = Date.parse(existing?.observedAt ?? "") || 0;
+    if (!existing || observedAt > previous || (observedAt === previous && price.value < existing.value)) {
       byConfiguration.set(identity, { ...price, value: price.value });
     }
   }
@@ -267,6 +274,8 @@ export function getPricesForComparison(device: FlattenedDevice, priceType: "curr
     new Set(device.configurations?.map((configuration) => configuration[key]).filter(Boolean)).size > 1);
   const entries = getValidPriceFields(device, priceType).map((price) => ({
     value: price.value,
+    observedAt: price.observedAt,
+    condition: price.condition,
     estimated: /预估到手价/.test(price.condition ?? ""),
     availabilityNote: /暂时缺货|无货|售罄/.test(price.condition ?? "") ? "缺货标价" : undefined,
     configuration: getPriceConfiguration(device, price)!,
@@ -281,6 +290,8 @@ export function getPricesForComparison(device: FlattenedDevice, priceType: "curr
       : entry.description;
     return {
       value: entry.value,
+      observedAt: entry.observedAt,
+      condition: entry.condition,
       estimated: entry.estimated,
       availabilityNote: entry.availabilityNote,
       configuration: siblings.length > 1 || hasVariants ? { ...entry.configuration, description } : entry.configuration,

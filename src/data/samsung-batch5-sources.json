@@ -136,7 +136,9 @@
         "sourceSnapshotHash": "fb958bbf734dafaaca18c10bb0b0115e7073ef7468f1a2695537ebe46949dbe5"
       },
       "imageLicense": "unknown",
-      "colorNames": [],
+      "colorNames": [
+        "冰瓷白"
+      ],
       "productImage": {
         "url": "https://images.samsung.com.cn/is/image/samsung/assets/cn/smartphones/samsung-w24-flip/images/W24-flip-KV-new-1019-1.jpg",
         "alt": "Samsung W24 Flip",
@@ -146,7 +148,15 @@
         "fetchedAt": "2026-10-05T20:19:12.595Z",
         "sourceSnapshotHash": "720d46ca25d2bb2aed259dcc304b68cdc76aa1b016d795f91b56e3e06fefe0f2"
       },
-      "sourceInputKind": "official_cn_model_marketing_and_launch_configuration"
+      "sourceInputKind": "official_cn_model_marketing_and_launch_configuration",
+      "colorPaletteEvidence": {
+        "sourceUrl": "https://www.samsung.com.cn/smartphones/samsung-w24-flip/",
+        "sourceType": "official",
+        "sourceSnapshotHash": "02434ff041121ae76a85002f5a14fdbb8f9d7eb69a8b24917814fa3655cece2e",
+        "snapshotFile": "docs/research/samsung-phase2-20261019/sources/02434ff04112-samsung-w24-flip-2023.html",
+        "verifiedAt": "2026-10-19",
+        "evidenceKind": "official_palette_text_or_sku_dom"
+      }
     },
     {
       "id": "samsung-galaxy-z-flip6-2024",
@@ -214,7 +224,24 @@
         "fetchedAt": "2026-10-05T20:43:53.960Z",
         "sourceSnapshotHash": "08279ee2a8afd030fdfcfe5a9fbcdb8f04f7f2f608ec27555d7ad3a59ce9514c"
       },
-      "sourceInputKind": "official_cn_single_sku_and_launch_configuration_snapshots"
+      "sourceInputKind": "official_cn_single_sku_and_launch_configuration_snapshots",
+      "colorNames": [
+        "星夜银",
+        "热爱黄",
+        "青薄荷",
+        "夏沫蓝",
+        "时空黑",
+        "香草白",
+        "蜜桃粉"
+      ],
+      "colorPaletteEvidence": {
+        "sourceUrl": "https://www.samsung.com.cn/smartphones/galaxy-z/galaxy-z-flip6-yellow-256gb-sm-f7410zyachc/buy/",
+        "sourceType": "official",
+        "sourceSnapshotHash": "022d78e1da7cb045ffaaeacc9ccaedb73713b0b02c4c3ddd9455b6093b31dfe6",
+        "snapshotFile": "docs/research/samsung-phase2-20261019/sources/022d78e1da7c-samsung-galaxy-z-flip6-2024.html",
+        "verifiedAt": "2026-10-19",
+        "evidenceKind": "official_palette_text_or_sku_dom"
+      }
     },
     {
       "id": "samsung-galaxy-c5-pro-2017",

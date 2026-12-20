@@ -1,0 +1,13 @@
+import fs from 'node:fs';import assert from 'node:assert/strict';import {createHash} from 'node:crypto';import React from 'react';import {renderToStaticMarkup} from 'react-dom/server';import {loadTsModule} from './lib/load-ts-module.mjs';
+const dir='docs/research/apple-conditional-followup-20261020/';
+const added=JSON.parse(fs.readFileSync(dir+'applied-assets.json'));const source=JSON.parse(fs.readFileSync(dir+'selected-primary-source-list.json'));const assets=JSON.parse(fs.readFileSync('src/data/adopted-image-assets.json'));
+const {getDeviceImageGallery,applyAdoptedImageAssets}=loadTsModule('@/lib/device-images');const {reviewedDeviceViews,selectedDevicePhoto}=loadTsModule('@/lib/device-image-view');const Image=loadTsModule('@/components/DeviceImage').default;
+const hash=b=>createHash('sha256').update(b).digest('hex');assert.equal(added.length,5);
+for(const a of added){const t=source.find(t=>t.assetSha256===a.imageSha256);const p=a.image;assert.ok(t);assert.equal(t.technicalGate,'explicit_model_color_binding');assert.equal(p.region,'unknown');assert.equal(p.sourceRegion,'unknown');assert.ok(!p.referenceOnly);assert.equal(p.rightsEvidence.publicDeploymentAllowed,false);assert.equal(hash(fs.readFileSync('public'+p.url)),t.assetSha256);assert.equal(hash(fs.readFileSync('public'+p.attribution.licenseUrl)),t.legalNoticeSha256);
+ const gallery=getDeviceImageGallery(a.auditModelId);const c=gallery.colors.find(c=>c.name===a.auditColor);assert.equal(c.image.url,p.url);assert.equal(selectedDevicePhoto(c).url,p.url);assert.deepEqual(reviewedDeviceViews(c),{});const old=assets.find(x=>x.image.adoptedAssetId===a.replacesAssetId);assert.ok(old);assert.ok(c.references.some(x=>JSON.stringify(x)===JSON.stringify(old.image)));
+ const occupied={...gallery,colors:[{name:a.color,image:{...old.image,adoptedAssetId:'unrelated-user-image'}}]};assert.equal(applyAdoptedImageAssets(occupied,a.modelId,p.modelName,[a]),occupied);
+ const withPair={...gallery,colors:[{name:a.color,image:old.image,views:{front:p}}]};assert.equal(applyAdoptedImageAssets(withPair,a.modelId,p.modelName,[a]),withPair);
+ const markup=renderToStaticMarkup(React.createElement(Image,{gallery,image:p,showColors:true,model:p.modelName}));assert.ok(markup.includes('Apple Newsroom'));assert.ok(markup.includes(p.attribution.licenseUrl));assert.equal(p.viewEvidence.pairId,undefined);
+}
+assert.equal(added.filter(a=>a.image.viewScope==='front_back').length,1);
+console.log('follow-up passed: five exact conditional originals upgrade only explicitly named adopted references; prior images preserved; wrong/user/independent-view overwrite negatives; no CN/pair/public deployment upgrade');

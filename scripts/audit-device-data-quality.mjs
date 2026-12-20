@@ -1,9 +1,24 @@
+import { expansionEvidence } from "./lib/brand-expansion-evidence.mjs";
 import assert from "node:assert/strict";
 import fs from "node:fs";
+import { createHash } from "node:crypto";
 import { loadTsModule } from "./lib/load-ts-module.mjs";
 import { parseAppleMemory } from "./lib/apple-memory.mjs";
 import { findBuiltInPortEvidence } from "./lib/apple-ports.mjs";
 import { isValidObservationDate } from "./lib/price-date.mjs";
+
+// 离线收到的官方配色快照没有原始抓取时间；严格验包，不能伪造 fetchedAt。
+function receivedPaletteSnapshot(field, key) {
+  if (key !== "colors" || !field?.paletteEvidence) return false;
+  const proof = field.paletteEvidence;
+  assert.equal(field.sourceType, "official");
+  assert.equal(proof.verifiedAt, field.verifiedAt);
+  assert.ok(proof.snapshotFile.startsWith("docs/research/") && !proof.snapshotFile.split("/").includes(".."));
+  const bytes = fs.readFileSync(proof.snapshotFile);
+  assert.equal(createHash("sha256").update(bytes).digest("hex"), field.sourceSnapshotHash);
+  assert.ok(Array.isArray(field.value) && field.value.length && field.value.every(color => bytes.toString().includes(color)));
+  return true;
+}
 
 const { getPriceConfiguration, getDeviceConfigurations, isNewDevicePrice } = loadTsModule("./src/lib/device-configurations.ts");
 const { allDevicesFlat } = loadTsModule("./src/lib/devices-db.ts");
@@ -46,6 +61,7 @@ const crossBrandRequiredFields = {
 const crossBrandCoverage = {};
 const allNeedsReview = allSourceRows.filter((row) => row.sourceStatus === "needs_review").map((row) => row.id);
 
+const checkSupplement = expansionEvidence(allDevices, allRegistryById);
 for (const device of allDevices) {
   if (device.configurations?.length) {
     const configurations = getDeviceConfigurations(flatById.get(device.id));
@@ -81,8 +97,8 @@ for (const device of allDevices) {
     assert.ok(release?.rawText && registeredUrls.has(release.sourceUrl), `${device.id}: 缺少本型号发布年原文`);
     assert.equal(Number(release.value), device.releaseYear);
     assert.match(release.sourceSnapshotHash, /^[a-f0-9]{64}$/);
-    for (const field of Object.values(device.specs)) {
-      assert.ok(field.rawText && field.fetchedAt, `${device.id}: 参数必须来自已采集原文`);
+    for (const [key, field] of Object.entries(device.specs)) {
+      assert.ok(field.rawText && (field.fetchedAt || receivedPaletteSnapshot(field, key)), `${device.id}: 参数必须来自已采集原文`);
       assert.match(field.sourceSnapshotHash, /^[a-f0-9]{64}$/);
     }
     assert.equal(device.configurations, undefined, `${device.id}: 不得把穿戴版型编造为内存存储矩阵`);
@@ -90,9 +106,26 @@ for (const device of allDevices) {
     assert.equal(new Set(gaps.map(g => g.field)).size, gaps.length);
     for (const gap of gaps) assert.ok(crossBrandRequiredFields[device.category].includes(gap.field) && gap.reason && device.specs[gap.field]?.value == null);
   }
+  if (registry.sourcePageType === "brand_expansion_spec_snapshots") {
+    assert.ok(["Google", "Sony", "Meizu", "Smartisan", "ZUK"].includes(device.brand));
+    assert.ok(device.releaseYear >= 2017 && device.releaseYear <= 2026);
+    const release = registry.releaseEvidence;
+    assert.equal(release?.value, device.releaseYear);
+    assert.ok(release.rawText && registeredUrls.has(release.sourceUrl));
+    assert.match(release.sourceSnapshotHash, /^[a-f0-9]{64}$/);
+    const gaps = registry.fieldGaps ?? [];
+    assert.equal(new Set(gaps.map(gap => gap.field)).size, gaps.length);
+    for (const gap of gaps) assert.ok(crossBrandRequiredFields[device.category].includes(gap.field)
+      && gap.reason && device.specs[gap.field]?.value == null);
+    for (const [key, field] of Object.entries(device.specs)) {
+      if (checkSupplement(device, key, field)) continue;
+      assert.ok(field.rawText && field.fetchedAt && registeredUrls.has(field.sourceUrl));
+      assert.match(field.sourceSnapshotHash, /^[a-f0-9]{64}$/);
+    }
+  }
   if (registry.sourcePageType === "expanded_core_spec_snapshots") {
     assert.ok(device.configurations?.length, `${device.id}: 扩容设备必须有逐 SKU 配置证据`);
-    const minYear = ["Xiaomi", "Samsung"].includes(device.brand) ? 2017 : 2022;
+    const minYear = ["Xiaomi", "Samsung", "Google", "Sony", "Meizu", "ZUK", "Smartisan", "Nut"].includes(device.brand) ? 2017 : 2022;
     assert.ok(device.releaseYear >= minYear && device.releaseYear <= 2026, `${device.id}: 超出品牌收录年份范围`);
     const release = registry.releaseEvidence;
     assert.ok(release?.rawText && registeredUrls.has(release.sourceUrl), `${device.id}: 缺少登记的发布时间原文`);
@@ -112,10 +145,11 @@ for (const device of allDevices) {
       assert.match(field.sourceSnapshotHash, /^[a-f0-9]{64}$/, `${device.id}: 隔离字段缺少快照哈希`);
       assert.equal(device.specs[field.key], undefined, `${device.id}: 隔离字段不得仍参与展示和推荐`);
     }
-    for (const field of [...Object.values(device.specs), ...device.configurations.map((configuration) => configuration.evidence)]) {
+    for (const [key, field] of [...Object.entries(device.specs), ...device.configurations.map((configuration) => ["configuration", configuration.evidence])]) {
+      if (checkSupplement(device, key, field)) continue;
       assert.ok(field?.rawText && registeredUrls.has(field.sourceUrl), `${device.id}: 具体字段或配置缺少登记的原文`);
       assert.match(field.sourceSnapshotHash, /^[a-f0-9]{64}$/, `${device.id}: 缺少具体来源快照哈希`);
-      assert.ok(field.fetchedAt && field.verifiedAt, `${device.id}: 缺少采集与核验时间`);
+      assert.ok((field.fetchedAt || receivedPaletteSnapshot(field, key)) && field.verifiedAt, `${device.id}: 缺少采集与核验时间`);
     }
     if (device.specs.launchPrice) assert.ok(getPriceConfiguration(flatById.get(device.id), device.specs.launchPrice),
       `${device.id}: 扩容首发价与具体配置不符`);
@@ -126,7 +160,9 @@ for (const device of allDevices) {
     assert.ok(trustedHostsByType.get(field.sourceType)?.has(new URL(field.sourceUrl).hostname), `${device.id}.${fieldName}: 来源域名与类型不匹配`);
     if (field.evidenceKind === "summary") {
       assert.ok(field.summaryText && !field.rawText, `${device.id}.${fieldName}: 整理描述不能冒充原文`);
-      pendingOriginalEvidence.set(device.id, (pendingOriginalEvidence.get(device.id) ?? 0) + 1);
+      if (checkSupplement(device, fieldName, field)) {
+        if (fieldName === "launchPrice" && field.value === null) continue;
+      } else pendingOriginalEvidence.set(device.id, (pendingOriginalEvidence.get(device.id) ?? 0) + 1);
     } else {
       assert.ok(field.rawText, `${device.id}.${fieldName}: 缺少原始证据`);
     }
@@ -174,7 +210,7 @@ for (const coverageKey of Object.keys(crossBrandCoverage)) {
       .map((device) => device.id);
     const documentedGap = allDevices.filter((device) => `${device.brand}/${device.category}` === coverageKey
       && ((device.id === "redmi-book-14-2024" && fieldName === "displayType")
-        || (["expanded_core_spec_snapshots", "wearable_spec_snapshots"].includes(allRegistryById.get(device.id)?.sourcePageType)
+        || (["expanded_core_spec_snapshots", "wearable_spec_snapshots", "brand_expansion_spec_snapshots"].includes(allRegistryById.get(device.id)?.sourcePageType)
           && allRegistryById.get(device.id).fieldGaps?.some((gap) => gap.field === fieldName && gap.reason?.trim()))))
       .map((device) => device.id);
     assert.deepEqual(missing.sort(), documentedGap.sort(), `${coverageKey}.${fieldName}: 未记录的核心字段缺口`);

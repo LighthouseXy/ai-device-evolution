@@ -1,3 +1,4 @@
+import { appleStorePrices } from "@/lib/price-snapshots";
 // ==================== 新数据库模块 ====================
 // 从统一设备数据库加载多品牌数据，统一提供：
 // 1. 带来源元数据的原始 DbDevice 查询；
@@ -28,6 +29,7 @@ export type SpecField<T> = {
   note?: string;
   evidenceKind?: "excerpt" | "summary";
   fetchedAt?: string;
+  paletteEvidence?: { snapshotFile: string; verifiedAt: string; verificationMethod?: string };
   sourceSnapshotHash?: string;
   sourceUrl: string;
   sourceType: SpecSourceType;
@@ -42,6 +44,7 @@ export type PriceField = SpecField<number> & {
   configuration?: string;
   condition?: string;
   observedAt?: string;
+  availableFrom?: string;
   sourceName?: string;
   // 保留报价证据，但不作为正常设备的参考价或 AI 预算依据。
   excludedReason?: string;
@@ -71,8 +74,9 @@ export function getDevicePriceFields(
   priceType: "current" | "used",
   fallback: PriceField | undefined,
 ) {
+  const updates = priceType === "current" ? appleStorePrices(deviceId) : [];
   const stored = priceObservations[priceType][deviceId];
-  if (!stored) return fallback ? [fallback] : [];
+  if (!stored) return fallback ? [fallback, ...updates] : updates;
 
   return (Array.isArray(stored) ? stored : [stored]).map((observation): PriceField => ({
     ...observation,
@@ -82,7 +86,7 @@ export function getDevicePriceFields(
     verifiedAt: observation.observedAt,
     priceType,
     market: observation.market ?? "中国大陆",
-  }));
+  })).concat(updates);
 }
 
 // ComputedField 计算字段
@@ -471,7 +475,7 @@ export function getComparisonGroupLabelFlat(family: string, variant: string, tie
   } as Record<string, string>)[variant]
     ?? (/^(\d+(?:\.\d+)?)-inch$/.test(variant) ? variant.replace(/-inch$/, " 英寸")
       : variant.split("-").map(word => variantWords[word] ?? word).join(" "));
-  const baseLabel = variant === "standard" ? family : `${family} ${displayVariant}`;
+  const baseLabel = variant === "standard" || variant === "note" && /\bNote$/i.test(family) ? family : `${family} ${displayVariant}`;
   if (!tieredComparisonGroups.has(`${family}::${variant}`)) return baseLabel;
   const tierLabel = tier === "pro" ? "Pro 芯片" : tier === "max" ? "Max 芯片" : "标准芯片";
   return `${baseLabel} · ${tierLabel}`;

@@ -48,7 +48,7 @@
     },
     {
       "id": "huawei-watch-5-42-2025",
-      "modelName": "华为 WATCH 5 42mm 幻夜黑不锈钢",
+      "modelName": "华为 WATCH 5 42mm 幻月黑不锈钢",
       "generation": "2025",
       "releaseYear": 2025,
       "sourcePageType": "wearable_spec_snapshots",
@@ -68,7 +68,8 @@
       "referenceUrls": [
         "https://detail.zol.com.cn/2131/2130299/param.shtml",
         "https://www.ithome.com/0/860/045.htm",
-        "https://detail.zol.com.cn/GPSwatch/index2130299.shtml"
+        "https://detail.zol.com.cn/GPSwatch/index2130299.shtml",
+        "https://consumer.huawei.com/cn/wearables/watch-5/"
       ],
       "fieldGaps": [
         {
@@ -81,7 +82,7 @@
         "primary": {
           "url": "https://2a.zol-img.com.cn/product/272_320x240/336/ceeXXeQg7KK4M.png",
           "alt": "华为WATCH 5(42mm/幻夜黑 不锈钢表壳)",
-          "modelName": "华为 WATCH 5 42mm 幻夜黑不锈钢",
+          "modelName": "华为 WATCH 5 42mm 幻月黑不锈钢",
           "sourceUrl": "https://detail.zol.com.cn/GPSwatch/index2130299.shtml",
           "sourceName": "中关村在线",
           "fetchedAt": "2026-10-06T15:32:55.573Z",
@@ -90,7 +91,66 @@
         },
         "licenseStatus": "unknown"
       },
-      "category": "watch"
+      "category": "watch",
+      "colorNames": [
+        "幻月黑"
+      ],
+      "colorPaletteEvidence": {
+        "snapshotFile": "docs/research/android191-20261020/catalog-sources/watch5-product.html",
+        "verifiedAt": "2026-10-20",
+        "verificationMethod": "Exact official SKU/style/color/size text replay; old shared palette retained in correction ledger"
+      },
+      "colorVersionVerification": {
+        "reader": "reviewed_catalog_palette",
+        "targetId": "huawei-watch-5-42-2025",
+        "sourceUrl": "https://consumer.huawei.com/cn/wearables/watch-5/",
+        "sourceSnapshotHash": "6191a7610c4453ef6d34b87bb43786fce847277c6e61e12a90d7fdb6f7b63178",
+        "fetchedAt": "2026-10-20T04:33:59.288019+00:00",
+        "allowedColors": [
+          "幻月黑"
+        ],
+        "rawText": "幻月黑 42mm 316L 不锈钢表壳， 搭配氟橡胶表带",
+        "rejectedEvidence": {
+          "value": [
+            "幻夜黑"
+          ],
+          "rawText": "幻夜黑",
+          "evidenceKind": "excerpt",
+          "sourceUrl": "https://detail.zol.com.cn/2131/2130299/param.shtml",
+          "sourceType": "reference",
+          "confidence": 0.8,
+          "verifiedAt": "2026-10-06",
+          "fetchedAt": "2026-10-06T15:15:26.763Z",
+          "sourceSnapshotHash": "d28e3152f7c2f8d2bd03145dfc0007426161ec80dd542e1eaa8f8122c63e158b"
+        },
+        "ledger": "docs/research/android191-20261020/catalog-correction-ledger.json",
+        "verifiedAt": "2026-10-20",
+        "note": "官方42mm具名幻月黑＋316L＋氟橡胶，更正第三方幻夜黑旧名，不声称官方存在该别名。"
+      },
+      "rejectedColorNames": [
+        "幻夜黑"
+      ],
+      "imagePaletteCorrection": {
+        "reason": "官方42mm具名幻月黑＋316L＋氟橡胶，更正第三方幻夜黑旧名，不声称官方存在该别名。",
+        "ledger": "docs/research/android191-20261020/catalog-correction-ledger.json",
+        "oldColors": {
+          "value": [
+            "幻夜黑"
+          ],
+          "rawText": "幻夜黑",
+          "evidenceKind": "excerpt",
+          "sourceUrl": "https://detail.zol.com.cn/2131/2130299/param.shtml",
+          "sourceType": "reference",
+          "confidence": 0.8,
+          "verifiedAt": "2026-10-06",
+          "fetchedAt": "2026-10-06T15:15:26.763Z",
+          "sourceSnapshotHash": "d28e3152f7c2f8d2bd03145dfc0007426161ec80dd542e1eaa8f8122c63e158b"
+        },
+        "newColors": [
+          "幻月黑"
+        ],
+        "oldModelName": "华为 WATCH 5 42mm 幻夜黑不锈钢"
+      }
     },
     {
       "id": "huawei-watch-gt-3-pro-46-2022",
@@ -2725,7 +2785,8 @@
       "referenceUrls": [
         "https://detail.zol.com.cn/1407/1406647/param.shtml",
         "https://www.ithome.com/0/615/750.htm",
-        "https://detail.zol.com.cn/IntelligentBracelet/index1406647.shtml"
+        "https://detail.zol.com.cn/IntelligentBracelet/index1406647.shtml",
+        "https://consumer.huawei.com/cn/support/content/zh-cn15936679/"
       ],
       "fieldGaps": [
         {

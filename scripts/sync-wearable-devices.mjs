@@ -1,9 +1,11 @@
 import assert from "node:assert/strict";
+import { createHash } from "node:crypto";
 import fs from "node:fs/promises";
+import { applyReviewedColorLabels } from "./lib/reviewed-color-labels.mjs";
 import { pathToFileURL } from "node:url";
 import { getSourceSnapshot } from "./lib/source-snapshot.mjs";
 import { plainText, zolRows, extractZolProductImage } from "./lib/zol-device.mjs";
-import { mergeColorImages, readAppleProductImage, readOfficialColorGallery, readPconlineProductImage, safeImageUrl } from "./lib/device-images.mjs";
+import { applyExistingImageViewReview, applyReviewedImageRegion, mergeColorImages, readAppleProductImage, readOfficialColorGallery, readPconlineProductImage, readReviewedOppoWatchPalette, safeImageUrl } from "./lib/device-images.mjs";
 
 const isOfficial = url => /^(?:support\.apple\.com\/zh-cn\/|consumer\.huawei\.com\/cn\/|www\.samsung\.com\.cn\/|www\.honor\.com\/cn\/|www\.oppo\.com\/cn\/|www\.vivo\.com\.cn\/)/.test(url.slice(8));
 // 荣耀规格页将展示文本保存在 data-value 中，由浏览器填入。只读取这一官方组件的数据。
@@ -153,6 +155,9 @@ const targets = JSON.parse(await fs.readFile("scripts/fixtures/wearable-targets.
 const launchPrices = JSON.parse(await fs.readFile("scripts/fixtures/wearable-launch-prices.json", "utf8"));
 const images = JSON.parse(await fs.readFile("src/data/device-images.json", "utf8"));
 const galleries = JSON.parse(await fs.readFile("src/data/device-image-galleries.json", "utf8"));
+const imageRegionReviews = JSON.parse(await fs.readFile("scripts/fixtures/reviewed-image-regions.json", "utf8")).reviews;
+const existingImageViewReviews = JSON.parse(await fs.readFile("scripts/fixtures/reviewed-existing-image-views.json", "utf8")).reviews;
+const previousDevices = new Map(JSON.parse(await fs.readFile("src/data/devices-db.json", "utf8")).devices.map(device => [device.id, device]));
 const previousSources = new Map(JSON.parse(await fs.readFile("src/data/device-sources.json", "utf8")).devices.map(source => [source.id, source]));
 const devices = [], sources = [], inventory = [], blocked = [];
 const cache = new Map();
@@ -209,7 +214,7 @@ async function add(target, p, releasePage, rawRelease, year) {
     assert.ok(plainText(releasePage.html).includes(launch.pattern), "首发价格版型原文未找到");
     assert.ok(launch.pattern.replace(/(?<=\d),(?=\d)/g, "").includes(String(launch.value)), "首发价格与原文不一致");
     specs.launchPrice = { ...evidence(releasePage, launch.value, launch.pattern, "CNY"),
-      priceType: "launch", market: "中国大陆", configuration: `国行 ${target.modelName}`, condition: launch.condition ?? "首发全新",
+      priceType: "launch", market: "中国大陆", configuration: launch.configuration ?? `国行 ${target.modelName}`, condition: launch.condition ?? "首发全新",
       sourceName: isOfficial(releasePage.url) ? `${target.brand} 中国官网`
         : releasePage.url.includes("ithome.com") ? "IT之家发布报道" : releasePage.url.includes("mydrivers.com") ? "快科技发布报道" : "产品发布报道" };
   }
@@ -224,10 +229,34 @@ async function add(target, p, releasePage, rawRelease, year) {
     ...(excludedFields.length ? { excludedFields } : {}),
     notes: "尺寸、网络、材质版本条件保留；健康记录不用于医疗诊断。首发价、当前价、二手价无明确对应证据时留空。" };
   const previous = previousSources.get(device.id);
+  if (target.colorReviewNote) {
+    source.notes += ` ${target.colorReviewNote}`;
+    if (specs.colors) specs.colors.note = target.colorReviewNote;
+  }
+  const palette = previousDevices.get(device.id)?.specs.colors;
+  if (palette?.paletteEvidence) {
+    const proof = palette.paletteEvidence;
+    assert.equal(palette.sourceType, "official");
+    assert.equal(proof.verifiedAt, palette.verifiedAt);
+    assert.ok(proof.snapshotFile.startsWith("docs/research/") && !proof.snapshotFile.split("/").includes(".."));
+    const bytes = await fs.readFile(proof.snapshotFile);
+    assert.equal(createHash("sha256").update(bytes).digest("hex"), palette.sourceSnapshotHash);
+    assert.ok(palette.value.every(color => bytes.toString().includes(color)));
+    specs.colors = palette;
+    urls.push(palette.sourceUrl);
+    source.colorNames = previous.colorNames;
+    source.colorPaletteEvidence = previous.colorPaletteEvidence;
+  }
   if (previous?.colorVersionVerification) {
     const verification = previous.colorVersionVerification, origin = await page(verification.sourceUrl);
     assert.equal(origin.sha256, verification.sourceSnapshotHash);
-    assert.ok(plainText(origin.html).includes(verification.rawText));
+    if (verification.reader === "oppo_watch_mini_sku_matrix") {
+      assert.equal(verification.targetId, target.id);
+      assert.ok([verification.rejectedEvidence.value, verification.allowedColors].some(colors => JSON.stringify(colors) === JSON.stringify(specs.colors?.value)), "配色旧值漂移，停止套用纠错");
+      specs.colors = { ...evidence(origin, readReviewedOppoWatchPalette(origin.html, verification), verification.rawText), sourceType: "official", confidence: 1,
+        verifiedAt: verification.verifiedAt, note: verification.note };
+      urls.push(origin.url);
+    } else assert.ok(plainText(origin.html).includes(verification.rawText));
     assert.deepEqual(specs.colors?.value, verification.allowedColors, "再次采集不能恢复已拒绝的原配颜色组合");
     source.colorVersionVerification = verification;
     source.rejectedColorNames = previous.rejectedColorNames;
@@ -270,7 +299,24 @@ async function add(target, p, releasePage, rawRelease, year) {
   }
   if (image && safeImageUrl(image.url)) { images[device.id] = asset(image, target, imagePage); source.productImages = { primary: images[device.id], licenseStatus: "unknown" }; }
   else source.imageFieldGaps = [{ field: "defaultImage", reason: "未取得本型号可核验图片，不使用相似机型替代" }];
-  if (galleries[device.id]) source.productImages = { ...source.productImages, colors: galleries[device.id].colors, licenseStatus: "unknown" };
+  if (previous?.colorLabelReview) {
+    source.colorLabelReview = previous.colorLabelReview;
+    galleries[device.id] = applyReviewedColorLabels(device, source, galleries[device.id]);
+  }
+  if (previous?.rejectedColorNames) {
+    source.rejectedColorNames = previous.rejectedColorNames;
+    if (previous.imagePaletteCorrection) source.imagePaletteCorrection = previous.imagePaletteCorrection;
+    if (galleries[device.id]) galleries[device.id].colors = galleries[device.id].colors.filter(color => !source.rejectedColorNames.includes(color.name));
+  }
+  images[device.id] = applyExistingImageViewReview(images[device.id], device.id, "__primary__", existingImageViewReviews);
+  if (source.productImages?.primary) source.productImages.primary = images[device.id];
+  if (galleries[device.id]) {
+    for (const color of galleries[device.id].colors) {
+      color.image = applyExistingImageViewReview(color.image, device.id, color.name, existingImageViewReviews);
+      color.image = applyReviewedImageRegion(color.image, device.id, color.name, imageRegionReviews);
+    }
+    source.productImages = { ...source.productImages, colors: galleries[device.id].colors, licenseStatus: "unknown" };
+  }
   devices.push(device); sources.push({ ...source, category: target.category });
   inventory.push({ id: device.id, modelName: device.modelName, category: target.category, releaseYear: year, status: "present", sourceUrls: urls });
 }

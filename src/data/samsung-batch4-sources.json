@@ -9,7 +9,8 @@
       "sourceStatus": "verified",
       "referenceUrls": [
         "https://www.samsung.com.cn/smartphones/samsung-w24/",
-        "https://www.ithome.com/0/719/456.htm"
+        "https://www.ithome.com/0/719/456.htm",
+        "https://www.samsung.com.cn/smartphones/samsung-w24/buy/"
       ],
       "releaseEvidence": {
         "value": "2023",
@@ -136,7 +137,9 @@
         "sourceSnapshotHash": "fb958bbf734dafaaca18c10bb0b0115e7073ef7468f1a2695537ebe46949dbe5"
       },
       "imageLicense": "unknown",
-      "colorNames": [],
+      "colorNames": [
+        "纳多灰"
+      ],
       "productImage": {
         "url": "https://images.samsung.com.cn/is/image/samsung/assets/cn/smartphones/samsung-w24/images/W24-KV-pc-new-1019-1.jpg",
         "alt": "Samsung W24",
@@ -146,7 +149,15 @@
         "fetchedAt": "2026-10-05T20:13:54.007Z",
         "sourceSnapshotHash": "88c9d80408d6bdf3a8be7ad8ef2feff635594a5b255e339cca96b60e9a257f88"
       },
-      "sourceInputKind": "official_cn_model_marketing_and_launch_configuration"
+      "sourceInputKind": "official_cn_model_marketing_and_launch_configuration",
+      "colorPaletteEvidence": {
+        "sourceUrl": "https://www.samsung.com.cn/smartphones/samsung-w24/",
+        "sourceType": "official",
+        "sourceSnapshotHash": "69fc8c09eeb44eb047b6e026111f1074343d5e72b4302400fcc06bcab39ee347",
+        "snapshotFile": "docs/research/samsung-phase2-20261019/sources/69fc8c09eeb4-samsung-w24-2023.html",
+        "verifiedAt": "2026-10-19",
+        "evidenceKind": "official_palette_text_or_sku_dom"
+      }
     },
     {
       "id": "samsung-w26-2025",

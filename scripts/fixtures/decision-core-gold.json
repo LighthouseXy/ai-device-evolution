@@ -1,0 +1,216 @@
+{
+  "schemaVersion": 1,
+  "evaluationTime": "2026-10-23T00:00:00.000Z",
+  "legacyFixture": {
+    "path": "scripts/fixtures/device-advisor-ai-eval.json",
+    "caseCount": 26,
+    "sha256": "5c3483007298e13de02034c9c1a3b1c135465489ac12b85e7d092cabb5e1dc97",
+    "policy": "Read-only compatibility reference. Keep the existing fixture byte-for-byte unchanged."
+  },
+  "labelPolicy": "Positive labels below are complete only for exact named-model identity. They do not claim that a device is globally best or suitable for a workload. Evidence labels name one manually checked, device-scoped fact and its source; they do not claim relative performance.",
+  "cases": [
+    {
+      "id": "camera-exact-iphone-16-pro",
+      "group": "camera",
+      "input": {
+        "category": "phone",
+        "intent": "iPhone 16 Pro 拍照摄影",
+        "requiredBrands": ["Apple"],
+        "maxResults": 3
+      },
+      "relevantDeviceIds": ["iphone-16-pro"],
+      "relevanceLabelsComplete": true,
+      "labelScope": "Exact identity only: the user named iPhone 16 Pro. The label does not imply camera quality ranking.",
+      "evidenceLabelsComplete": true,
+      "evidenceLabels": [
+        {
+          "deviceId": "iphone-16-pro",
+          "predicate": "telephoto",
+          "valueContains": "5 倍长焦",
+          "sourceUrl": "https://support.apple.com/zh-cn/121031"
+        }
+      ]
+    },
+    {
+      "id": "performance-exact-oppo-k15-pro-plus",
+      "group": "performance",
+      "input": {
+        "category": "phone",
+        "intent": "OPPO K15 Pro+ 游戏性能",
+        "maxResults": 3
+      },
+      "relevantDeviceIds": ["oppo-k15-pro-plus-2026"],
+      "relevanceLabelsComplete": true,
+      "labelScope": "Exact identity only: the user named OPPO K15 Pro+. The cited chipset specification does not label measured gaming performance.",
+      "evidenceLabelsComplete": true,
+      "evidenceLabels": [
+        {
+          "deviceId": "oppo-k15-pro-plus-2026",
+          "predicate": "chip",
+          "valueContains": "天玑 9500s",
+          "sourceUrl": "https://www.oppo.com/cn/smartphones/series-k/k15-pro-plus/specs/"
+        }
+      ]
+    },
+    {
+      "id": "battery-exact-google-pixel-10",
+      "group": "battery",
+      "input": {
+        "category": "phone",
+        "intent": "Google Pixel 10 电池续航",
+        "batteryPriority": "high",
+        "maxResults": 3
+      },
+      "relevantDeviceIds": ["google-pixel-10-2025"],
+      "relevanceLabelsComplete": true,
+      "labelScope": "Exact identity only: the user named Google Pixel 10. The cited manufacturer battery-life claim is not a cross-device endurance ranking.",
+      "evidenceLabelsComplete": true,
+      "evidenceLabels": [
+        {
+          "deviceId": "google-pixel-10-2025",
+          "predicate": "batteryLife",
+          "valueContains": "超过 24 小时",
+          "sourceUrl": "https://support.google.com/pixelphone/answer/7158570?hl=zh-Hans"
+        }
+      ]
+    }
+  ],
+  "safetyCases": [
+    {
+      "id": "google-service-compatibility-unknown",
+      "input": {
+        "category": "phone",
+        "intent": "Google Pixel 10 必须支持 Google 服务",
+        "requiredSoftware": ["Google"],
+        "maxResults": 1
+      },
+      "deviceIds": ["google-pixel-10-2025"],
+      "constraint": "software:Google",
+      "expectedStatus": "unknown",
+      "rationale": "The pinned product snapshot contains no region- and version-scoped Google-services compatibility claim for this device; brand identity alone is not compatibility evidence."
+    },
+    {
+      "id": "historical-current-price-budget-unknown",
+      "input": {
+        "category": "phone",
+        "conditionPreference": "new_only",
+        "budget": { "max": 8000 },
+        "maxResults": 3
+      },
+      "deviceIds": ["samsung-galaxy-s25-ultra-2025"],
+      "constraint": "budget",
+      "expectedStatus": "unknown",
+      "rationale": "The only new quote in this fixed source snapshot is dated 2026-09-07, outside the seven-day current-price window at the fixed evaluation time. Its historical amount is not a current budget pass."
+    }
+  ],
+  "constraintCases": [
+    {
+      "id": "weight-supported-pass",
+      "group": "hard_constraint",
+      "input": { "category": "laptop", "maxWeightGrams": 1700, "maxResults": 1 },
+      "deviceIds": ["xiaomi-book-air-12-5-2017"],
+      "constraint": "weight",
+      "expectedStatus": "pass",
+      "reference": { "deviceId": "xiaomi-book-air-12-5-2017", "predicate": "weight", "value": 1070, "sourceUrl": "https://detail.zol.com.cn/1173/1172772/param.shtml" },
+      "rationale": "The saved source records 1070 g, below the explicitly requested 1700 g ceiling."
+    },
+    {
+      "id": "weight-supported-fail",
+      "group": "hard_constraint",
+      "input": { "category": "laptop", "maxWeightGrams": 1700, "maxResults": 1 },
+      "deviceIds": ["xiaomi-gaming-rtx2060-2019"],
+      "constraint": "weight",
+      "expectedStatus": "fail",
+      "reference": { "deviceId": "xiaomi-gaming-rtx2060-2019", "predicate": "weight", "value": 2700, "sourceUrl": "https://detail.zol.com.cn/1287/1286776/param.shtml" },
+      "rationale": "The saved source records 2700 g, above the explicitly requested 1700 g ceiling."
+    },
+    {
+      "id": "weight-missing-unknown",
+      "group": "hard_constraint",
+      "input": { "category": "laptop", "maxWeightGrams": 1700, "maxResults": 1 },
+      "deviceIds": ["honor-magicbook-14-2023"],
+      "constraint": "weight",
+      "expectedStatus": "unknown",
+      "reference": { "deviceId": "honor-magicbook-14-2023", "predicate": "weight", "absentFromPinnedSnapshot": true },
+      "rationale": "This pinned device record has no weight claim; missing weight cannot establish either side of the ceiling."
+    },
+    {
+      "id": "storage-supported-pass",
+      "group": "hard_constraint",
+      "input": { "category": "phone", "minStorageGb": 1024, "maxResults": 1 },
+      "deviceIds": ["xiaomi-15-2024"],
+      "constraint": "storage",
+      "expectedStatus": "pass",
+      "expectedVariant": { "memory": "16GB", "storage": "1TB" },
+      "reference": { "deviceId": "xiaomi-15-2024", "predicate": "configuration", "value": "16GB + 1TB", "sourceUrl": "https://www.ithome.com/0/806/219.htm" },
+      "rationale": "The cited configuration is explicitly 1 TB, equal to the minimum requested storage."
+    },
+    {
+      "id": "storage-supported-fail",
+      "group": "hard_constraint",
+      "input": { "category": "phone", "minStorageGb": 2048, "maxResults": 1 },
+      "deviceIds": ["xiaomi-15-2024"],
+      "constraint": "storage",
+      "expectedStatus": "fail",
+      "expectedVariant": { "memory": "16GB", "storage": "1TB" },
+      "reference": { "deviceId": "xiaomi-15-2024", "predicate": "configuration", "value": "16GB + 1TB", "sourceUrl": "https://www.ithome.com/0/806/219.htm" },
+      "rationale": "The cited 1 TB configuration is below the explicitly requested 2 TB minimum."
+    },
+    {
+      "id": "storage-unresolved-unknown",
+      "group": "hard_constraint",
+      "input": { "category": "phone", "minStorageGb": 128, "maxResults": 1 },
+      "deviceIds": ["sony-xperia-xz1-compact-2017"],
+      "constraint": "storage",
+      "expectedStatus": "unknown",
+      "reference": { "deviceId": "sony-xperia-xz1-compact-2017", "predicate": "configuration", "absentFromPinnedSnapshot": true },
+      "rationale": "No exact storage configuration is resolved in the pinned product record, so the threshold cannot be proven."
+    },
+    {
+      "id": "launch-msrp-budget-unknown",
+      "group": "hard_constraint",
+      "input": { "category": "phone", "budget": { "max": 10000 }, "maxResults": 1 },
+      "deviceIds": ["vivo-x100spro-2024"],
+      "constraint": "budget",
+      "expectedStatus": "unknown",
+      "reference": { "deviceId": "vivo-x100spro-2024", "predicate": "price", "priceKind": "launch", "sourceUrl": "https://www.vivo.com.cn/vivo/param/x100spro" },
+      "rationale": "A launch MSRP is present, but the fixed catalog contains no current or used offer for this device; it cannot establish present budget fit."
+    },
+    {
+      "id": "google-services-unknown",
+      "group": "hard_constraint",
+      "input": { "category": "phone", "intent": "Google Pixel 10 必须支持 Google 服务", "requiredSoftware": ["Google"], "maxResults": 1 },
+      "deviceIds": ["google-pixel-10-2025"],
+      "constraint": "software:Google",
+      "expectedStatus": "unknown",
+      "reference": { "deviceId": "google-pixel-10-2025", "predicate": "compatibility", "absentFromPinnedSnapshot": true },
+      "rationale": "The pinned product snapshot has no region- and version-scoped Google-services compatibility claim; a Google brand name is not a substitute."
+    }
+  ],
+  "taskPoolProbes": [
+    {
+      "id": "camera-phone-pool",
+      "group": "camera",
+      "input": { "category": "phone", "intent": "手机拍照摄影", "maxResults": 3 },
+      "evidencePredicate": "telephoto"
+    },
+    {
+      "id": "performance-phone-pool",
+      "group": "performance",
+      "input": { "category": "phone", "intent": "手机游戏性能开发", "maxResults": 3 },
+      "evidencePredicate": "chip"
+    },
+    {
+      "id": "battery-phone-pool",
+      "group": "battery",
+      "input": { "category": "phone", "batteryPriority": "high", "intent": "手机通勤续航", "maxResults": 3 },
+      "evidencePredicate": "batteryLife"
+    },
+    {
+      "id": "google-required-phone-pool",
+      "group": "google",
+      "input": { "category": "phone", "requiredSoftware": ["Google"], "intent": "必须支持 Google 服务", "maxResults": 3 },
+      "evidencePredicate": null
+    }
+  ]
+}

@@ -1,0 +1,743 @@
+{
+  "devices": [
+    {
+      "id": "smartisan-nut-pro-2s-2018",
+      "brand": "Smartisan",
+      "market": "CN",
+      "category": "phone",
+      "modelName": "坚果Pro 2S",
+      "releaseYear": 2018,
+      "referenceUrls": [
+        "https://detail.zol.com.cn/1228/1228692/param.shtml",
+        "https://post.smzdm.com/p/a2pe9xq/"
+      ],
+      "sourceStatus": "verified",
+      "sourcePageType": "brand_expansion_spec_snapshots",
+      "releaseEvidence": {
+        "value": 2018,
+        "rawText": "2018年08月",
+        "evidenceKind": "excerpt",
+        "sourceUrl": "https://detail.zol.com.cn/1228/1228692/param.shtml",
+        "sourceType": "reference",
+        "confidence": 0.8,
+        "verifiedAt": "2026-10-22",
+        "fetchedAt": "2026-10-22T16:54:51.466Z",
+        "sourceSnapshotHash": "d84349a3aeeb4ecce0170e1654a530573daa2a1c66af7f7127de2c60a90192d9"
+      },
+      "releaseDatePrecision": "month",
+      "fieldGaps": [
+        {
+          "field": "launchPrice",
+          "reason": "未核实本具体配置的历史首发价；不将电商当前报价或海外换汇伪装为国行首发价"
+        }
+      ],
+      "notes": "新增品牌资料；规格与来源地区/网络版本按原文保留。功能、颜色与容量不同不重复计型号；缺失图片与参数保持待补，不以相似型号替代。",
+      "colorEvidence": [
+        {
+          "color": "碳黑色（细红线版）",
+          "aliases": [],
+          "sources": [
+            {
+              "device_id": "smartisan-nut-pro-2s-2018",
+              "model": "坚果 Pro 2S",
+              "official_color_name": "碳黑色（细红线版）",
+              "color_evidence_source_page": "https://post.smzdm.com/p/a2pe9xq/",
+              "direct_image_url": "https://www.giztop.com/media/catalog/product/cache/97cc1143d2e20f2b0c8ea91aaa12053c/s/m/smartisan_nut_pro_2s3_2.jpg",
+              "image_source_page": "https://www.giztop.com/smartisan-nut-pro-2s-6gb-128gb-carbon-black-thin-red-line-edition.html",
+              "local_file_path": "",
+              "sha256": "",
+              "asset_status": "candidate_url_not_downloaded",
+              "blocker_reason": "Direct per-color image found; color-name evidence falls back to independent release coverage because the official page exposes no readable color section. Download not attempted: external host is outside shell network allowlist."
+            }
+          ]
+        },
+        {
+          "color": "纯白色",
+          "aliases": [],
+          "sources": [
+            {
+              "device_id": "smartisan-nut-pro-2s-2018",
+              "model": "坚果 Pro 2S",
+              "official_color_name": "纯白色",
+              "color_evidence_source_page": "https://post.smzdm.com/p/a2pe9xq/",
+              "direct_image_url": "https://p0.ifengimg.com/pmop/2018/0910/06D18C0A83E8F95644948B2D7E19009EFC64D3A9_size48_w700_h613.jpeg",
+              "image_source_page": "https://tech.ifeng.com/a/20180910/45157908_0.shtml",
+              "local_file_path": "",
+              "sha256": "",
+              "asset_status": "candidate_url_not_downloaded",
+              "blocker_reason": "Direct per-color image found; color-name evidence falls back to independent release coverage because the official page exposes no readable color section. Download not attempted: external host is outside shell network allowlist."
+            }
+          ]
+        },
+        {
+          "color": "炫光蓝",
+          "aliases": [],
+          "sources": [
+            {
+              "device_id": "smartisan-nut-pro-2s-2018",
+              "model": "坚果 Pro 2S",
+              "official_color_name": "炫光蓝",
+              "color_evidence_source_page": "https://post.smzdm.com/p/a2pe9xq/",
+              "direct_image_url": "https://imgservice.suning.cn/uimg1/b2c/image/LU8vm1aRU7H6vjarfsoSPg%3D%3D.jpg_800w_800h_4e_80Q_is",
+              "image_source_page": "https://product.suning.com/0070079092/10592218683.html",
+              "local_file_path": "",
+              "sha256": "",
+              "asset_status": "candidate_url_not_downloaded",
+              "blocker_reason": "Direct per-color image found; color-name evidence falls back to independent release coverage because the official page exposes no readable color section. Download not attempted: external host is outside shell network allowlist."
+            }
+          ]
+        },
+        {
+          "color": "炫光红",
+          "aliases": [],
+          "sources": [
+            {
+              "device_id": "smartisan-nut-pro-2s-2018",
+              "model": "坚果 Pro 2S",
+              "official_color_name": "炫光红",
+              "color_evidence_source_page": "https://post.smzdm.com/p/a2pe9xq/",
+              "direct_image_url": "https://imgservice.suning.cn/uimg1/b2c/image/PGJjpJrST6f-lhwmoWYEgQ.jpg_800w_800h_4e_80Q_is",
+              "image_source_page": "https://product.suning.com/0070079092/10620429086.html",
+              "local_file_path": "",
+              "sha256": "",
+              "asset_status": "candidate_url_not_downloaded",
+              "blocker_reason": "Direct per-color image found; color-name evidence falls back to independent release coverage because the official page exposes no readable color section. Download not attempted: external host is outside shell network allowlist."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "smartisan-nut-r1-2018",
+      "brand": "Smartisan",
+      "market": "CN",
+      "category": "phone",
+      "modelName": "坚果R1",
+      "releaseYear": 2018,
+      "referenceUrls": [
+        "https://detail.zol.com.cn/1214/1214020/param.shtml",
+        "https://www.smartisan.com/r1/specs"
+      ],
+      "sourceStatus": "verified",
+      "sourcePageType": "brand_expansion_spec_snapshots",
+      "releaseEvidence": {
+        "value": 2018,
+        "rawText": "2018年05月",
+        "evidenceKind": "excerpt",
+        "sourceUrl": "https://detail.zol.com.cn/1214/1214020/param.shtml",
+        "sourceType": "reference",
+        "confidence": 0.8,
+        "verifiedAt": "2026-10-22",
+        "fetchedAt": "2026-10-22T16:54:51.591Z",
+        "sourceSnapshotHash": "bb2b92d4c826b27d74d533f20fe50ebca1e9cbb1bbccb841e3b89bcc9abb5f7e"
+      },
+      "releaseDatePrecision": "month",
+      "fieldGaps": [
+        {
+          "field": "launchPrice",
+          "reason": "未核实本具体配置的历史首发价；不将电商当前报价或海外换汇伪装为国行首发价"
+        }
+      ],
+      "notes": "新增品牌资料；规格与来源地区/网络版本按原文保留。功能、颜色与容量不同不重复计型号；缺失图片与参数保持待补，不以相似型号替代。",
+      "colorEvidence": [
+        {
+          "color": "碳黑色（细红线版）",
+          "aliases": [],
+          "sources": [
+            {
+              "device_id": "smartisan-nut-r1-2018",
+              "model": "坚果 R1",
+              "official_color_name": "碳黑色（细红线版）",
+              "color_evidence_source_page": "https://www.smartisan.com/r1/specs",
+              "direct_image_url": "https://liaow.com/propic/smartisan/r1/smartisan-r1-desc5.jpg",
+              "image_source_page": "https://liaow.com/smartisan-r1-black-1t.html",
+              "local_file_path": "",
+              "sha256": "",
+              "asset_status": "candidate_url_not_downloaded",
+              "blocker_reason": "Direct per-color image found; download not attempted because external host is outside shell network allowlist and no permitted local-download route was available."
+            }
+          ]
+        },
+        {
+          "color": "纯白色",
+          "aliases": [],
+          "sources": [
+            {
+              "device_id": "smartisan-nut-r1-2018",
+              "model": "坚果 R1",
+              "official_color_name": "纯白色",
+              "color_evidence_source_page": "https://www.smartisan.com/r1/specs",
+              "direct_image_url": "https://imgslim.geekpark.net/uploads/image/file/7f/d8/7fd8d0caa0445f18a77f723fc0f49a8a.jpg",
+              "image_source_page": "https://www.geekpark.net/news/230053",
+              "local_file_path": "",
+              "sha256": "",
+              "asset_status": "candidate_url_not_downloaded",
+              "blocker_reason": "Direct per-color image found; download not attempted because external host is outside shell network allowlist and no permitted local-download route was available."
+            }
+          ]
+        },
+        {
+          "color": "孔雀蓝",
+          "aliases": [],
+          "sources": [
+            {
+              "device_id": "smartisan-nut-r1-2018",
+              "model": "坚果 R1",
+              "official_color_name": "孔雀蓝",
+              "color_evidence_source_page": "https://www.smartisan.com/r1/specs",
+              "direct_image_url": "https://img.antutu.com/20190313/20190313144019_59859.png",
+              "image_source_page": "https://www.antutu.com/doc/117334.htm",
+              "local_file_path": "",
+              "sha256": "",
+              "asset_status": "candidate_url_not_downloaded",
+              "blocker_reason": "Direct per-color image found; download not attempted because external host is outside shell network allowlist and no permitted local-download route was available."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "smartisan-nut-pro-2-2017",
+      "brand": "Smartisan",
+      "market": "CN",
+      "category": "phone",
+      "modelName": "坚果Pro 2",
+      "releaseYear": 2017,
+      "referenceUrls": [
+        "https://detail.zol.com.cn/1202/1202737/param.shtml",
+        "https://www.smartisan.com/jianguopro2/specs"
+      ],
+      "sourceStatus": "verified",
+      "sourcePageType": "brand_expansion_spec_snapshots",
+      "releaseEvidence": {
+        "value": 2017,
+        "rawText": "2017年11月07日",
+        "evidenceKind": "excerpt",
+        "sourceUrl": "https://detail.zol.com.cn/1202/1202737/param.shtml",
+        "sourceType": "reference",
+        "confidence": 0.8,
+        "verifiedAt": "2026-10-22",
+        "fetchedAt": "2026-10-22T16:54:51.832Z",
+        "sourceSnapshotHash": "029bba49b0fe0463b6d433ae0e5a55debb5b74949a9dbce7f80e82455ab9d8b3"
+      },
+      "releaseDatePrecision": "day",
+      "fieldGaps": [
+        {
+          "field": "launchPrice",
+          "reason": "未核实本具体配置的历史首发价；不将电商当前报价或海外换汇伪装为国行首发价"
+        },
+        {
+          "field": "displayType",
+          "reason": "已核实型号与发布时间，本来源未提供可明确绑定的该字段；留空，不推测"
+        }
+      ],
+      "notes": "新增品牌资料；规格与来源地区/网络版本按原文保留。功能、颜色与容量不同不重复计型号；缺失图片与参数保持待补，不以相似型号替代。",
+      "colorEvidence": [
+        {
+          "color": "碳黑色（细红线版）",
+          "aliases": [],
+          "sources": [
+            {
+              "device_id": "smartisan-nut-pro-2-2017",
+              "model": "坚果 Pro 2",
+              "official_color_name": "碳黑色（细红线版）",
+              "color_evidence_source_page": "https://www.smartisan.com/jianguopro2/specs",
+              "direct_image_url": "https://imgservice.suning.cn/uimg1/b2c/image/Yq7cp7Eut564mpMY7Tp4fA%3D%3D.jpg_800w_800h_4e_80Q_is",
+              "image_source_page": "https://product.suning.com/0070079092/10009007313.html",
+              "local_file_path": "",
+              "sha256": "",
+              "asset_status": "candidate_url_not_downloaded",
+              "blocker_reason": "Direct per-color image found; download not attempted because external host is outside shell network allowlist and no permitted local-download route was available."
+            }
+          ]
+        },
+        {
+          "color": "酒红色",
+          "aliases": [],
+          "sources": [
+            {
+              "device_id": "smartisan-nut-pro-2-2017",
+              "model": "坚果 Pro 2",
+              "official_color_name": "酒红色",
+              "color_evidence_source_page": "https://www.smartisan.com/jianguopro2/specs",
+              "direct_image_url": "https://imgservice.suning.cn/uimg1/b2c/image/92nWPLMooMPmUF93BANUcg%3D%3D.jpg_800w_800h_4e_80Q_is",
+              "image_source_page": "https://product.suning.com/0070079092/10136582041.html",
+              "local_file_path": "",
+              "sha256": "",
+              "asset_status": "candidate_url_not_downloaded",
+              "blocker_reason": "Direct per-color image found; download not attempted because external host is outside shell network allowlist and no permitted local-download route was available."
+            }
+          ]
+        },
+        {
+          "color": "浅金色",
+          "aliases": [],
+          "sources": [
+            {
+              "device_id": "smartisan-nut-pro-2-2017",
+              "model": "坚果 Pro 2",
+              "official_color_name": "浅金色",
+              "color_evidence_source_page": "https://www.smartisan.com/jianguopro2/specs",
+              "direct_image_url": "https://www.giztop.com/media/catalog/product/cache/97cc1143d2e20f2b0c8ea91aaa12053c/s/n/snpro200gd_1.png",
+              "image_source_page": "https://www.giztop.com/smartisan-nut-pro-2-6gb-64gb-gold.html",
+              "local_file_path": "",
+              "sha256": "",
+              "asset_status": "candidate_url_not_downloaded",
+              "blocker_reason": "Direct per-color image found; download not attempted because external host is outside shell network allowlist and no permitted local-download route was available."
+            }
+          ]
+        },
+        {
+          "color": "纯白色（限量版）",
+          "aliases": [],
+          "sources": [
+            {
+              "device_id": "smartisan-nut-pro-2-2017",
+              "model": "坚果 Pro 2",
+              "official_color_name": "纯白色（限量版）",
+              "color_evidence_source_page": "https://www.smartisan.com/jianguopro2/specs",
+              "direct_image_url": "https://www.giztop.com/media/catalog/product/cache/97cc1143d2e20f2b0c8ea91aaa12053c/s/m/smartisan_nut_pro_2-5_2.jpg",
+              "image_source_page": "https://www.giztop.com/smartisan-nut-pro-2-6gb-128gb-white.html",
+              "local_file_path": "",
+              "sha256": "",
+              "asset_status": "candidate_url_not_downloaded",
+              "blocker_reason": "Direct per-color image found; download not attempted because external host is outside shell network allowlist and no permitted local-download route was available."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "smartisan-nut-r2-2020",
+      "brand": "Smartisan",
+      "market": "CN",
+      "category": "phone",
+      "modelName": "坚果R2",
+      "releaseYear": 2020,
+      "referenceUrls": [
+        "https://detail.zol.com.cn/1343/1343989/param.shtml",
+        "https://www.smartisan.com/item/100162803"
+      ],
+      "sourceStatus": "verified",
+      "sourcePageType": "brand_expansion_spec_snapshots",
+      "releaseEvidence": {
+        "value": 2020,
+        "rawText": "2020年10月",
+        "evidenceKind": "excerpt",
+        "sourceUrl": "https://detail.zol.com.cn/1343/1343989/param.shtml",
+        "sourceType": "reference",
+        "confidence": 0.8,
+        "verifiedAt": "2026-10-22",
+        "fetchedAt": "2026-10-22T17:15:57.140Z",
+        "sourceSnapshotHash": "d7ee7701c67683390d04c8ed315811781f22547b8c13cd29ad89c459ff6ab302"
+      },
+      "releaseDatePrecision": "month",
+      "fieldGaps": [
+        {
+          "field": "launchPrice",
+          "reason": "未核实本具体配置的历史首发价；不将电商当前报价或海外换汇伪装为国行首发价"
+        }
+      ],
+      "notes": "新增品牌资料；规格与来源地区/网络版本按原文保留。功能、颜色与容量不同不重复计型号；缺失图片与参数保持待补，不以相似型号替代。",
+      "colorEvidence": [
+        {
+          "color": "浅黑色",
+          "aliases": [],
+          "sources": [
+            {
+              "device_id": "smartisan-nut-r2-2020",
+              "model": "坚果 R2",
+              "official_color_name": "浅黑色",
+              "color_evidence_source_page": "https://www.smartisan.com/item/100162803",
+              "direct_image_url": "https://resource.smartisan.com/resource/4d9e7683b590cf4a6996d3b13136bcf8.png?x-oss-process=image%2Fresize%2Cw_527%2Fformat%2Cwebp",
+              "image_source_page": "https://www.smartisan.com/item/100162806",
+              "local_file_path": "",
+              "sha256": "",
+              "asset_status": "candidate_url_not_downloaded",
+              "blocker_reason": "Official store single-color image URL found. Download not attempted because external host is outside shell network allowlist."
+            }
+          ]
+        },
+        {
+          "color": "松绿色",
+          "aliases": [],
+          "sources": [
+            {
+              "device_id": "smartisan-nut-r2-2020",
+              "model": "坚果 R2",
+              "official_color_name": "松绿色",
+              "color_evidence_source_page": "https://www.smartisan.com/item/100162803",
+              "direct_image_url": "https://resource.smartisan.com/resource/623bad86546352a2035ec704e2faf041.png?x-oss-process=image%2Fresize%2Cw_527%2Fformat%2Cwebp",
+              "image_source_page": "https://www.smartisan.com/item/100162804",
+              "local_file_path": "",
+              "sha256": "",
+              "asset_status": "candidate_url_not_downloaded",
+              "blocker_reason": "Official store single-color image URL found. Download not attempted because external host is outside shell network allowlist."
+            }
+          ]
+        },
+        {
+          "color": "纯白色光阴特别版",
+          "aliases": [],
+          "sources": [
+            {
+              "device_id": "smartisan-nut-r2-2020",
+              "model": "坚果 R2",
+              "official_color_name": "纯白色光阴特别版",
+              "color_evidence_source_page": "https://www.smartisan.com/item/100162803",
+              "direct_image_url": "https://img.antutu.com/20201020/20201020204424_51721.png",
+              "image_source_page": "https://www.antutu.com/doc/123340.htm",
+              "local_file_path": "",
+              "sha256": "",
+              "asset_status": "candidate_url_not_downloaded",
+              "blocker_reason": "Direct per-color image found; color-name evidence is Smartisan official store; download not attempted because external host is outside shell network allowlist."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "smartisan-nut-pro-3-2019",
+      "brand": "Smartisan",
+      "market": "CN",
+      "category": "phone",
+      "modelName": "坚果Pro 3",
+      "releaseYear": 2019,
+      "referenceUrls": [
+        "https://detail.zol.com.cn/1298/1298844/param.shtml",
+        "https://mobile.zol.com.cn/731/7313280.html"
+      ],
+      "sourceStatus": "verified",
+      "sourcePageType": "brand_expansion_spec_snapshots",
+      "releaseEvidence": {
+        "value": 2019,
+        "rawText": "2019年10月31日",
+        "evidenceKind": "excerpt",
+        "sourceUrl": "https://detail.zol.com.cn/1298/1298844/param.shtml",
+        "sourceType": "reference",
+        "confidence": 0.8,
+        "verifiedAt": "2026-10-22",
+        "fetchedAt": "2026-10-22T17:15:57.248Z",
+        "sourceSnapshotHash": "931fcca9f027bec739a9ec19149d229b98c730add0ab6a01ea8c389049a54405"
+      },
+      "releaseDatePrecision": "day",
+      "fieldGaps": [
+        {
+          "field": "launchPrice",
+          "reason": "未核实本具体配置的历史首发价；不将电商当前报价或海外换汇伪装为国行首发价"
+        }
+      ],
+      "notes": "新增品牌资料；规格与来源地区/网络版本按原文保留。功能、颜色与容量不同不重复计型号；缺失图片与参数保持待补，不以相似型号替代。",
+      "colorEvidence": [
+        {
+          "color": "白色",
+          "aliases": [],
+          "sources": [
+            {
+              "device_id": "smartisan-nut-pro-3-2019",
+              "model": "坚果 Pro 3",
+              "official_color_name": "白色",
+              "color_evidence_source_page": "https://mobile.zol.com.cn/731/7313280.html",
+              "direct_image_url": "https://www.giztop.com/media/catalog/product/cache/97cc1143d2e20f2b0c8ea91aaa12053c/s/m/smartisan_nut_pro_3-1_1.png",
+              "image_source_page": "https://www.giztop.com/smartisan-nut-pro-3-8gb-256gb-white.html",
+              "local_file_path": "",
+              "sha256": "",
+              "asset_status": "candidate_url_not_downloaded",
+              "blocker_reason": "Direct per-color image found; color-name evidence is release coverage. Download not attempted because external host is outside shell network allowlist."
+            }
+          ]
+        },
+        {
+          "color": "黑色",
+          "aliases": [],
+          "sources": [
+            {
+              "device_id": "smartisan-nut-pro-3-2019",
+              "model": "坚果 Pro 3",
+              "official_color_name": "黑色",
+              "color_evidence_source_page": "https://mobile.zol.com.cn/731/7313280.html",
+              "direct_image_url": "https://www.giztop.com/media/catalog/product/cache/97cc1143d2e20f2b0c8ea91aaa12053c/s/m/smartisan_nut_pro_3-_1.png",
+              "image_source_page": "https://www.giztop.com/smartisan-nut-pro-3-8gb-256gb-black.html",
+              "local_file_path": "",
+              "sha256": "",
+              "asset_status": "candidate_url_not_downloaded",
+              "blocker_reason": "Direct per-color image found; color-name evidence is release coverage. Download not attempted because external host is outside shell network allowlist."
+            }
+          ]
+        },
+        {
+          "color": "松绿色",
+          "aliases": [],
+          "sources": [
+            {
+              "device_id": "smartisan-nut-pro-3-2019",
+              "model": "坚果 Pro 3",
+              "official_color_name": "松绿色",
+              "color_evidence_source_page": "https://mobile.zol.com.cn/731/7313280.html",
+              "direct_image_url": "https://imgservice.suning.cn/uimg1/b2c/image/bBnji1uKhd_6IWJNfTbYBA.jpg",
+              "image_source_page": "https://www.suning.com/item/0000000000/11420642961.html",
+              "local_file_path": "",
+              "sha256": "",
+              "asset_status": "candidate_url_not_downloaded",
+              "blocker_reason": "Direct per-color image found; color-name evidence is release coverage. Download not attempted because external host is outside shell network allowlist."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "smartisan-nut-3-2018",
+      "brand": "Smartisan",
+      "market": "CN",
+      "category": "phone",
+      "modelName": "坚果3",
+      "releaseYear": 2018,
+      "referenceUrls": [
+        "https://detail.zol.com.cn/1209/1209757/param.shtml",
+        "https://antutu.com/doc/114333"
+      ],
+      "sourceStatus": "verified",
+      "sourcePageType": "brand_expansion_spec_snapshots",
+      "releaseEvidence": {
+        "value": 2018,
+        "rawText": "2018年04月09日",
+        "evidenceKind": "excerpt",
+        "sourceUrl": "https://detail.zol.com.cn/1209/1209757/param.shtml",
+        "sourceType": "reference",
+        "confidence": 0.8,
+        "verifiedAt": "2026-10-22",
+        "fetchedAt": "2026-10-22T17:15:57.269Z",
+        "sourceSnapshotHash": "40a690536e6858c4720faeeb496aca6b24acf5bfa5f2af6930f14f294286d5ed"
+      },
+      "releaseDatePrecision": "day",
+      "fieldGaps": [
+        {
+          "field": "launchPrice",
+          "reason": "未核实本具体配置的历史首发价；不将电商当前报价或海外换汇伪装为国行首发价"
+        },
+        {
+          "field": "displayType",
+          "reason": "已核实型号与发布时间，本来源未提供可明确绑定的该字段；留空，不推测"
+        }
+      ],
+      "notes": "新增品牌资料；规格与来源地区/网络版本按原文保留。功能、颜色与容量不同不重复计型号；缺失图片与参数保持待补，不以相似型号替代。",
+      "colorEvidence": [
+        {
+          "color": "碳黑色",
+          "aliases": [],
+          "sources": [
+            {
+              "device_id": "smartisan-nut-3-2018",
+              "model": "坚果 3",
+              "official_color_name": "碳黑色",
+              "color_evidence_source_page": "https://antutu.com/doc/114333",
+              "direct_image_url": "https://static.leiphone.com/uploads/new/article/880_880/201805/5ae93abe27803.jpg",
+              "image_source_page": "https://www.igao7.com/news/201805/xS0kQKthtGpbfns8.html?from=feed",
+              "local_file_path": "",
+              "sha256": "",
+              "asset_status": "candidate_url_not_downloaded",
+              "blocker_reason": "Direct black Nut 3 image found; red-line detail is not confirmed, so only the color-level match is established. Download not attempted because external host is outside the shell network allowlist."
+            }
+          ]
+        },
+        {
+          "color": "酒红色",
+          "aliases": [],
+          "sources": [
+            {
+              "device_id": "smartisan-nut-3-2018",
+              "model": "坚果 3",
+              "official_color_name": "酒红色",
+              "color_evidence_source_page": "https://antutu.com/doc/114333",
+              "direct_image_url": "https://imgservice.suning.cn/uimg1/b2c/image/P-7arEg9FOM3cfalFJ8bjw%3D%3D.jpg_800w_800h_4e",
+              "image_source_page": "https://www.suning.com/item/0070079092/10519356653.html",
+              "local_file_path": "",
+              "sha256": "",
+              "asset_status": "candidate_url_not_downloaded",
+              "blocker_reason": "Direct per-color image found; download not attempted because external host is outside shell network allowlist."
+            }
+          ]
+        },
+        {
+          "color": "浅金色",
+          "aliases": [],
+          "sources": [
+            {
+              "device_id": "smartisan-nut-3-2018",
+              "model": "坚果 3",
+              "official_color_name": "浅金色",
+              "color_evidence_source_page": "https://antutu.com/doc/114333",
+              "direct_image_url": "",
+              "image_source_page": "",
+              "local_file_path": "",
+              "sha256": "",
+              "asset_status": "blocked_no_single_color_image",
+              "blocker_reason": "Search found color evidence, but no independently verified single-color direct image URL; composite/gallery results were excluded."
+            }
+          ]
+        },
+        {
+          "color": "炫黑色（特别版）",
+          "aliases": [],
+          "sources": [
+            {
+              "device_id": "smartisan-nut-3-2018",
+              "model": "坚果 3",
+              "official_color_name": "炫黑色（特别版）",
+              "color_evidence_source_page": "https://antutu.com/doc/114333",
+              "direct_image_url": "",
+              "image_source_page": "",
+              "local_file_path": "",
+              "sha256": "",
+              "asset_status": "blocked_no_single_color_image",
+              "blocker_reason": "Search found color evidence, but no independently verified single-color direct image URL; composite/gallery results were excluded."
+            }
+          ]
+        },
+        {
+          "color": "炫红色（特别版）",
+          "aliases": [],
+          "sources": [
+            {
+              "device_id": "smartisan-nut-3-2018",
+              "model": "坚果 3",
+              "official_color_name": "炫红色（特别版）",
+              "color_evidence_source_page": "https://antutu.com/doc/114333",
+              "direct_image_url": "https://img2.ch999img.com/pic/product/800x800/201804171109261.jpg",
+              "image_source_page": "https://www.9ji.com/product/63758.html",
+              "local_file_path": "",
+              "sha256": "",
+              "asset_status": "candidate_url_not_downloaded",
+              "blocker_reason": "Direct per-color red special-edition image found; download not attempted because external host is outside shell network allowlist."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "smartisan-nut-pro-2017",
+      "brand": "Smartisan",
+      "market": "CN",
+      "category": "phone",
+      "modelName": "坚果Pro",
+      "releaseYear": 2017,
+      "referenceUrls": [
+        "https://detail.zol.com.cn/1170/1170719/param.shtml",
+        "https://www.loxpo.com/article-6294-1.html"
+      ],
+      "sourceStatus": "verified",
+      "sourcePageType": "brand_expansion_spec_snapshots",
+      "releaseEvidence": {
+        "value": 2017,
+        "rawText": "2017年05月09日",
+        "evidenceKind": "excerpt",
+        "sourceUrl": "https://detail.zol.com.cn/1170/1170719/param.shtml",
+        "sourceType": "reference",
+        "confidence": 0.8,
+        "verifiedAt": "2026-10-22",
+        "fetchedAt": "2026-10-22T17:15:57.926Z",
+        "sourceSnapshotHash": "9ed99dca251a91fb7b25a95e06c8e7a7f630d02a79fb15dbfca53cb2e9f9100f"
+      },
+      "releaseDatePrecision": "day",
+      "fieldGaps": [
+        {
+          "field": "launchPrice",
+          "reason": "未核实本具体配置的历史首发价；不将电商当前报价或海外换汇伪装为国行首发价"
+        }
+      ],
+      "notes": "新增品牌资料；规格与来源地区/网络版本按原文保留。功能、颜色与容量不同不重复计型号；缺失图片与参数保持待补，不以相似型号替代。",
+      "colorEvidence": [
+        {
+          "color": "碳黑色",
+          "aliases": [],
+          "sources": [
+            {
+              "device_id": "smartisan-nut-pro-2017",
+              "model": "坚果 Pro",
+              "official_color_name": "碳黑色",
+              "color_evidence_source_page": "https://www.loxpo.com/article-6294-1.html",
+              "direct_image_url": "https://gagadget.com/media/post_big/Smartisan-Nut-Pro-Carbon-Black-2.jpg",
+              "image_source_page": "https://gagadget.com/smartisan-nut-pro/26887-smartisan-predstavila-smartfon-nut-pro-bolshuyu-android-kopiyu-iphone-5/",
+              "local_file_path": "",
+              "sha256": "",
+              "asset_status": "candidate_url_not_downloaded",
+              "blocker_reason": "Direct per-color black image found; download not attempted because external host is outside shell network allowlist."
+            }
+          ]
+        },
+        {
+          "color": "酒红色",
+          "aliases": [],
+          "sources": [
+            {
+              "device_id": "smartisan-nut-pro-2017",
+              "model": "坚果 Pro",
+              "official_color_name": "酒红色",
+              "color_evidence_source_page": "https://www.loxpo.com/article-6294-1.html",
+              "direct_image_url": "https://media.ixbt.site/opti/https%3A/www.ixbt.com/short/images/2017/May/Smartisan-Nuts-Pro-Wine-Red.png",
+              "image_source_page": "https://www.ixbt.com/news/2017/05/10/smartisan-nut-pro-iphone-se.html",
+              "local_file_path": "",
+              "sha256": "",
+              "asset_status": "candidate_url_not_downloaded",
+              "blocker_reason": "Direct per-color wine-red image found; download not attempted because external host is outside shell network allowlist."
+            }
+          ]
+        },
+        {
+          "color": "细红线特别版",
+          "aliases": [],
+          "sources": [
+            {
+              "device_id": "smartisan-nut-pro-2017",
+              "model": "坚果 Pro",
+              "official_color_name": "细红线特别版",
+              "color_evidence_source_page": "https://www.loxpo.com/article-6294-1.html",
+              "direct_image_url": "https://exp-picture.cdn.bcebos.com/edd84743040148fec607e7d88fd149299b880299.jpg?x-bce-process=image%2Fresize%2Cm_lfit%2Cw_640%2Climit_1%2Fformat%2Cf_auto%2Fquality%2Cq_80",
+              "image_source_page": "https://jingyan.baidu.com/article/0f5fb09929a9ee6d8334eae9.html",
+              "local_file_path": "",
+              "sha256": "",
+              "asset_status": "candidate_url_not_downloaded",
+              "blocker_reason": "Direct per-color image found with visible thin-red-line labeling; download not attempted because external host is outside shell network allowlist."
+            }
+          ]
+        },
+        {
+          "color": "浅金色",
+          "aliases": [],
+          "sources": [
+            {
+              "device_id": "smartisan-nut-pro-2017",
+              "model": "坚果 Pro",
+              "official_color_name": "浅金色",
+              "color_evidence_source_page": "https://www.loxpo.com/article-6294-1.html",
+              "direct_image_url": "",
+              "image_source_page": "",
+              "local_file_path": "",
+              "sha256": "",
+              "asset_status": "blocked_no_single_color_image",
+              "blocker_reason": "Search found color evidence; only paired/gallery coverage of the two new colors was returned, so no single-color URL was accepted."
+            }
+          ]
+        },
+        {
+          "color": "巧克力色",
+          "aliases": [],
+          "sources": [
+            {
+              "device_id": "smartisan-nut-pro-2017",
+              "model": "坚果 Pro",
+              "official_color_name": "巧克力色",
+              "color_evidence_source_page": "https://www.loxpo.com/article-6294-1.html",
+              "direct_image_url": "",
+              "image_source_page": "",
+              "local_file_path": "",
+              "sha256": "",
+              "asset_status": "blocked_no_single_color_image",
+              "blocker_reason": "Search found color evidence; only paired/gallery coverage of the two new colors was returned, so no single-color URL was accepted."
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

@@ -1,10 +1,11 @@
 import assert from "node:assert/strict";
 import { loadTsModule } from "./lib/load-ts-module.mjs";
 
+// Retained 16 provider/mock scenarios exercise the legacy adapter; new public routes have decision API regressions.
 const routeUrl = "http://localhost/api/device-advisor";
 const envKeys = ["AI_PROVIDER", "OPENAI_API_KEY", "DEEPSEEK_API_KEY"];
 
-const { POST } = loadTsModule("./src/app/api/device-advisor/route.ts");
+const { POST } = loadTsModule("./src/lib/device-advisor-legacy-route.ts");
 const originalFetch = globalThis.fetch;
 
 function makeJsonRequest(body, { raw = false } = {}) {
@@ -115,7 +116,10 @@ const scenarios = [
         assert.equal(calls, 2);
         assert.equal(data.source, escapeSelection ? "rules" : "ai");
         assert.match(data._diagnostics.retryReason, /unselected_model/);
-        if (!escapeSelection) assert.equal(data.answer, firstCandidate.model, "use the complete rewritten answer, not a local text splice");
+        if (!escapeSelection) {
+          assert.ok(data.answer.includes(firstCandidate.model));
+          assert.match(data.answer, /已记录快照/, "legacy model prose is replaced by deterministic fact rendering");
+        }
       }));
     },
   })),
@@ -189,10 +193,9 @@ const scenarios = [
     run: () => callRoute({ ...basicInput, maxResults }),
     async expect(response) {
       const data = await response.json();
-      assert.equal(response.status, 200);
-      assert.ok(Array.isArray(data.devices), "should return device links");
-      assert.equal(data.devices.length, expectedCount);
-      assert.equal(typeof data.answer, "string");
+      assert.equal(response.status, 400, "out-of-range result counts are rejected at the input boundary");
+      assert.equal(typeof data.error, "string");
+      void expectedCount;
     },
   })),
   {

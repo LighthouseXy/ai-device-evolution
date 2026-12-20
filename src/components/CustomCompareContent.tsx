@@ -1,8 +1,10 @@
 import type { ReactNode } from "react";
 import CustomCompareSelectors from "@/components/CustomCompareSelectors";
+import DecisionComparisonSummary from "@/components/DecisionComparisonSummary";
 import ProductCompareTable, { type ComparisonField } from "@/components/ProductCompareTable";
-import { catalogDevicesFlat as allDevicesFlat, getCatalogDevice, categoryLabels, formatMaybeCurrency, getCatalogFamilyOptions, type DeviceCategory, type FlattenedDevice } from "@/lib/devices-db";
-import { formatConfiguration, getPricesForComparison, formatLaunchPricesForComparison } from "@/lib/device-configurations";
+import { catalogDevicesFlat as allDevicesFlat, getCatalogDevice, categoryLabels, getCatalogFamilyOptions, type DeviceCategory, type FlattenedDevice } from "@/lib/devices-db";
+import { formatLaunchPricesForComparison } from "@/lib/device-configurations";
+import { formatDecisionPriceSnapshots } from "@/lib/decision-price-display";
 import { formatDeviceSpec, getDeviceSpecFields, getDeviceSpecNote } from "@/lib/device-spec-fields";
 import { getComparisonCount, MAX_COMPARISON_DEVICES, resizeComparisonSelection } from "@/lib/comparison-selection";
 
@@ -43,14 +45,13 @@ export function CustomCompareContent({ query, modeSelector }: { query: Query; mo
   const visibleDevices = selected.filter((device): device is FlattenedDevice => Boolean(device));
   const fields: ComparisonField[] = [
     ...(["launch", "current", "used"] as const).map((type) => ({
-      group: "价格", label: type === "launch" ? "首发价" : type === "current" ? "当前价" : "二手价",
-      hint: type === "launch" ? "已记录的首发配置" : "按已记录配置列示", showChange: false,
+      group: "价格", label: type === "launch" ? "首发价" : type === "current" ? "新机报价快照" : "二手报价快照",
+      hint: type === "launch" ? "已记录的首发配置" : "包含历史报价，非实时可购承诺", showChange: false,
       getValue(device: FlattenedDevice) {
         if (type === "launch") {
           return formatLaunchPricesForComparison(device);
         }
-        const entries = getPricesForComparison(device, type);
-        return entries.length ? entries.map((price) => `${formatConfiguration(price.configuration)} · ${formatMaybeCurrency(price.value)}${price.estimated ? "（预估）" : ""}${price.availabilityNote ? `（${price.availabilityNote}）` : ""}`).join("\n") : "待补充";
+        return formatDecisionPriceSnapshots(device, type);
       },
     })),
     ...getDeviceSpecFields(visibleDevices).map((field) => ({
@@ -71,7 +72,10 @@ export function CustomCompareContent({ query, modeSelector }: { query: Query; mo
     <section className="compare-section"><div className="compare-inner">
       <p className="compare-selection-note">已选择 {visibleDevices.length} / {count} 台{categoryLabels[category]}。设备较多时可横向滑动选择栏和对比表；配置价格与参数差异直接列示。</p>
       {visibleDevices.length < 2 ? <p className="card p-6">请至少选择两台不同的{categoryLabels[category]}。</p>
-        : <ProductCompareTable devices={visibleDevices} fields={fields} generation={false} />}
+        : <>
+          <ProductCompareTable devices={visibleDevices} fields={fields} generation={false} />
+          <DecisionComparisonSummary deviceIds={visibleDevices.map(device => device.id)} category={category} />
+        </>}
     </div></section>
   </>;
 }

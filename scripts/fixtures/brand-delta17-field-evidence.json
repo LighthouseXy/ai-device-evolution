@@ -1,0 +1,62 @@
+{
+  "scope": {
+    "record_count": 17,
+    "device_ids": [
+      "sony-xperia-10-2019",
+      "meizu-meizu-16th-plus-2018",
+      "meizu-meizu-m15-2018",
+      "meizu-meizu-note-6-2017",
+      "meizu-meizu-e2-2017",
+      "meizu-meizu-5s-2017",
+      "meizu-meizu-a5-2017",
+      "meizu-meizu-e3-2018",
+      "meizu-meizu-note8-2018",
+      "meizu-meizu-note9-2019",
+      "meizu-meizu-x8-2018",
+      "meizu-meizu-6-2017",
+      "meizu-meizu-v8-2018",
+      "meizu-meizu-16xs-2019",
+      "meizu-meizu-10s-2022",
+      "meizu-meizu-10-2022",
+      "meizu-meilan-20-2024"
+    ],
+    "checked_at": "2026-10-22",
+    "source_policy": "Only exact-model official or reliable independent sources. Values with variants/regions are kept separate. An unsupported official launch price is marked unknown; reseller reference-only offers are not relabeled as launch prices."
+  },
+  "launchPrice": [
+    {"id":"sony-xperia-10-2019","model":"Sony Xperia 10","status":"verified","values":[{"region":"UK","currency":"GBP","price":299,"configuration":"3GB+64GB base configuration","source":"https://www.xperiablog.net/2019/03/02/xperia-10-and-10-plus-are-sonys-affordable-219-ultra-wide-smartphones/"},{"region":"Europe","currency":"EUR","price":349,"configuration":"3GB+64GB base configuration","source":"https://www.xperiablog.net/2019/03/02/xperia-10-and-10-plus-are-sonys-affordable-219-ultra-wide-smartphones/"},{"region":"US","currency":"USD","price":349.99,"configuration":"3GB+64GB base configuration","source":"https://www.techradar.com/reviews/sony-xperia-10-review"}],"notes":"Regional launch prices differ; do not normalize to one universal price."},
+    {"id":"meizu-meizu-16th-plus-2018","model":"魅族16th Plus","status":"verified","values":[{"configuration":"6GB+128GB","currency":"CNY","price":3198},{"configuration":"8GB+128GB","currency":"CNY","price":3498},{"configuration":"8GB+256GB","currency":"CNY","price":3998}],"source":"https://www.ithome.com/0/375/522.htm"},
+    {"id":"meizu-meizu-m15-2018","model":"魅族M15","status":"verified","values":[{"configuration":"4GB+64GB","currency":"CNY","price":1699}],"source":"https://www.c114.com.cn/4app/3542/a1050111.html","notes":"No other launch configuration found."},
+    {"id":"meizu-meizu-note-6-2017","model":"魅蓝Note 6","status":"verified","values":[{"configuration":"3GB+16GB","currency":"CNY","price":1099},{"configuration":"3GB+32GB","currency":"CNY","price":1299},{"configuration":"4GB+64GB","currency":"CNY","price":1699}],"source":"https://www.ithome.com/0/322/711.htm"},
+    {"id":"meizu-meizu-e2-2017","model":"魅蓝E2","status":"verified","values":[{"configuration":"standard 3GB+32GB","currency":"CNY","price":1299},{"configuration":"standard 4GB+64GB","currency":"CNY","price":1599},{"configuration":"Transformers/J-20 collector 4GB+64GB","currency":"CNY","price":1799}],"sources":["https://www.ithome.com/0/306/367.htm","https://mobile.zol.com.cn/642/6423521.html"]},
+    {"id":"meizu-meizu-5s-2017","model":"魅蓝5s","status":"verified","values":[{"configuration":"3GB+16GB","currency":"CNY","price":799},{"configuration":"3GB+32GB","currency":"CNY","price":999}],"source":"https://m.cnmo.com/news/568799.html"},
+    {"id":"meizu-meizu-a5-2017","model":"魅蓝A5","status":"verified","values":[{"configuration":"2GB+16GB","currency":"CNY","price":699}],"source":"https://tech.sina.cn/mobile/xp/2017-07-03/detail-ifyhrxsk1593304.d.html","notes":"No other launch configuration found."},
+    {"id":"meizu-meizu-e3-2018","model":"魅蓝E3","status":"verified","values":[{"configuration":"standard 6GB+64GB","currency":"CNY","price":1799},{"configuration":"standard 6GB+128GB","currency":"CNY","price":1999},{"configuration":"J-20 limited 6GB+64GB","currency":"CNY","price":1999},{"configuration":"collector 6GB+128GB","currency":"CNY","price":2499}],"sources":["https://www.ithome.com/0/353/390.htm","https://tech.sina.com.cn/mobile/n/n/2018-03-21/doc-ifyskeue2314653.shtml"]},
+    {"id":"meizu-meizu-note8-2018","model":"魅族Note8","status":"verified","values":[{"configuration":"launch 4GB+64GB","currency":"CNY","price":1298}],"source":"https://www.ithome.com/0/390/824.htm","notes":"4GB+32GB at CNY 999 was added later (December 2018), not included as launch price: https://news.mydrivers.com/1/607/607024.htm"},
+    {"id":"meizu-meizu-note9-2019","model":"魅族Note9","status":"verified","values":[{"configuration":"4GB+64GB","currency":"CNY","price":1398},{"configuration":"6GB+64GB","currency":"CNY","price":1598},{"configuration":"4GB+128GB","currency":"CNY","price":1598}],"source":"https://mobile.pconline.com.cn/1238/12380557.html"},
+    {"id":"meizu-meizu-x8-2018","model":"魅族X8","status":"verified","values":[{"configuration":"4GB+64GB","currency":"CNY","price":1598},{"configuration":"6GB+64GB","currency":"CNY","price":1798},{"configuration":"6GB+128GB","currency":"CNY","price":1998}],"source":"https://www.ithome.com/0/384/118.htm"},
+    {"id":"meizu-meizu-6-2017","model":"魅蓝6","status":"verified","values":[{"configuration":"2GB+16GB","currency":"CNY","price":699},{"configuration":"3GB+32GB","currency":"CNY","price":899}],"source":"https://www.cww.net.cn/article?id=417090"},
+    {"id":"meizu-meizu-v8-2018","model":"魅族V8","status":"verified","values":[{"configuration":"standard 3GB+32GB","currency":"CNY","price":799},{"configuration":"high configuration 4GB+64GB","currency":"CNY","price":1098}],"source":"https://m.cnmo.com/news/644487.html"},
+    {"id":"meizu-meizu-16xs-2019","model":"魅族16Xs","status":"verified","values":[{"configuration":"6GB+64GB","currency":"CNY","price":1698},{"configuration":"6GB+128GB","currency":"CNY","price":1998}],"source":"https://www.chinanews.com/business/2019/05-31/8852701.shtml"},
+    {"id":"meizu-meizu-10s-2022","model":"魅蓝10S","status":"unknown","values":[],"source":"https://www.ithome.com/0/628/799.htm","reason":"只有同期第三方京东商店参考挂价，报道注明参考价格，且品牌官方渠道当时未列出该机，不能作为已确认首发价。","reference_only_prices":[{"configuration":"4GB+64GB","currency":"CNY","price":729},{"configuration":"4GB+128GB","currency":"CNY","price":829},{"configuration":"6GB+128GB","currency":"CNY","price":929}]},
+    {"id":"meizu-meizu-10-2022","model":"魅蓝10","status":"verified","values":[{"configuration":"4GB+64GB","currency":"CNY","price":699},{"configuration":"4GB+128GB","currency":"CNY","price":799},{"configuration":"6GB+128GB","currency":"CNY","price":899}],"source":"https://www.antutu.com/doc/126636.htm"},
+    {"id":"meizu-meilan-20-2024","model":"魅蓝20","status":"verified","values":[{"configuration":"6GB+128GB","currency":"CNY","price":1399},{"configuration":"8GB+256GB","currency":"CNY","price":1599}],"sources":["https://detail.meizu.com/item/ml20.html","https://www.ithome.com/0/783/356.htm"],"notes":"Exact 魅蓝20 model, not Meizu 20 / 20 Classic."}
+  ],
+  "displayType": [
+    {"id":"meizu-meizu-m15-2018","model":"魅族M15","status":"verified","value":"LTPS LCD","source":"https://m.elecfans.com/article/891423.html"},
+    {"id":"meizu-meizu-note-6-2017","model":"魅蓝Note 6","status":"verified","value":"LCD","source":"https://m.meizu.com/note6/summary/"},
+    {"id":"meizu-meizu-e2-2017","model":"魅蓝E2","status":"verified","value":"IPS","source":"https://www.loxpo.com/article-6134-1.html"},
+    {"id":"meizu-meizu-e3-2018","model":"魅蓝E3","status":"verified","value":"LCD","source":"https://www.sohu.com/a/229845171_119958"},
+    {"id":"meizu-meizu-note8-2018","model":"魅族Note8","status":"verified","value":"LCD","source":"https://www.anzhuo.cn/review/p_30021"},
+    {"id":"meizu-meizu-note9-2019","model":"魅族Note9","status":"verified","value":"LCD","source":"https://zhongce.sina.com.cn/report/view/4286/"},
+    {"id":"meizu-meizu-x8-2018","model":"魅族X8","status":"verified","value":"LCD","source":"https://www.geekpark.net/news/235230"},
+    {"id":"meizu-meizu-6-2017","model":"魅蓝6","status":"verified","value":"LCD","source":"https://www.ithome.com/0/327/828.htm"},
+    {"id":"meizu-meizu-v8-2018","model":"魅族V8","status":"verified","value":"LCD","source":"https://zhongce.sina.com.cn/iframe/report/view/3790/"},
+    {"id":"meizu-meilan-20-2024","model":"魅蓝20","status":"verified","value":"IPS LCD","source":"https://www.gsmarena.com/meizu_blue_20-13212.php","notes":"GSMArena page uses the Meizu Blue 20 name and lists UNISOC T765; paired with China-market model-specific launch reporting to confirm identity."}
+  ],
+  "otherFields": [
+    {"id":"meizu-meilan-20-2024","model":"魅蓝20","field":"chip","status":"verified","value":"UNISOC T765","source":"https://ithome.com/0/782/063.htm"},
+    {"id":"meizu-meilan-20-2024","model":"魅蓝20","field":"port","status":"verified","value":"USB Type-C","source":"https://ithome.com/0/782/063.htm"}
+  ],
+  "not_in_scope": ["魅蓝20C (unconfirmed identity/release; not created)","魅族20 Classic (not confirmed as distinct release; not created)"]
+}

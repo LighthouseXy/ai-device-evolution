@@ -12,6 +12,10 @@ const eslintConfig = defineConfig([
     "out/**",
     "build/**",
     "next-env.d.ts",
+    // Archived third-party evidence and task snapshots are not application source.
+    "docs/research/**",
+    ".task-tmp/**",
+    "artifacts/**",
     ".demo-app/**",
   ]),
 ]);

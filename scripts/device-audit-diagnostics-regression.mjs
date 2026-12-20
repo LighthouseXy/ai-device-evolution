@@ -1,0 +1,22 @@
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import {scanDiagnostics} from './lib/device-audit-diagnostics.mjs';
+const f={value:'x',sourceType:'official',sourceUrl:'https://good.test/x',rawText:'x',evidenceKind:'excerpt',verifiedAt:'2026-01-01',fetchedAt:'2026-01-01',sourceSnapshotHash:'a'.repeat(64)};
+const sources=['one','two'].map(id=>({id,officialSpecUrl:f.sourceUrl,sourcePageType:'expanded_core_spec_snapshots'}));
+const devices=['one','two'].map(id=>({id,brand:'Test',specs:{chip:{...f}},configurations:[]}));
+const helpers={priceConfig:()=>true,validDate:()=>true,isNew:()=>true,safeImageUrl:u=>u,validatedImage:()=>{}};
+const publishers=[{sourceType:'official',hosts:['good.test']}];
+const run=(extra={})=>scanDiagnostics({devices:structuredClone(devices),sources,publishers,helpers,...extra});
+const bad=structuredClone(devices); bad[0].specs.chip.sourceUrl='broken'; bad[1].specs.chip.rawText='';
+const a=run({devices:bad,brands:[{file:'synthetic',devices:[{id:'one',specs:{chip:{...f,value:'different'}}}]}]});
+assert.ok(a.findings.some(x=>x.recordId==='one'&&x.rule==='source_type_domain'));
+assert.ok(a.findings.some(x=>x.recordId==='two'&&x.rule==='expanded_raw_registered'));
+assert.ok(a.findings.some(x=>x.rule==='brand_unified_difference'));
+const identicalMismatch={file:'synthetic',devices:[{id:'one',specs:{chip:{...f,value:'different'}}}]}; const merged=run({brands:[identicalMismatch,identicalMismatch]}); assert.equal(merged.findings.filter(x=>x.recordId==='one'&&x.rule==='brand_unified_difference').length,1);
+const dupe=structuredClone(devices); dupe[0].configurations=[{evidence:{...f,sourceUrl:'bad'}},{evidence:{...f,sourceUrl:'bad'}}];
+const d=run({devices:dupe}); assert.equal(new Set(d.findings.map(x=>JSON.stringify([x.recordId,x.field,x.rule]))).size,d.findingCount);
+const limited=run({limits:{records:1,fields:100000}}); assert.equal(limited.complete,false); assert.equal(limited.reason,'record limit exceeded');
+const limitedFields=run({limits:{records:5,fields:1}}); assert.equal(limitedFields.complete,false); assert.ok(limitedFields.findings.some(x=>x.rule==='scan_aborted'));
+const unknown=structuredClone(devices); unknown[0].specs.unknown={value:'x'}; assert.ok(run({devices:unknown}).findings.some(x=>x.field==='specs.unknown'));
+const originalWrite=fs.writeFileSync; try { fs.writeFileSync=()=>{throw Error('unexpected write');}; assert.equal(run().complete,true); } finally { fs.writeFileSync=originalWrite; }
+console.log('PASS synthetic: continuation, dedup, invalid URL, missing data, brand mismatch, record/field bounds, unknown field; no writes or network');

@@ -2,7 +2,7 @@
   "watch": [
     {
       "id": "honor-watch-fit-2025",
-      "modelName": "荣耀手表 Fit 活力版",
+      "modelName": "荣耀手表 Fit",
       "generation": "2025",
       "releaseYear": 2025,
       "sourcePageType": "wearable_spec_snapshots",
@@ -30,12 +30,12 @@
           "reason": "本型号原页未提供可明确归属的参数；不借同系列或其他版本填补"
         }
       ],
-      "notes": "尺寸、网络、材质版本条件保留；健康记录不用于医疗诊断。首发价、当前价、二手价无明确对应证据时留空。",
+      "notes": "尺寸、网络、材质版本条件保留；健康记录不用于医疗诊断。首发价、当前价、二手价无明确对应证据时留空。 摩卡棕：雅致版。家族展示名为荣耀手表 Fit；原参数来源标题为“荣耀手表 Fit 活力版”，原参数及499元首发价沿用活力版来源，不据此推广为雅致版参数/价格。其他颜色原有归属保留，未核实的不补猜。官方对应说明：https://www.honor.com/cn/wearables/honor-watch-fit/ 。",
       "productImages": {
         "primary": {
           "url": "https://2a.zol-img.com.cn/product/272_320x240/618/ce9AyZ4pMIBHY.jpg",
           "alt": "荣耀手表Fit 活力版",
-          "modelName": "荣耀手表 Fit 活力版",
+          "modelName": "荣耀手表 Fit",
           "sourceUrl": "https://detail.zol.com.cn/GPSwatch/index2129139.shtml",
           "sourceName": "中关村在线",
           "fetchedAt": "2026-10-06T15:35:50.467Z",
@@ -232,7 +232,8 @@
       "referenceUrls": [
         "https://detail.zol.com.cn/1467/1466626/param.shtml",
         "https://www.ithome.com/0/677/757.htm",
-        "https://detail.zol.com.cn/GPSwatch/index1466626.shtml"
+        "https://detail.zol.com.cn/GPSwatch/index1466626.shtml",
+        "https://www.honor.com/cn/m/notice-14452"
       ],
       "fieldGaps": [
         {
@@ -262,7 +263,68 @@
         },
         "licenseStatus": "unknown"
       },
-      "category": "watch"
+      "category": "watch",
+      "colorNames": [
+        "碳石黑"
+      ],
+      "colorPaletteEvidence": {
+        "snapshotFile": "docs/research/android191-20261020/catalog-sources/honor-gs3i-notice.html",
+        "verifiedAt": "2026-10-20",
+        "verificationMethod": "Exact official SKU/style/color/size text replay; old shared palette retained in correction ledger"
+      },
+      "colorVersionVerification": {
+        "reader": "reviewed_catalog_palette",
+        "targetId": "honor-watch-gs-3i-2023",
+        "sourceUrl": "https://www.honor.com/cn/m/notice-14452",
+        "sourceSnapshotHash": "bafc01722f66af7e8857f78da2ae478c6de7f640f7bcad8a9069c704e9b9444d",
+        "fetchedAt": "2026-10-20T04:34:21.568824+00:00",
+        "allowedColors": [
+          "碳石黑"
+        ],
+        "rawText": "荣耀手表 GS 3i 运动款 碳石黑 黑色氟橡胶表带、荣耀手表 GS 3i 时尚款 亚麻棕 棕色真皮表带",
+        "rejectedEvidence": {
+          "value": [
+            "碳石黑",
+            "亚麻棕"
+          ],
+          "rawText": "碳石黑，亚麻棕",
+          "evidenceKind": "excerpt",
+          "sourceUrl": "https://detail.zol.com.cn/1467/1466626/param.shtml",
+          "sourceType": "reference",
+          "confidence": 0.8,
+          "verifiedAt": "2026-10-07",
+          "fetchedAt": "2026-10-07T07:25:58.026Z",
+          "sourceSnapshotHash": "08fd2e71a0f0503f0a4dc289ff2c71aa07e6101f6f54dae87e358478ff446c10"
+        },
+        "ledger": "docs/research/android191-20261020/catalog-correction-ledger.json",
+        "verifiedAt": "2026-10-20",
+        "note": "运动款只绑定碳石黑/黑氟橡胶；不把时尚款亚麻棕继承到本款。"
+      },
+      "rejectedColorNames": [
+        "亚麻棕"
+      ],
+      "imagePaletteCorrection": {
+        "reason": "运动款只绑定碳石黑/黑氟橡胶；不把时尚款亚麻棕继承到本款。",
+        "ledger": "docs/research/android191-20261020/catalog-correction-ledger.json",
+        "oldColors": {
+          "value": [
+            "碳石黑",
+            "亚麻棕"
+          ],
+          "rawText": "碳石黑，亚麻棕",
+          "evidenceKind": "excerpt",
+          "sourceUrl": "https://detail.zol.com.cn/1467/1466626/param.shtml",
+          "sourceType": "reference",
+          "confidence": 0.8,
+          "verifiedAt": "2026-10-07",
+          "fetchedAt": "2026-10-07T07:25:58.026Z",
+          "sourceSnapshotHash": "08fd2e71a0f0503f0a4dc289ff2c71aa07e6101f6f54dae87e358478ff446c10"
+        },
+        "newColors": [
+          "碳石黑"
+        ],
+        "oldModelName": "荣耀手表 GS 3i（运动版/黑色氟橡胶表带）"
+      }
     },
     {
       "id": "honor-watch-gs-3i-leather-2023",
@@ -286,7 +348,8 @@
       "referenceUrls": [
         "https://detail.zol.com.cn/1467/1466627/param.shtml",
         "https://www.ithome.com/0/677/757.htm",
-        "https://detail.zol.com.cn/GPSwatch/index1466627.shtml"
+        "https://detail.zol.com.cn/GPSwatch/index1466627.shtml",
+        "https://www.honor.com/cn/m/notice-14452"
       ],
       "fieldGaps": [
         {
@@ -316,7 +379,68 @@
         },
         "licenseStatus": "unknown"
       },
-      "category": "watch"
+      "category": "watch",
+      "colorNames": [
+        "亚麻棕"
+      ],
+      "colorPaletteEvidence": {
+        "snapshotFile": "docs/research/android191-20261020/catalog-sources/honor-gs3i-notice.html",
+        "verifiedAt": "2026-10-20",
+        "verificationMethod": "Exact official SKU/style/color/size text replay; old shared palette retained in correction ledger"
+      },
+      "colorVersionVerification": {
+        "reader": "reviewed_catalog_palette",
+        "targetId": "honor-watch-gs-3i-leather-2023",
+        "sourceUrl": "https://www.honor.com/cn/m/notice-14452",
+        "sourceSnapshotHash": "bafc01722f66af7e8857f78da2ae478c6de7f640f7bcad8a9069c704e9b9444d",
+        "fetchedAt": "2026-10-20T04:34:21.568824+00:00",
+        "allowedColors": [
+          "亚麻棕"
+        ],
+        "rawText": "荣耀手表 GS 3i 运动款 碳石黑 黑色氟橡胶表带、荣耀手表 GS 3i 时尚款 亚麻棕 棕色真皮表带",
+        "rejectedEvidence": {
+          "value": [
+            "碳石黑",
+            "亚麻棕"
+          ],
+          "rawText": "碳石黑，亚麻棕",
+          "evidenceKind": "excerpt",
+          "sourceUrl": "https://detail.zol.com.cn/1467/1466627/param.shtml",
+          "sourceType": "reference",
+          "confidence": 0.8,
+          "verifiedAt": "2026-10-07",
+          "fetchedAt": "2026-10-07T07:25:58.285Z",
+          "sourceSnapshotHash": "84c12374fa9931684ba145ee2f469871447dcca238b0a7fc8904a9e6ecf9d65b"
+        },
+        "ledger": "docs/research/android191-20261020/catalog-correction-ledger.json",
+        "verifiedAt": "2026-10-20",
+        "note": "时尚款只绑定亚麻棕/棕色真皮；不把运动款碳石黑继承到本款。"
+      },
+      "rejectedColorNames": [
+        "碳石黑"
+      ],
+      "imagePaletteCorrection": {
+        "reason": "时尚款只绑定亚麻棕/棕色真皮；不把运动款碳石黑继承到本款。",
+        "ledger": "docs/research/android191-20261020/catalog-correction-ledger.json",
+        "oldColors": {
+          "value": [
+            "碳石黑",
+            "亚麻棕"
+          ],
+          "rawText": "碳石黑，亚麻棕",
+          "evidenceKind": "excerpt",
+          "sourceUrl": "https://detail.zol.com.cn/1467/1466627/param.shtml",
+          "sourceType": "reference",
+          "confidence": 0.8,
+          "verifiedAt": "2026-10-07",
+          "fetchedAt": "2026-10-07T07:25:58.285Z",
+          "sourceSnapshotHash": "84c12374fa9931684ba145ee2f469871447dcca238b0a7fc8904a9e6ecf9d65b"
+        },
+        "newColors": [
+          "亚麻棕"
+        ],
+        "oldModelName": "荣耀手表 GS 3i（时尚版/棕色真皮表带）"
+      }
     },
     {
       "id": "honor-watch-4-2023",
@@ -601,7 +725,8 @@
       "referenceUrls": [
         "https://detail.zol.com.cn/2168/2167397/param.shtml",
         "https://www.ithome.com/0/955/024.htm",
-        "https://detail.zol.com.cn/GPSwatch/index2167397.shtml"
+        "https://detail.zol.com.cn/GPSwatch/index2167397.shtml",
+        "https://www.honor.com/cn/m/product/10086365397647.html"
       ],
       "fieldGaps": [
         {
@@ -651,7 +776,74 @@
         },
         "licenseStatus": "unknown"
       },
-      "category": "watch"
+      "category": "watch",
+      "colorNames": [
+        "暗影黑"
+      ],
+      "colorPaletteEvidence": {
+        "snapshotFile": "docs/research/android191-20261020/catalog-sources/honor-watch6-shop.html",
+        "verifiedAt": "2026-10-20",
+        "verificationMethod": "Exact official SKU/style/color/size text replay; old shared palette retained in correction ledger"
+      },
+      "colorVersionVerification": {
+        "reader": "reviewed_catalog_palette",
+        "targetId": "honor-watch-6-plus-yuanqi-2026",
+        "sourceUrl": "https://www.honor.com/cn/m/product/10086365397647.html",
+        "sourceSnapshotHash": "93d399ad08b2198b89edea22056a5a706d457f44b31f50734671cb2c81e79ec3",
+        "fetchedAt": "2026-10-20T04:34:09.854912+00:00",
+        "allowedColors": [
+          "暗影黑"
+        ],
+        "rawText": "荣耀手表6 Plus 元气版 暗影黑 黑色氟橡胶表带",
+        "rejectedEvidence": {
+          "value": [
+            "飞驰蓝",
+            "暮光棕",
+            "赛装灰",
+            "暗影黑"
+          ],
+          "rawText": "飞驰蓝，暮光棕，赛装灰，暗影黑",
+          "evidenceKind": "excerpt",
+          "sourceUrl": "https://detail.zol.com.cn/2168/2167397/param.shtml",
+          "sourceType": "reference",
+          "confidence": 0.8,
+          "verifiedAt": "2026-10-07",
+          "fetchedAt": "2026-10-07T07:25:58.197Z",
+          "sourceSnapshotHash": "091755e6376ab58c9d17daeff3fa2559a9855efaf85eccc5e141e72722a5d24a"
+        },
+        "ledger": "docs/research/android191-20261020/catalog-correction-ledger.json",
+        "verifiedAt": "2026-10-20",
+        "note": "商城SKU仅暗影黑(元气版)，其它三色为标准版；灰色独立皮表带不作为灰色元气手表SKU。"
+      },
+      "rejectedColorNames": [
+        "飞驰蓝",
+        "暮光棕",
+        "赛装灰"
+      ],
+      "imagePaletteCorrection": {
+        "reason": "商城SKU仅暗影黑(元气版)，其它三色为标准版；灰色独立皮表带不作为灰色元气手表SKU。",
+        "ledger": "docs/research/android191-20261020/catalog-correction-ledger.json",
+        "oldColors": {
+          "value": [
+            "飞驰蓝",
+            "暮光棕",
+            "赛装灰",
+            "暗影黑"
+          ],
+          "rawText": "飞驰蓝，暮光棕，赛装灰，暗影黑",
+          "evidenceKind": "excerpt",
+          "sourceUrl": "https://detail.zol.com.cn/2168/2167397/param.shtml",
+          "sourceType": "reference",
+          "confidence": 0.8,
+          "verifiedAt": "2026-10-07",
+          "fetchedAt": "2026-10-07T07:25:58.197Z",
+          "sourceSnapshotHash": "091755e6376ab58c9d17daeff3fa2559a9855efaf85eccc5e141e72722a5d24a"
+        },
+        "newColors": [
+          "暗影黑"
+        ],
+        "oldModelName": "荣耀手表6 Plus(元气版/暗影黑)"
+      }
     },
     {
       "id": "honor-watch-6-pro-2026",
@@ -762,7 +954,16 @@
         },
         "licenseStatus": "unknown"
       },
-      "category": "watch"
+      "category": "watch",
+      "rejectedColorNames": [
+        "探秘家(绿色）"
+      ],
+      "imagePaletteCorrection": {
+        "ledger": "docs/research/image-corrections-20261019/correction-ledger.json",
+        "id": "honor-5pro-green-binding",
+        "sourceUrl": "https://www.honor.com/cn/wearables/honor-watch-5-pro/",
+        "sourceSnapshotHash": "e1791c685ef3fa51000bbcbeb6b7ebf0b3a927f384d1d1c392ea8727335ec1f3"
+      }
     },
     {
       "id": "honor-watch-5-ultra-2025",

@@ -2,6 +2,7 @@ import { catalogDevicesFlat, getCatalogFamilyOptions, summaryStatsFlat } from "@
 import PageHeader from "@/components/layout/PageHeader";
 import DeviceCatalog from "@/components/DeviceCatalog";
 import { getDeviceImage } from "@/lib/device-images";
+import { cachedDeviceImageUrl } from "@/lib/device-image-byte-cache";
 import { getCatalogProductSeries } from "@/lib/catalog-order";
 import { categoryLabels } from "@/lib/device-categories";
 import { compareCatalogEntries, type CatalogEntry } from "@/lib/catalog-list";
@@ -15,7 +16,7 @@ const entries: CatalogEntry[] = catalogDevicesFlat.map(device => {
     seriesLabel: getCatalogProductSeries({ ...device, key: device.comparisonGroupId, label: device.series }).label,
     chip: device.chip, releaseYear: device.releaseYear, releaseDate: device.releaseDate,
     screenSize: device.screenSize, weight: device.weight, launchPrice: device.launchPrice,
-    image: image ? { url: image.url, ...(image.previewFocus ? { previewFocus: image.previewFocus } : {}) } : undefined,
+    image: image ? { url: cachedDeviceImageUrl(image), ...(image.previewFocus ? { previewFocus: image.previewFocus } : {}) } : undefined,
     searchNames: [categoryLabels[device.category], device.series,
       ...device.editions?.flatMap(edition => [edition.label, edition.device.model]) ?? []],
   };

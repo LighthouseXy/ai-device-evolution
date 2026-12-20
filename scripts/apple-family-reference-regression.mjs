@@ -1,0 +1,20 @@
+import fs from 'node:fs';
+import assert from 'node:assert/strict';
+import {loadTsModule} from './lib/load-ts-module.mjs';
+const all=JSON.parse(fs.readFileSync('docs/research/apple112-20261020/applied-assets.json'));
+const applied=all.filter(a=>a.assetKind.includes('whole-family'));
+const {getDeviceImageGallery,getDeviceImage}=loadTsModule('@/lib/device-images');
+const {selectedDevicePhoto,reviewedDeviceViews}=loadTsModule('@/lib/device-image-view');
+assert.equal(applied.length,6);assert.equal(new Set(applied.map(a=>a.image.url)).size,3);
+for(const a of applied){const gallery=getDeviceImageGallery(a.modelId),color=gallery.colors.find(c=>c.name===a.color);assert.equal(color.image.url,a.image.url);assert.equal(color.image.referenceOnly,true);assert.equal(color.image.region,'unknown');assert.equal(selectedDevicePhoto(color),undefined);assert.deepEqual(reviewedDeviceViews(color),{});assert.notEqual(getDeviceImage(a.modelId)?.url,a.image.url);assert.equal(a.image.rightsEvidence.publishAllowed,false);}
+const m5=getDeviceImageGallery('macbook-air-15-m5-2026');
+for(const name of ['午夜色','银色','星光色'])assert.equal(m5.colors.find(c=>c.name===name).image,undefined,'13-inch starlight cannot fill any other15-inch finish');
+assert.equal(m5.colors.find(c=>c.name==='天蓝色').image.viewScope,'side');
+assert.equal(getDeviceImageGallery('macbook-air-13-2018').colors.find(c=>c.name==='金色').image.adoptedAssetId,'apple-official-3043fbc2b91bdc17');
+assert.equal(all.length,8);
+const x=getDeviceImageGallery('iphone-x-2017').colors.find(c=>c.name==='银色');
+assert.equal(x.image.viewScope,'front');assert.equal(selectedDevicePhoto(x).adoptedAssetId,'apple-official-4df8471e2f127ad5');assert.deepEqual(reviewedDeviceViews(x),{});
+const old=JSON.parse(fs.readFileSync('src/data/adopted-image-assets.json')).find(a=>a.image.adoptedAssetId==='commons-38855c5dbfcc17ef');
+assert.deepEqual(x.references.find(p=>p.adoptedAssetId===old.image.adoptedAssetId),old.image);
+const red=getDeviceImageGallery('iphone-8-2017').colors.find(c=>c.name==='红色特别版');assert.equal(red.image.referenceOnly,true);assert.equal(selectedDevicePhoto(red),undefined);assert.deepEqual(reviewedDeviceViews(red),{});
+console.log('Apple references/phones passed:3 whole-family originals/6 refs; X completefront only closes1 and retains oldhandreference; mixed8/8Plus RED refonly; no13to15crosscolor, no newpairs');

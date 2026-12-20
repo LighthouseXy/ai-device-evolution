@@ -57,14 +57,15 @@ export function readGooglePhone(page, table, name, year) {
     if (!entries.length) return;
     const raw = entries.map(([label, html]) => `${label} ${googleText(html)}`).join("; ");
     const value = convert(entries.map(([, html]) => googleText(html)).join("; "));
-    if (value !== undefined && value !== null && value !== "") specs[key] = googleEvidence(page, value, raw, unit);
+    if (value !== undefined && value !== null && value !== "") specs[key] = { ...googleEvidence(page, value, raw, unit),
+      evidenceSegments: entries.map(([label, html]) => `${label} ${googleText(html)}`) };
   };
   const memoryRow = get(/内存和存储/)[0];
   assert.ok(memoryRow, `${name}: 内存存储行缺失`);
   const configurations = googlePhoneConfigurations(memoryRow[1], page);
   for (const key of ["memory", "storage"]) specs[key] = googleEvidence(page,
     [...new Set(configurations.map(c => c[key]))].join(" / "), `${memoryRow[0]} ${googleText(memoryRow[1])}`);
-  read("chip", /^处理器$/, text => firstMatch(text, /Google Tensor G\d+|Qualcomm[^;]*?Snapdragon[^;]+/));
+  read("chip", /^处理器$/, text => firstMatch(text, /Google Tensor(?: G\d+)?|Qualcomm[^;]*?Snapdragon[^;]+/));
   read("displayType", /^显示屏/, text => text);
   read("screenSize", /^显示屏/, text => {
     const values = [...text.matchAll(/(\d+(?:\.\d+)?)\s*英寸/g)].map(m => Number(m[1]));
@@ -82,7 +83,8 @@ export function readGooglePhone(page, table, name, year) {
   read("batteryCapacity", /^电池/, text => Number(text.match(/(?:常规电池容量为|典型容量为|典型容量|典型)[：:]?\s*(\d+)\s*毫安时/)?.[1]
     ?? text.match(/(\d+)\s*毫安时[^;]*典型/)?.[1]) || undefined, "mAh");
   read("chargingMethod", /^电池与充电|^充电$/);
-  read("batteryLife", /^电池/, text => text.split(/;\s*/).filter(part => /续航时间|电池续航/.test(part) && /小时/.test(part) && !/充电/.test(part)).join("；"));
+  read("batteryLife", /^电池/, text => text.split(/;\s*/).filter(part => /续航时间|电池续航/.test(part) && /小时/.test(part) && !/充电/.test(part))
+    .map(part => part.match(/^[^]*?\d+(?:\.\d+)?\s*小时/)?.[0]).filter(Boolean).join("；"));
   read("port", /^(?:按钮和端口|端口)$/);
   read("operatingSystem", /^操作系统$/);
   read("material", /^材料/);
@@ -109,7 +111,7 @@ export function readGooglePhone(page, table, name, year) {
     if (front) specs.frontCamera = googleEvidence(page, front.trim(), `摄像头 ${text}`);
   }
   const variant = /Fold/.test(name) ? "fold" : /Pro XL/.test(name) ? "pro-xl" : /Pro/.test(name) ? "pro"
-    : /XL/.test(name) ? "xl" : name === "Pixel 4a (5G)" ? "a-5g" : /\da/.test(name) ? "a" : "standard";
+    : /\da.*XL/.test(name) ? "a-xl" : /XL/.test(name) ? "xl" : name === "Pixel 4a (5G)" ? "a-5g" : /\da/.test(name) ? "a" : "standard";
   const family = variant === "fold" ? "Pixel Fold" : "Pixel";
   const id = `google-${name.toLowerCase().replace(/[^a-z\d]+/g, "-").replace(/-$/, "")}-${year}`;
   const device = { id, brand: "Google", market: "GLOBAL", category: "phone", series: family, family, variant,

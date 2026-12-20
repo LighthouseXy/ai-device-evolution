@@ -8071,6 +8071,25 @@
           "priceType": "launch",
           "configuration": "12GB 运行内存 + 512GB 存储，国行",
           "condition": "正式发布的最低配置指导价；不使用现价、国补、预售免费升杯或限时价"
+        },
+        "colors": {
+          "value": [
+            "冰瓷白"
+          ],
+          "rawText": "[冰瓷白陶瓷背板]   <div class=\"common_sub_headline\">耀目质感 匠心蕴藏</div>\n        <div class=\"common_description\">\n          探索精细入微匠心工艺与现代科技融合之美，展现出轻巧时尚风格并演绎出圈更出众的折叠体验。清丽至雅的冰瓷白陶瓷背板、亮丽金色的装甲铝边框<sup>5</sup>新工艺镶嵌的金色“心系天下“徽标，经典的配色与精心设计的材质组合，彰显出三星\n          W24 Flip重塑自我的匠心精神。</div>\n      </div>\n      <div class=\"w24flip_1_text1\">\n        <div class=\"common_description\">三星 W24\n          Flip的背板设计中，应用了单色釉般的冰瓷白陶瓷材质，彰显了“心系天下”的奢华格调。其高纯净度的白陶底色展示了三星高品质的精密生产流程、工艺和管理，彰显了整体设计的层次感和精致感。</div>\n      </div>\n    </div>\n  </section>\n\n  <section id=\"w24design_m\" class=\"w24flip_m_1_0 mobile-show  \n\n[冰瓷白陶瓷背板] iv class=\"common_sub_headline\">耀目质感 匠心蕴藏</div>\n          <div class=\"common_description\">\n            探索精细入微匠心工艺与现代科技融合之美，展现出轻巧时尚风格并演绎出圈更出众的折叠体验。清丽至雅的冰瓷白陶瓷背板、亮丽金色的装甲铝边框<sup>5</sup>新工艺镶嵌的金色“心系天下“徽标，经典的配色与精心设计的材质组合，彰显出三星\n            W24 Flip重塑自我的匠心精神。三星 W24\n            Flip的背板设计中，应用了单色釉般的冰瓷白陶瓷材质，彰显了“心系天下”的奢华格调。其高纯净度的白陶底色展示了三星高品质的精密生产流程、工艺和管理，彰显了整体设计的层次感和精致感。</div>\n        </div>\n      </div>\n      <div class=\"w24flip_m_1_img\">\n        <img style=\"width: 100%;\" data-src=\"//images.samsung.com.cn/is/image/samsung/assets/cn/smartphones/samsung-w24-flip/m/fl",
+          "evidenceKind": "excerpt",
+          "sourceUrl": "https://www.samsung.com.cn/smartphones/samsung-w24-flip/",
+          "sourceType": "official",
+          "confidence": 1,
+          "verifiedAt": "2026-10-19",
+          "sourceSnapshotHash": "02434ff041121ae76a85002f5a14fdbb8f9d7eb69a8b24917814fa3655cece2e",
+          "paletteEvidence": {
+            "snapshotFile": "docs/research/samsung-phase2-20261019/sources/02434ff04112-samsung-w24-flip-2023.html",
+            "verifiedAt": "2026-10-19",
+            "verificationMethod": "sha256-checked offline official HTML snapshot; reviewer checked cited raw excerpt against exact CN record"
+          },
+          "scope": "exact_cn_model",
+          "note": "金色装甲铝边框与冰瓷白陶瓷背板为同一组合，不拆成第二色。"
         }
       },
       "computed": {}
@@ -8307,6 +8326,31 @@
           "priceType": "launch",
           "configuration": "12GB 运行内存 + 256GB 存储，国行",
           "condition": "正式发布的最低配置指导价；不使用现价、国补、预售免费升杯或限时价"
+        },
+        "colors": {
+          "value": [
+            "星夜银",
+            "热爱黄",
+            "青薄荷",
+            "夏沫蓝",
+            "时空黑",
+            "香草白",
+            "蜜桃粉"
+          ],
+          "rawText": "[var BC_GROUP] 미터 값 */\n\t\t\t\tif(_keyValuePair[0] === paramName){\n\t\t\t\t\treturn _keyValuePair[1].toUpperCase();\n\t\t\t\t}\n\t\t\t}\n\t\t};\n\n\t\tvar pageUrlPath = getPageUrlPath();\n\n\t\tvar BC_GROUP = {\"displayYn\":\"Y\",\"groupId\":\"11973\",\"groupName\":\"Galaxy Z Flip6\",\"deviceFeatureTitleUse\":\"N\",\"tradeInMinMaxData\":\"PIM\",\"presetModel\":\"SM-F7410ZYACHC\",\"preSelectedSkuList\":[\"SM-F7410ZWACHC\"],\"bazarVoiceUseYn\":\"Y\",\"templateType\":\"Hubble\",\"storeType\":\"NewHybris\",\"productKvUseYn\":\"Y\",\"addToCartCtaType\":\"CART\",\"addToCartCtaText\":\"加入购物车\",\"priceBarCtaUseYn\":\"Y\",\"continueCtaText\":\"立即购买\",\"stockAlertCtaTe",
+          "evidenceKind": "excerpt",
+          "sourceUrl": "https://www.samsung.com.cn/smartphones/galaxy-z/galaxy-z-flip6-yellow-256gb-sm-f7410zyachc/buy/",
+          "sourceType": "official",
+          "confidence": 1,
+          "verifiedAt": "2026-10-19",
+          "sourceSnapshotHash": "022d78e1da7cb045ffaaeacc9ccaedb73713b0b02c4c3ddd9455b6093b31dfe6",
+          "paletteEvidence": {
+            "snapshotFile": "docs/research/samsung-phase2-20261019/sources/022d78e1da7c-samsung-galaxy-z-flip6-2024.html",
+            "verifiedAt": "2026-10-19",
+            "verificationMethod": "sha256-checked offline official HTML snapshot; reviewer checked cited raw excerpt against exact CN record"
+          },
+          "scope": "exact_cn_model",
+          "note": "只取 products 实际存在的型号、颜色、版本组合，未把共享 options 当全型号通配。"
         }
       },
       "computed": {}

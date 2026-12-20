@@ -1,3 +1,4 @@
+import { isRecommendationBrandEligible } from "@/lib/recommendation-eligibility";
 import {
   allDevices,
   categoryLabels,
@@ -321,6 +322,7 @@ export function buildDeviceAdvisorContext(input: DeviceAdvisorInput) {
   const interfaceNeed = normalizeInterfaceNeed(input.interfaceNeed) ?? "any";
   const requirements = minimumRequirements(input);
   const candidates = allDevices
+    .filter(device => isRecommendationBrandEligible(device.brand))
     .filter(
       (device) =>
         (category === "all" || device.category === category) &&
@@ -469,13 +471,16 @@ export function groundDeviceAdvisorOutput(
   }
   const selectedPrices = new Set(output.recommendedDeviceIds.map((id, index) =>
     candidates.get(id)!.quotes.find((quote) => quote.quoteId === output.recommendedQuoteIds[index])!.referencePrice));
-  const otherPrices = new Set(context.candidateShortlist.flatMap((candidate) => candidate.quotes)
-    .map((quote) => quote.referencePrice).filter((price) => price !== null && !selectedPrices.has(price)));
   const budget = context.userProfile.budget;
-  // Explicit yuan amounts only; this is not a general natural-language fact checker.
+  // Legacy selection probes fail closed; the public v2 route never consumes model prose.
   for (const match of output.answer.matchAll(/[¥￥]\s*(\d[\d,]*(?:\.\d+)?)|(\d[\d,]*(?:\.\d+)?)\s*元/g)) {
     const amount = Number((match[1] ?? match[2]).replaceAll(",", ""));
-    if (otherPrices.has(amount) && amount !== budget?.min && amount !== budget?.max) return reject(`unselected_price: ${amount}`);
+    if (!selectedPrices.has(amount) && amount !== budget?.min && amount !== budget?.max) return reject(`unselected_price: ${amount}`);
+  }
+  if (/预算内|符合预算|满足预算/.test(output.answer) && output.recommendedDeviceIds.some((id, index) => !isWithinBudget(candidates.get(id)!.quotes.find(quote => quote.quoteId === output.recommendedQuoteIds[index])!.referencePrice, normalizeBudget(input.budget) ?? null))) return reject("unsupported_budget_claim");
+  const allowedFacts = output.recommendedDeviceIds.flatMap((id, index) => Object.values(candidates.get(id)!.quotes.find(quote => quote.quoteId === output.recommendedQuoteIds[index])!.facts)).join(" ");
+  for (const match of output.answer.matchAll(/\d+(?:\.\d+)?\s*(?:瓦|W\b|mAh\b|小时|GB\b|TB\b|Hz\b|克|公斤)/gi)) {
+    if (!allowedFacts.toLowerCase().replace(/\s/g, "").includes(match[0].toLowerCase().replace(/\s/g, ""))) return reject("unsupported_numeric_claim");
   }
   // Longest model names first: iPhone 17 Pro Max must not also count as iPhone 17.
   const compact = (text: string) => text.normalize("NFKC").replace(/\s+/g, "").toLowerCase();
@@ -498,7 +503,7 @@ export function groundDeviceAdvisorOutput(
   if (output.recommendedDeviceIds.length && !devices.length) return null;
 
   return {
-    answer: output.answer,
+    answer: devices.length ? `所选设备：${devices.map(device => `${device.model}（${device.priceText}）`).join("；")}。仅列已记录快照；完整到手费用、库存与使用体验仍需核验。` : "当前证据不足，暂不推荐具体设备。",
     devices,
     confidence: output.confidence,
     source: "ai",

@@ -1,8 +1,27 @@
 # 复现记录 / Reproducibility
 
+## 2026 年 12 月 20 日发布检查
+
+使用 Node.js 24.14.0 和项目锁文件安装依赖。公开副本可独立运行以下命令。
+
+```sh
+npm ci
+npm run check
+npm run build
+DEVICE_AGENT_MODE=rules npm start -- --hostname 127.0.0.1
+```
+
+本次在仅包含发布文件的副本中复用已安装依赖，通过完整检查和生产构建。Chrome 在 1440 和 390 像素视口验证了首页、对比、配置、分享与顾问转入。顾问接口通过本机规则模式验证，供应商调用单独评估。
+
+有本地研究归档时可追加 `npm run check:research`。合成数据导出和站点检查见 [DEMO.md](DEMO.md)。
+
+The release build and public checks run independently of the research archive. The optional research suite also replays source snapshots and image records.
+
+## 历史验证记录 / Historical baseline
+
 基线 / Baseline: `ad92531dece0e5bd739047b9098cf75159430fe6`。环境 / Environment: Node 24.14.0、npm 11.9.0。本轮使用干净文件副本和现有完整 npm 缓存，没有复制本地来源缓存、真实环境文件或未提交数据；没有浏览器/视觉验收或真实模型调用。
 
-## 当前默认分支可复现的基础流程 / Verified default-branch basics
+### 基线复现流程 / Baseline checks
 
 ```sh
 npm ci --ignore-scripts --no-audit --no-fund
@@ -19,7 +38,7 @@ The actual clean install used the `--offline` form with a populated cache. Insta
 
 `npm run dev` 使用已有 Webpack/polling 开发入口。页面可能请求原有外链图片与字体；基础构建通过不表示完整运行界面完全离线。
 
-## 完整 check 的缺口 / Full check gap
+### 早期版本的离线归档依赖 / Earlier archive dependency
 
 `npm run check` 本轮退出 1：前面的 typecheck、lint、分类/数据审计与价格工作流回归完成，随后 `scripts/source-snapshot-regression.mjs` 在 `scripts/lib/source-snapshot.mjs` 的离线来源快照检查中报缺失。本轮未下载外部来源或伪造缓存。后续链式检查没有运行，不能称整套 check 通过。私有历史缓存不是干净克隆的默认组成部分。
 

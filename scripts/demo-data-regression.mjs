@@ -16,7 +16,7 @@ const { catalogDevicesFlat, getCatalogSeriesOptions, getDevicesByComparisonGroup
 assert.equal(catalogDevicesFlat.length, 30);
 assert.equal(getCatalogSeriesOptions(2).length, 10);
 for (const series of getCatalogSeriesOptions(2)) assert.equal(getDevicesByComparisonGroupKeyFlat(series.key).length, 3);
-for (const filename of ["device-images.json", "device-image-galleries.json", "device-image-render-repairs.json", "adopted-image-assets.json", "device-reference-display.json", "device-gallery-identity.json", "device-image-byte-cache.json"]) {
+for (const filename of ["apple-store-observations.json", "device-images.json", "device-image-galleries.json", "device-image-render-repairs.json", "adopted-image-assets.json", "device-reference-display.json", "device-gallery-identity.json", "device-image-byte-cache.json"]) {
   assert.equal(Object.keys(JSON.parse(fs.readFileSync(`src/data/${filename}`, "utf8"))).length, 0);
 }
 const broken = structuredClone(generated); broken.devices.push(broken.devices[0]);
@@ -25,7 +25,7 @@ process.env.OPENAI_API_KEY = ""; process.env.DEEPSEEK_API_KEY = ""; process.env.
 globalThis.fetch = () => { throw new Error("Network denied in synthetic regression"); };
 const { POST } = loadTsModule("@/app/api/device-advisor/route");
 const input = { budget: { min: 1000, max: 5000 }, category: "phone", performancePreference: "balanced", useCases: ["Demo"], intent: "Demo synthetic only", replacementIntent: "first_device", maxResults: 3 };
-const response = await POST(new Request("http://localhost/api/device-advisor", { method: "POST", body: JSON.stringify(input) }));
+const response = await POST(new Request("http://localhost/api/device-advisor", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(input) }));
 assert.equal(response.status, 200);
 const output = await response.json();
 assert.equal(output.source, "rules");

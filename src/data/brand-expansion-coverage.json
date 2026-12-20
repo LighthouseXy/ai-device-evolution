@@ -1,0 +1,48 @@
+{
+  "asOf": "2026-10-22",
+  "window": [
+    2017,
+    2026
+  ],
+  "partial": true,
+  "verified": 98,
+  "rejectedSources": [
+    {
+      "model": "索尼移动Xperia 1 VII",
+      "brand": "Sony",
+      "sourceUrl": "https://detail.zol.com.cn/2127/2127923/param.shtml",
+      "reason": "No in-window release date in this source"
+    },
+    {
+      "model": "索尼移动Xperia 5 V",
+      "brand": "Sony",
+      "sourceUrl": "https://detail.zol.com.cn/1553/1553637/param.shtml",
+      "reason": "No in-window release date in this source"
+    },
+    {
+      "model": "索尼Xperia 1 III",
+      "brand": "Sony",
+      "sourceUrl": "https://detail.zol.com.cn/1367/1367249/param.shtml",
+      "reason": "No in-window release date in this source"
+    },
+    {
+      "model": "索尼Xperia 10 III",
+      "brand": "Sony",
+      "sourceUrl": "https://detail.zol.com.cn/1357/1357119/param.shtml",
+      "reason": "No in-window release date in this source"
+    },
+    {
+      "model": "锤子科技Smartisan T2",
+      "brand": "Smartisan",
+      "sourceUrl": "https://detail.zol.com.cn/390/390973/param.shtml",
+      "reason": "上市年份不在收录范围: 2015年12月"
+    }
+  ],
+  "pendingSources": [],
+  "excluded": [
+    {
+      "brand": "ZUK",
+      "reason": "No confirmed newly released model in 2017–2026; Edge announced in 2016; concept Z3 Max and Lenovo models are not admitted."
+    }
+  ]
+}

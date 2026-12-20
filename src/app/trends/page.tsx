@@ -24,7 +24,7 @@ type SearchParams = {
   metric?: string | string[];
 };
 
-type MetricKey = "price" | "screen" | "weight" | "ai" | "camera" | "refresh";
+type MetricKey = "price" | "screen" | "weight" | "ai" | "camera" | "refresh" | "battery";
 
 type MetricDefinition = {
   key: MetricKey;
@@ -81,6 +81,15 @@ const metrics: MetricDefinition[] = [
     unit: "MP",
     getValue: (device) => device.mainCameraMp,
     format: (value) => `${formatZhNumber(value, 0)}MP`,
+  },
+  {
+    key: "battery",
+    label: "电池容量",
+    shortLabel: "电池",
+    description: "各代机型的标称电池容量，同年多款取平均值。",
+    unit: "mAh",
+    getValue: device => typeof device.specs?.batteryCapacity === "number" ? device.specs.batteryCapacity : undefined,
+    format: value => `${formatZhNumber(value, 0)} mAh`,
   },
   {
     key: "refresh",

@@ -1960,6 +1960,27 @@
           "market": "中国大陆",
           "configuration": "HUAWEI MatePad Air 12，12GB运行内存 + 256GB存储，标准屏国行主机",
           "condition": "国内发布定价；未使用限时优惠、教育优惠、国补或套装价格"
+        },
+        "colors": {
+          "value": [
+            "晴光蓝",
+            "浅夏柠",
+            "樱语粉",
+            "暖云白",
+            "烟云灰"
+          ],
+          "rawText": "<img src=\"/content/dam/huawei-cbg-site/cn/mkt/pdp/tablets/matepad-air-12/specs/blue.png\" alt=\"晴光蓝\"/>\n<img src=\"/content/dam/huawei-cbg-site/cn/mkt/pdp/tablets/matepad-air-12/specs/yellow.png\" alt=\"浅夏柠\"/>\n<img src=\"/content/dam/huawei-cbg-site/cn/mkt/pdp/tablets/matepad-air-12/specs/pink.png\" alt=\"樱语粉\"/>\n<img src=\"/content/dam/huawei-cbg-site/cn/mkt/pdp/tablets/matepad-air-12/specs/white.png\" alt=\"暖云白\"/>\n<img src=\"/content/dam/huawei-cbg-site/cn/mkt/pdp/tablets/matepad-air-12/specs/grey.png\" alt=\"烟云灰\"/>",
+          "evidenceKind": "excerpt",
+          "sourceUrl": "https://consumer.huawei.com/cn/tablets/matepad-air-12/specs/",
+          "sourceType": "official",
+          "confidence": 1,
+          "verifiedAt": "2026-10-19",
+          "sourceSnapshotHash": "f3cd97638b8a4e3bbc32ead36923f562cc166aafd1c583d4b76ebc70fad363ba",
+          "paletteEvidence": {
+            "snapshotFile": "docs/research/huawei-honor-stage4-20261019/evidence/matepad-air-12-specs.html",
+            "verifiedAt": "2026-10-19",
+            "verificationMethod": "native official HTML img alt and third-generation T93B binding; original fetch timestamp unavailable"
+          }
         }
       },
       "computed": {}

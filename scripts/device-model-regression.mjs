@@ -9,11 +9,13 @@ const sourceById = new Map(originals.map(device => [device.id, device]));
 const images = read("src/data/device-images.json");
 const { allDevicesFlat, catalogDevicesFlat, getCatalogDevice, getDevicesByComparisonGroupKeyFlat, summaryStatsFlat } = loadTsModule("@/lib/devices-db");
 const { getDeviceModelId, organizeDeviceModels } = loadTsModule("@/lib/device-models");
-const { getDeviceImageGallery, getDeviceImage, chooseDefaultDeviceImage } = loadTsModule("@/lib/device-images");
+const { getDeviceImageGallery, getDeviceSourceImageGallery, getDeviceImage, chooseDefaultDeviceImage } = loadTsModule("@/lib/device-images");
 assert.ok(!getDeviceImageGallery("xiaomi-mix-fold-4-2024").colors.some(color => color.name === "小米龙鳞纤维版"), "同一龙鳞纤维款式不因品牌前缀重复生成缺图标签");
 assert.equal(getDeviceImage("xiaomi-watch-s3-esim-2023").url, images["xiaomi-watch-s3-esim-2023"].url, "eSIM版使用本版本参考图，不借蓝牙版全配色海报");
-assert.equal(getDeviceImage("vivo-x100-2023").colorScope, "all_colors");
-assert.ok(!getDeviceImageGallery("vivo-x100-2023").colors.some(color => color.image?.url === images["vivo-x100-2023"].url), "默认合集不重复成为具名配色或参考图选项");
+const x100Poster = read("src/data/device-reference-display.json").find(row => row.modelId === "vivo-x100-2023" && row.scope === "series-reference");
+assert.equal(x100Poster.image.referenceOnly, true, "原有系列海报保留为参考，不冒充精确型号默认图");
+assert.ok(!getDeviceImageGallery("vivo-x100-2023").colors.some(color => color.image?.url === x100Poster.image.url), "系列海报不生成额外配色");
+assert.notEqual(getDeviceImage("vivo-x100-2023").url, x100Poster.image.url, "已有精确配色图保留为默认来源");
 assert.notEqual(getDeviceImage("xiaomi-watch-s3-esim-2023").colorScope, "all_colors");
 assert.equal(getDeviceImageGallery("huawei-band-7-2022").colorAliases["黑曜石"], "曜石黑");
 assert.ok(!getDeviceImageGallery("huawei-band-7-2022").colors.some(color => color.name === "黑曜石"), "来源支持的同色别名不重复显示，原始参数仍保留");
@@ -89,7 +91,11 @@ for (const group of identity.groups) {
     assert.deepEqual(model.editions.find(edition => edition.device.id === id).device,
       allDevicesFlat.find(device => device.id === id), `${id}: 不改写来源版型和报价绑定`);
     if (images[id]) assert.ok(displayedUrls.has(imageIdentity(images[id].url)), `${id}: 归并后仍保留原款式主图`);
-    else assert.ok(gallery.colors.some(color => color.name === label && !color.image), `${id}: 缺失款式图片不伪造`);
+    else {
+      const existingColorUrls = (getDeviceSourceImageGallery(id)?.colors ?? []).map(color => color.image?.url).filter(Boolean);
+      if (existingColorUrls.length) assert.ok(existingColorUrls.every(url => displayedUrls.has(imageIdentity(url))), `${id}: 参考海报移出默认库后仍保留既有配色图`);
+      else assert.ok(gallery.colors.some(color => color.name === label && !color.image), `${id}: 缺失款式图片不伪造`);
+    }
     const groupModels = getDevicesByComparisonGroupKeyFlat(original.comparisonGroupId);
     assert.ok(groupModels.includes(model), `${id}: 旧系列链接不能丢失`);
     assert.equal(new Set(groupModels.map(device => getDeviceModelId(device.id))).size, groupModels.length);
@@ -102,11 +108,12 @@ for (const [id, name] of Object.entries(identity.names)) {
   assert.ok(sourceById.has(id));
   assert.equal(getCatalogDevice(id).model, name);
 }
-assert.equal(allDevicesFlat.length, 991, "来源记录不能因目录整理被删除");
-assert.equal(catalogDevicesFlat.length, 926);
-assert.equal(summaryStatsFlat.modelCount, 926);
+const originalBrands = new Set(["Apple", "Xiaomi", "Redmi", "Samsung", "Huawei", "OPPO", "vivo", "HONOR"]);
+assert.equal(allDevicesFlat.filter(device => originalBrands.has(device.brand)).length, 991, "原来源记录不能因扩展被删除");
+assert.equal(catalogDevicesFlat.filter(device => originalBrands.has(device.brand)).length, 926);
+assert.equal(summaryStatsFlat.modelCount, catalogDevicesFlat.length);
 assert.deepEqual(Object.fromEntries(["phone", "tablet", "laptop"].map(category =>
-  [category, catalogDevicesFlat.filter(device => device.category === category).length])), { phone: 475, tablet: 152, laptop: 115 });
+  [category, catalogDevicesFlat.filter(device => originalBrands.has(device.brand) && device.category === category).length])), { phone: 475, tablet: 152, laptop: 115 });
 const modelIdentities = catalogDevicesFlat.map(device => [device.brand, device.category, device.releaseYear,
   device.model.replace(/[\s()（）]/g, "").toLowerCase()].join("|"));
 assert.equal(new Set(modelIdentities).size, modelIdentities.length, "全目录不得重复同品牌同年份同型号");

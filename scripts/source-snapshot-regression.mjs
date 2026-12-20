@@ -1,4 +1,6 @@
+import { isExpansionImage, assertExpansionImage } from "./lib/brand-expansion-evidence.mjs";
 import assert from "node:assert/strict";
+import { assertValidatedLocalImage, imageBeforeValidationBatch } from "./lib/validated-local-image.mjs";
 import fs from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
@@ -339,15 +341,16 @@ for (const [id, candidate] of Object.entries(reviewedPrimaries)) {
     assert.notEqual(catalog[id]?.url, candidate.url, "现场翻拍图不得重新用作默认图");
     continue;
   }
+  const replayImage = imageBeforeValidationBatch(id, catalog[id]);
   const page = await getSourceSnapshot(candidate.sourceUrl, { offline: true });
   assert.equal(page.sha256, candidate.sourceSnapshotHash);
   const cssPage = candidate.cssUrl && await getSourceSnapshot(candidate.cssUrl, { offline: true });
   if (cssPage) assert.equal(cssPage.sha256, candidate.cssSnapshotHash);
-  assert.equal(readReviewedProductImage(page.html, database.devices.find(device => device.id === id), candidate, cssPage?.html).url, catalog[id].url);
+  assert.equal(readReviewedProductImage(page.html, database.devices.find(device => device.id === id), candidate, cssPage?.html).url, replayImage.url);
   if (candidate.finishAnchor) assert.throws(() => readReviewedProductImage(page.html,
     database.devices.find(device => device.id === id), { ...candidate, finishAnchor: candidate.finishAnchor + " altered" }, cssPage?.html), /完整配色原文/);
   if (candidate.appleRefurbishedImage && candidate.colorScope === "all_colors") {
-    const model = { id, modelName: catalog[id].modelName };
+    const model = { id, modelName: replayImage.modelName };
     assert.throws(() => readReviewedProductImage(page.html, model, { ...candidate, caseColors: ["蓝色"] }));
     assert.throws(() => readReviewedProductImage(page.html, model, { ...candidate,
       appleRefurbishedImage: { ...candidate.appleRefurbishedImage, sourceColor: "Purple" } }), /配色/);
@@ -385,16 +388,16 @@ for (const [id, candidate] of Object.entries(reviewedPrimaries)) {
       assert.equal(safeImageUrl(candidate.url + "?other"), null);
     }
   }
-  assert.equal(catalog[id].sourceName, candidate.sourceName, "国内报道图片不能冒充品牌官网");
-  assert.equal(catalog[id].licenseStatus, "unknown");
+  assert.equal(replayImage.sourceName, candidate.sourceName, "国内报道图片不能冒充品牌官网");
+  assert.equal(replayImage.licenseStatus, "unknown");
   if (candidate.imageAttribute === "href") {
-    const model = { id, modelName: catalog[id].modelName };
+    const model = { id, modelName: replayImage.modelName };
     assert.throws(() => readReviewedProductImage(page.html, { ...model, id: "wrong" }, candidate));
     assert.throws(() => readReviewedProductImage(page.html, model, { ...candidate, sourceUrl: "https://news.mydrivers.com/1/770/770742.htm" }));
     assert.throws(() => readReviewedProductImage(page.html, model, { ...candidate, modelAnchor: "wrong" }));
     assert.throws(() => readReviewedProductImage(page.html, model, { ...candidate, url: candidate.url + "?other" }));
   }
-  assert.notEqual(catalog[id].url, "https://img.ithome.com/images/v2/t.png", "懒加载占位图不能当产品图");
+  assert.notEqual(replayImage.url, "https://img.ithome.com/images/v2/t.png", "懒加载占位图不能当产品图");
 }
 const colorViews = JSON.parse(await fs.readFile("scripts/fixtures/reviewed-color-views.json", "utf8"));
 const imageGalleries = JSON.parse(await fs.readFile("src/data/device-image-galleries.json", "utf8"));
@@ -460,6 +463,8 @@ for (const source of imageSources.devices) {
   for (const candidate of source.colorImageCandidates ?? []) {
     if (candidate.status !== "downloaded_and_visually_reviewed" || !candidate.anchor) continue;
     const device = database.devices.find(row => row.id === source.id);
+    // 新登记的配色只描述颜色；未采用的旧候选不能由 palette 自动变成已展示图片。
+    if (device.specs.colors?.paletteEvidence && !imageGalleries[source.id]?.colors.some(row => row.name === candidate.color && row.image?.url === candidate.url)) continue;
     const recordedColors = source.colorEvidence?.value ?? device.specs.colors?.value ?? imageGalleries[source.id]?.colors.map(color => color.name) ?? "";
     const reviewedLaterColor = source.id === "xiaomi-11-lite-2021" && candidate.color === "夏日柠檬" && candidate.imageRendition === "suning_large";
     if (!(Array.isArray(recordedColors) ? recordedColors : recordedColors.replace(/\s*查看外观.*$/, "").split(/[,，]/).map(name => name.trim())).includes(candidate.color)
@@ -669,13 +674,19 @@ assert.ok(plainText(xiaomi15ColorPage.html).includes(xiaomi15Colors.rawText));
 assert.deepEqual(xiaomi15Colors.value, ["丁香紫", "浅草绿", "黑色", "白色", "亮银版"]);
 const sources = new Map(registry.devices.map((source) => [source.id, source]));
 const xiaomiCameraTargets = JSON.parse(await fs.readFile("scripts/fixtures/xiaomi-camera-targets.json", "utf8"));
+const cameraFormattingEdits = JSON.parse(await fs.readFile("scripts/fixtures/content-corrections-20261021/content-edits-and-source-metadata.json", "utf8"))
+  .rendererFormattingEdits.filter((edit) => edit.field === "videoRecording");
 for (const id of xiaomiCameraTargets) {
   const device = models.get(id);
   const url = sources.get(id).referenceUrls.find((entry) => /^https:\/\/detail\.zol\.com\.cn\/.*(?:\/param\.shtml|\/param_\d+_0_1\.html)$/.test(entry));
   const page = await getSourceSnapshot(url, { offline: true });
   assertZolModel(page, device.modelName);
   for (const [key, field] of Object.entries(readZolCameraSpecs(page))) {
-    if (device.specs[key]?.sourceType !== "official") assert.deepEqual(device.specs[key], field, `${id}.${key}: 镜头编号绑定可回放`);
+    if (device.specs[key]?.sourceType !== "official") {
+      const formatting = cameraFormattingEdits.find((edit) => edit.id === id && edit.field === key);
+      if (formatting) assert.equal(field.value, formatting.before, `${id}.${key}: 原采集值可回放`);
+      assert.deepEqual(device.specs[key], formatting ? { ...field, value: formatting.after } : field, `${id}.${key}: 镜头编号和原文证据可回放，展示分段独立核验`);
+    }
     assert.equal(field.sourceType, "reference");
   }
   assert.throws(() => assertZolModel(page, "不匹配的设备"));
@@ -1071,13 +1082,15 @@ const miProHtml = '<title>小米笔记本Pro 15.6寸 - 小米商城</title><p>i5
 assert.ok(readXiaomiPro2017Image(miProHtml, { id: "xiaomi-book-pro-15-2017", modelName: "小米笔记本 Pro (2017)" }, "https://www.mi.com/mibookpro")?.url);
 assert.equal(readXiaomiPro2017Image(miProHtml, { id: "xiaomi-book-pro-15-2019" }, "https://www.mi.com/mibookpro"), null);
 assert.throws(() => readXiaomiPro2017Image(miProHtml.replace("MX150", "MX250"), { id: "xiaomi-book-pro-15-2017" }, "https://www.mi.com/mibookpro"), /版本/);
-function validateImage(id, image) {
+function validateImage(id, image, color) {
   assert.equal(image.modelName, models.get(id)?.modelName, `${id}: 图片不得错配到其他型号`);
   const source = sources.get(id);
   assert.notEqual(image.url, source?.rejectedImageCandidate?.url, `${id}: 明确拒绝的年份/型号图片不能重新登记`);
+  if (isExpansionImage(image)) return assertExpansionImage(id, image, color);
   const known = [...source?.referenceUrls ?? [], source?.supportUrl, source?.officialSpecUrl, models.get(id)?.specs.colors?.sourceUrl];
   assert.ok(known.includes(image.linkedFromUrl ?? image.sourceUrl), `${id}: 图片必须出自登记的型号页面或其直接链接`);
-  assert.equal(safeImageUrl(image.url), image.url, `${id}: 素材域名和路径受限`);
+  if (/^\/images\/researched\/(?:validated(?:110|148)|scope8)-20261021\//.test(image.url)) assertValidatedLocalImage(id, image);
+  else assert.equal(safeImageUrl(image.url), image.url, `${id}: 素材域名和路径受限`);
   assert.match(image.sourceSnapshotHash, /^[a-f0-9]{64}$/);
   assert.ok(Number.isFinite(Date.parse(image.fetchedAt)) && image.alt);
 }
@@ -1088,7 +1101,7 @@ for (const [id, palette] of Object.entries(palettes)) {
   for (const color of palette.colors) {
     assert.ok(color.name.trim());
     assert.notEqual(color.name, "查看外观", `${id}: 导航文字不能进入产品配色清单`);
-    if (color.image) validateImage(id, color.image);
+    if (color.image) validateImage(id, color.image, color.name);
   }
 }
 for (const [id, value, memory, storage] of [

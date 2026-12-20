@@ -336,7 +336,8 @@
       "referenceUrls": [
         "https://detail.zol.com.cn/1936/1935696/param.shtml",
         "https://www.ithome.com/0/727/918.htm",
-        "https://detail.zol.com.cn/GPSwatch/index1935696.shtml"
+        "https://detail.zol.com.cn/GPSwatch/index1935696.shtml",
+        "https://www.mi.com/xiaomi-watch-s3/specs"
       ],
       "fieldGaps": [
         {
@@ -382,7 +383,8 @@
       "referenceUrls": [
         "https://detail.zol.com.cn/2113/2112073/param.shtml",
         "https://www.ithome.com/0/806/306.htm",
-        "https://detail.zol.com.cn/GPSwatch/index2112073.shtml"
+        "https://detail.zol.com.cn/GPSwatch/index2112073.shtml",
+        "https://www.giztop.com/xiaomi-watch-s4-esim-version.html"
       ],
       "fieldGaps": [
         {
@@ -907,7 +909,35 @@
         },
         "licenseStatus": "unknown"
       },
-      "category": "watch"
+      "category": "watch",
+      "rejectedColorNames": [
+        "银色"
+      ],
+      "imagePaletteCorrection": {
+        "reason": "底层设备参数原有黑色/绿焰正确；银色仅来自合并图集的错误扩展，不对应15周年纪念版。保留黑/绿焰及原有具名纪念版图片，不转换或移用普通eSIM银色。",
+        "sourceUrl": "https://detail.zol.com.cn/2129/2128649/param.shtml",
+        "sourceSnapshotHash": "69464f0227f2462b2a8d371867de8b7c1b875cb4e2b45b2b93d06d62bd44b7d9",
+        "rawText": "黑色，绿焰",
+        "crossCheckUrl": "https://www.ithome.com/0/855/242.htm",
+        "crossCheckSha256": "d0c70f33660fcfbf54e4e17a051eef8e7e53261488e92ca69981bfbe831c56ff",
+        "verifiedAt": "2026-10-20",
+        "sourceType": "reference",
+        "ledger": "docs/research/android203-20261020/catalog-correction-ledger.json"
+      },
+      "colorVersionVerification": {
+        "reader": "reviewed_catalog_palette",
+        "targetId": "xiaomi-watch-s4-anniversary-2025",
+        "sourceUrl": "https://www.ithome.com/0/855/242.htm",
+        "sourceSnapshotHash": "d0c70f33660fcfbf54e4e17a051eef8e7e53261488e92ca69981bfbe831c56ff",
+        "allowedColors": [
+          "黑色",
+          "绿焰"
+        ],
+        "rawText": "提供黑色、绿焰 2 款配色",
+        "verifiedAt": "2026-10-20",
+        "ledger": "docs/research/android203-20261020/catalog-correction-ledger.json",
+        "note": "专属周年版参数/发布原文交叉确认；银色是图集合并误扩展，不能转换为普通eSIM版。"
+      }
     },
     {
       "id": "xiaomi-wrist-ecg-bp-2023",
@@ -2005,7 +2035,8 @@
       },
       "referenceUrls": [
         "https://product.pconline.com.cn/smartwatch/xiaomi/2678839_detail.html",
-        "https://www.ithome.com/0/863/949.htm"
+        "https://www.ithome.com/0/863/949.htm",
+        "https://www.mi.com/global/product/xiaomi-watch-s4-41mm/"
       ],
       "fieldGaps": [],
       "notes": "尺寸、网络、材质版本条件保留；健康记录不用于医疗诊断。首发价、当前价、二手价无明确对应证据时留空。",
@@ -2386,7 +2417,8 @@
       "referenceUrls": [
         "https://detail.zol.com.cn/1325/1324907/param.shtml",
         "https://www.ithome.com/0/492/073.htm",
-        "https://detail.zol.com.cn/IntelligentBracelet/index1324907.shtml"
+        "https://detail.zol.com.cn/IntelligentBracelet/index1324907.shtml",
+        "https://www.mi.com/shouhuan5"
       ],
       "fieldGaps": [],
       "notes": "尺寸、网络、材质版本条件保留；健康记录不用于医疗诊断。首发价、当前价、二手价无明确对应证据时留空。",
@@ -2403,7 +2435,17 @@
         },
         "licenseStatus": "unknown"
       },
-      "category": "band"
+      "category": "band",
+      "colorLabelReview": {
+        "modelId": "xiaomi-band-5-2020",
+        "aliases": {
+          "薄荷粉": "少女粉"
+        },
+        "sourceUrl": "https://www.mi.com/shouhuan5",
+        "note": "保留标准/NFC版本；官方少女粉为另售非黑色表带颜色，非独立整机原厂配色SKU证明。旧ZOL称薄荷粉作为别名保留。",
+        "summaryFile": "docs/research/image211-20261020/color-label-source-summaries.json",
+        "summarySha256": "350fa7a78e3f9972d47671c25e4134038b9ff21da178aae31f70321317efbb60"
+      }
     },
     {
       "id": "xiaomi-band-5-nfc-2020",
@@ -2427,7 +2469,8 @@
       "referenceUrls": [
         "https://detail.zol.com.cn/1328/1327334/param.shtml",
         "https://www.ithome.com/0/492/073.htm",
-        "https://detail.zol.com.cn/IntelligentBracelet/index1327334.shtml"
+        "https://detail.zol.com.cn/IntelligentBracelet/index1327334.shtml",
+        "https://www.mi.com/shouhuan5"
       ],
       "fieldGaps": [],
       "notes": "尺寸、网络、材质版本条件保留；健康记录不用于医疗诊断。首发价、当前价、二手价无明确对应证据时留空。",
@@ -2444,7 +2487,17 @@
         },
         "licenseStatus": "unknown"
       },
-      "category": "band"
+      "category": "band",
+      "colorLabelReview": {
+        "modelId": "xiaomi-band-5-nfc-2020",
+        "aliases": {
+          "薄荷粉": "少女粉"
+        },
+        "sourceUrl": "https://www.mi.com/shouhuan5",
+        "note": "保留标准/NFC版本；官方少女粉为另售非黑色表带颜色，非独立整机原厂配色SKU证明。旧ZOL称薄荷粉作为别名保留。",
+        "summaryFile": "docs/research/image211-20261020/color-label-source-summaries.json",
+        "summarySha256": "350fa7a78e3f9972d47671c25e4134038b9ff21da178aae31f70321317efbb60"
+      }
     },
     {
       "id": "xiaomi-band-6-2021",

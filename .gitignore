@@ -9,3 +9,13 @@ tsconfig.tsbuildinfo
 
 # Generated synthetic app; production inputs stay in src/data.
 .demo-app/
+
+.task-tmp/
+artifacts/
+.codex/
+front-design/
+output/
+public/images/researched/
+docs/research/
+.env.*
+!.env.example

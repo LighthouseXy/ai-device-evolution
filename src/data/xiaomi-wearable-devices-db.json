@@ -3233,7 +3233,7 @@
             "深青色",
             "古铜紫",
             "深空蓝",
-            "薄荷粉",
+            "少女粉",
             "淡绿色"
           ],
           "rawText": "动感橙，活力黄，石墨黑，深青色，古铜紫，深空蓝，薄荷粉，淡绿色",
@@ -3243,7 +3243,12 @@
           "confidence": 0.8,
           "verifiedAt": "2026-10-07",
           "fetchedAt": "2026-10-07T02:21:44.109Z",
-          "sourceSnapshotHash": "816ba56e1b6c149829a86124690fab5b2ce554cacba687d0e828b6ba44bd3aeb"
+          "sourceSnapshotHash": "816ba56e1b6c149829a86124690fab5b2ce554cacba687d0e828b6ba44bd3aeb",
+          "labelAliases": {
+            "薄荷粉": "少女粉"
+          },
+          "labelReviewSourceUrl": "https://www.mi.com/shouhuan5",
+          "note": "保留标准/NFC版本；官方少女粉为另售非黑色表带颜色，非独立整机原厂配色SKU证明。旧ZOL称薄荷粉作为别名保留。"
         },
         "healthFeatures": {
           "value": "心率监测：支持；睡眠监测：支持",
@@ -3499,7 +3504,7 @@
             "深青色",
             "古铜紫",
             "深空蓝",
-            "薄荷粉",
+            "少女粉",
             "淡绿色"
           ],
           "rawText": "动感橙，活力黄，石墨黑，深青色，古铜紫，深空蓝，薄荷粉，淡绿色",
@@ -3509,7 +3514,12 @@
           "confidence": 0.8,
           "verifiedAt": "2026-10-07",
           "fetchedAt": "2026-10-07T02:21:44.146Z",
-          "sourceSnapshotHash": "3f6327b3abec5656e65dc8fde1ef7d134df7e469dd9775a7364af3a20f3a0c75"
+          "sourceSnapshotHash": "3f6327b3abec5656e65dc8fde1ef7d134df7e469dd9775a7364af3a20f3a0c75",
+          "labelAliases": {
+            "薄荷粉": "少女粉"
+          },
+          "labelReviewSourceUrl": "https://www.mi.com/shouhuan5",
+          "note": "保留标准/NFC版本；官方少女粉为另售非黑色表带颜色，非独立整机原厂配色SKU证明。旧ZOL称薄荷粉作为别名保留。"
         },
         "healthFeatures": {
           "value": "心率监测：支持；睡眠监测：支持",
@@ -6630,6 +6640,18 @@
           "configuration": "国行 小米 Watch S3 eSIM版",
           "condition": "首发全新",
           "sourceName": "IT之家发布报道"
+        },
+        "cellular": {
+          "value": "eSIM独立通信",
+          "rawText": "蓝牙版：M2313W1；eSIM版：M2311W1；eSIM 功能：独立通信（支持）；eSIM功能仅Xiaomi Watch S3 eSIM版支持；独立通话功能通过运营商eSIM一号双终端业务实现，具体支持功能、部署情况及资费详情请咨询当地运营商。",
+          "evidenceKind": "excerpt",
+          "sourceUrl": "https://www.mi.com/xiaomi-watch-s3/specs",
+          "sourceType": "official",
+          "confidence": 1.0,
+          "verifiedAt": "2026-10-21",
+          "sourceSnapshotHash": "daccbd748b2f447b95ab6f19023cf089b842f9c8507b42f5b993b1a6e9939c45",
+          "fetchedAt": "2026-10-21T01:15:59.000Z",
+          "note": "独立通话支持与资费受当地运营商 eSIM 部署情况影响，按官方页面提示向运营商确认。"
         }
       }
     },
@@ -9372,7 +9394,7 @@
           "sourceSnapshotHash": "75a3cc952d2322837f1d63665add80de157d1abd249ffb8da5e6d2aa5bac02d7"
         },
         "wearableFeatures": {
-          "value": "健康：卡路里， 心率监测 ， 睡眠监测 ，压力监测，呼吸放松，血氧监测，健康摘要，饮食管理，睡眠呼吸健康风险研究，心脏健康研究，无感血压健康研究，睡眠健康研究，健康扫描，跌倒检测，女性健康，心率过高/过低提醒 运动：150+ 种运动模式，自动识别运动开始（支持的运动包括：健走、跑步、 骑行、划船机、椭圆机、跳绳），离线地图，运动Vlog录制模式（部分支持），连接三方功率计，手机码表模式联动，蓝牙心率广播，滑雪摔倒检测，跑姿识别，AI 跑步路线，运动轨迹跟踪，运动能量消耗，活力指标达标提醒 语音助手：小爱同学",
+          "value": "健康：卡路里， 心率监测 ， 睡眠监测 ，压力监测，呼吸放松，血氧监测，健康摘要，饮食管理，睡眠呼吸健康风险研究，心脏健康研究，无感血压健康研究，睡眠健康研究，健康扫描，跌倒检测，女性健康，心率过高/过低提醒；运动：150+ 种运动模式，自动识别运动开始（支持的运动包括：健走、跑步、 骑行、划船机、椭圆机、跳绳），离线地图，运动Vlog录制模式（部分支持），连接三方功率计，手机码表模式联动，蓝牙心率广播，滑雪摔倒检测，跑姿识别，AI 跑步路线，运动轨迹跟踪，运动能量消耗，活力指标达标提醒；语音助手：小爱同学",
           "rawText": "健康：卡路里， 心率监测 ， 睡眠监测 ，压力监测，呼吸放松，血氧监测，健康摘要，饮食管理，睡眠呼吸健康风险研究，心脏健康研究，无感血压健康研究，睡眠健康研究，健康扫描，跌倒检测，女性健康，心率过高/过低提醒 运动：150+ 种运动模式，自动识别运动开始（支持的运动包括：健走、跑步、 骑行、划船机、椭圆机、跳绳），离线地图，运动Vlog录制模式（部分支持），连接三方功率计，手机码表模式联动，蓝牙心率广播，滑雪摔倒检测，跑姿识别，AI 跑步路线，运动轨迹跟踪，运动能量消耗，活力指标达标提醒 语音助手：小爱同学",
           "evidenceKind": "excerpt",
           "sourceUrl": "https://detail.zol.com.cn/2179/2178822/param.shtml",

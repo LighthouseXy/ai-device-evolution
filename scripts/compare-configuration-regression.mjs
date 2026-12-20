@@ -353,12 +353,14 @@ assert.ok(detailMarkup.includes('<p>USB‑C 接口，支持：</p><ul><li>Displa
   "接口引导句不能与支持的两项能力混成三个并列规格");
 const detailPrices = getPricesForComparison(detailDevice, "current");
 assert.ok(detailPrices.length > 1);
-assert.ok(detailMarkup.includes('<div class="device-spec-row is-detailed"><dt class="device-spec-label">当前价</dt><dd class="device-spec-value"><ul class="device-spec-quotes">'),
+assert.ok(detailMarkup.includes('<div class="device-spec-row is-detailed"><dt class="device-spec-label">新机报价快照</dt><dd class="device-spec-value"><ul class="device-spec-quotes">'),
   "多配置报价直接展开，配置与金额分列对齐");
-for (const price of detailPrices) assert.ok(detailMarkup.includes(renderToStaticMarkup(createElement("li", null,
-  createElement("span", null, formatConfiguration(price.configuration)),
-  createElement("strong", null, `${formatMaybeCurrency(price.value)}${price.estimated ? "（预估）" : ""}`)))),
-"各配置价格均独立保留，不进入折叠摘要");
+for (const price of detailPrices) {
+  const label = renderToStaticMarkup(createElement("span", null, formatConfiguration(price.configuration)));
+  const amount = formatMaybeCurrency(price.value);
+  const row = detailMarkup.split("</li>").find(part => part.includes(label) && part.includes(amount));
+  assert.ok(row?.includes("<small>") && row.includes(price.observedAt.slice(0, 10)), "逐配置展示报价与采集日期");
+}
 for (const id of ["ipad-pro-m4-11-2024", "macbook-air-13-m3-2024"]) {
   const pageMarkup = renderPage(await DeviceDetailPage({ params: Promise.resolve({ id }) }));
   for (const field of getDeviceSpecFields([devices.get(id)]).filter(field => ["chargingMethod", "powerAdapter"].includes(field.key))) {
@@ -778,7 +780,7 @@ for (const [id, expected] of [["ipad-air-m4-2025", [6499, 8199, 10699]], ["ipad-
   assert.ok(prices.some((price) => price.configuration.key === "12GB|128GB"), "new capacity quotes must preserve the original 128GB snapshot");
   for (const [index, storage] of ["256GB", "512GB", "1TB"].entries()) assert.equal(prices.find((price) => price.configuration.key === `12GB|${storage}`)?.value, expected[index]);
 }
-assert.deepEqual(getPricesForComparison(devices.get("iphone-17"), "current").map((price) => [price.configuration.key, price.value]), [["8GB|256GB", 5380], ["8GB|512GB", 8799]], "adding an official 512GB quote must not discard the existing 256GB snapshot");
+assert.deepEqual(getPricesForComparison(devices.get("iphone-17"), "current").map((price) => [price.configuration.key, price.value]), [["8GB|256GB", 5380], ["8GB|256GB", 6799], ["8GB|512GB", 8799]], "adding an official 512GB quote must not discard the existing 256GB snapshot");
 for (const [id, higherPrice] of [["oppo-find-x9-ultra-2026", 8499], ["vivo-x300-ultra-2026", 8999]]) {
   assert.deepEqual(getPricesForComparison(devices.get(id), "current").map((price) => [price.configuration.key, price.value]), [["12GB|256GB", 7499], ["12GB|512GB", 7999], ["16GB|512GB", higherPrice]], "512GB prices must distinguish 12GB and 16GB memory");
 }

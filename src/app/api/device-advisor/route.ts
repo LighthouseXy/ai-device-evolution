@@ -1,42 +1,24 @@
+import { runDeviceAgent } from "@/lib/decision-agent";
+import { AgentStop } from "@/lib/decision-agent-model";
 import { NextResponse } from "next/server";
-import {
-  fallbackDeviceAdvisorAfterAiError,
-  fetchAiDeviceAdvisor,
-  resolveDeviceAdvisorProvider,
-} from "@/lib/device-advisor-ai";
-import {
-  normalizeDeviceAdvisorInput,
-  runFallbackDeviceAdvisor,
-} from "@/lib/device-advisor";
+import { DecisionInputError, decisionToAdvisorOutput } from "@/lib/decision-core";
+import { normalizeDeviceAdvisorInput } from "@/lib/device-advisor-normalize";
+import { acquireDecisionQuota, DecisionRequestError, readDecisionJson } from "@/lib/decision-governance";
+
+export const runtime = "nodejs";
 
 export async function POST(request: Request) {
-  let body: unknown;
+  let release: (() => void) | undefined;
   try {
-    body = await request.json();
-  } catch {
-    return NextResponse.json({ error: "请求体必须为合法 JSON" }, { status: 400 });
-  }
-
-  const input = normalizeDeviceAdvisorInput(body);
-  if (!input) {
-    return NextResponse.json(
-      {
-        error:
-          "缺少必要字段或字段格式不正确：budget, category, performancePreference, useCases, intent, replacementIntent, maxResults",
-      },
-      { status: 400 },
-    );
-  }
-
-  const provider = resolveDeviceAdvisorProvider();
-  if (!provider) {
-    return NextResponse.json(runFallbackDeviceAdvisor(input));
-  }
-
-  try {
-    return NextResponse.json(await fetchAiDeviceAdvisor(provider, input));
+    release = acquireDecisionQuota(request);
+    const input = normalizeDeviceAdvisorInput(await readDecisionJson(request));
+    if (!input) return NextResponse.json({ error: "缺少必要字段或字段格式不正确" }, { status: 400 });
+    // Model selects and explains through tools; the core remains the fact/constraint authority.
+    return NextResponse.json(decisionToAdvisorOutput(await runDeviceAgent(input, { signal: request.signal })), { headers: { "Cache-Control": "no-store" } });
   } catch (error) {
-    console.error("Device advisor failed, using fallback:", error);
-    return NextResponse.json(fallbackDeviceAdvisorAfterAiError(provider, input, error));
-  }
+    if (error instanceof AgentStop) return NextResponse.json({ error: "Decision cancelled." }, { status: 408 });
+    if (error instanceof DecisionInputError) return NextResponse.json({ error: error.message }, { status: 400 });
+    if (error instanceof DecisionRequestError) return NextResponse.json({ error: error.message }, { status: error.status, headers: error.retryAfterSeconds ? { "Retry-After": String(error.retryAfterSeconds) } : undefined });
+    return NextResponse.json({ error: "设备决策暂时不可用" }, { status: 500 });
+  } finally { release?.(); }
 }

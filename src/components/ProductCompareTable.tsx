@@ -1,6 +1,7 @@
 import Link from "next/link";
 import DeviceImage from "@/components/DeviceImage";
 import { getDeviceImage } from "@/lib/device-images";
+import { getDeviceDisplayGallery } from "@/lib/device-display-images";
 import type { FlattenedDevice } from "@/lib/devices-db";
 import { formatMaybeCurrency, formatSignedZhCurrency, formatSignedZhNumber, formatZhNumber, parseDisplayNumber } from "@/lib/number-format";
 
@@ -34,7 +35,7 @@ export default function ProductCompareTable({ devices, fields, generation = true
         {devices.map((device, index) => <div className="compare-overview-item" key={device.id}>
           {generation && index > 0 && <div className="compare-overview-arrow" aria-hidden="true">←</div>}
           <Link href={`/devices/${device.id}`} className={`compare-overview-card${generation && index === 0 ? " is-current" : ""}`}>
-            <DeviceImage image={getDeviceImage(device.id)} model={device.model} className="h-24 w-full" />
+            <DeviceImage image={getDeviceImage(device.id)} gallery={getDeviceDisplayGallery(device.id)} model={device.model} className="h-24 w-full" />
             <div className="compare-overview-model">{device.model}</div>
             <div className="compare-overview-year">{device.releaseYear}</div>
             <div className="compare-overview-price">{formatMaybeCurrency(device.launchPrice)}</div>

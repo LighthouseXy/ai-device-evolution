@@ -1,50 +1,26 @@
+"use client";
+
 import Link from "next/link";
+import { useState } from "react";
+import Icon, { Brand } from "@/components/studio/Icon";
+import Dialog from "@/components/studio/Dialog";
 
 export default function SiteFooter() {
-  return (
-    <footer className="site-footer">
-      <div className="site-footer-inner">
-        <div className="site-footer-top">
-          <div className="site-footer-brand">
-            <Link href="/" className="site-footer-logo" aria-label="返回首页">
-              <span className="site-nav-mark" aria-hidden="true" />
-              <span className="site-footer-title">数码观察站</span>
-            </Link>
-            <p className="site-footer-desc">
-              聚焦电子设备代际演进、规格对比与 AI 辅助分析的研究平台，
-              已覆盖苹果、小米、红米、三星、华为、OPPO、vivo 与荣耀中国大陆产品线。
-            </p>
-          </div>
-
-          <div className="site-footer-links">
-            <div className="site-footer-columns">
-              <div className="site-footer-col">
-                <div className="site-footer-col-title">导航</div>
-                <Link className="site-footer-link" href="/">首页</Link>
-                <Link className="site-footer-link" href="/advisor">AI 顾问</Link>
-                <Link className="site-footer-link" href="/compare">产品对比</Link>
-                <Link className="site-footer-link" href="/trends">趋势观察</Link>
-                <Link className="site-footer-link" href="/devices">设备库</Link>
-              </div>
-              <div className="site-footer-col">
-                <div className="site-footer-col-title">定位</div>
-                <span className="site-footer-link">数码观察站</span>
-                <span className="site-footer-link">电子设备代际演进分析平台</span>
-              </div>
-            </div>
-          </div>
-        </div>
-
-        <div className="site-footer-bottom">
-          <div className="site-footer-note">
-            多品牌数据按中国大陆市场、明确配置和可追溯来源持续扩充。
-          </div>
-          <div className="site-footer-chip">
-            <span aria-hidden="true">◎</span>
-            Design System v2
-          </div>
-        </div>
-      </div>
-    </footer>
-  );
+  const [open, setOpen] = useState(false);
+  return <div className="studio chrome"><footer><div className="bound">
+    <Link href="/" aria-label="返回首页"><Brand/></Link>
+    <div className="footnav">
+      <button type="button" onClick={() => setOpen(true)}>资料来源</button>
+      <a href="https://github.com/LighthouseXy/ai-device-evolution/issues/new" target="_blank" rel="noreferrer">意见反馈</a>
+      <a href="#page-top" className="toTop">返回顶部 <Icon name="up" size={16}/></a>
+    </div>
+  </div></footer>
+  {open && <Dialog title="资料来源" onClose={() => setOpen(false)}>
+    <div className="source-note">
+      <p>设备规格优先采用厂商公布的技术资料。中国大陆和国际市场的版本可能有差异，各机型的资料和图片来源可在详情页查看。</p>
+      <p>首发价按发售地区与配置列示。历史报价附有采集日期，购买前请向商家核对价格与库存。</p>
+      <p>精选对比使用 AI 绘制的机型示意图，配色与细节以官方产品图为准。</p>
+      <Link onClick={() => setOpen(false)} href="/devices">查看设备库 <Icon name="go" size={17}/></Link>
+    </div>
+  </Dialog>}</div>;
 }

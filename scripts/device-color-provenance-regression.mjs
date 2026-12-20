@@ -1,0 +1,17 @@
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+const read = p => JSON.parse(fs.readFileSync(p, 'utf8'));
+const unified = read('src/data/devices-db.json').devices;
+const sony = read('src/data/sony-extension-devices-db.json').devices;
+const google = read('src/data/google-devices-db.json').devices;
+const colors = (rows, id) => { const row = rows.find(d => d.id === id); assert.ok(row, id); return row.specs.colors; };
+const sonyId = 'sony-xperia-5-iv-2022', pixelId = 'google-pixel-11-pro-fold-2026';
+const sonyColors = colors(unified, sonyId), pixelColors = colors(unified, pixelId);
+assert.deepEqual(sonyColors, colors(sony, sonyId));
+assert.deepEqual(pixelColors, colors(google, pixelId));
+assert.equal(sonyColors.sourceType, 'official'); assert.equal(new URL(sonyColors.sourceUrl).hostname, 'www.sony.jp');
+const previous = read('src/data/google-sources.json').phone.find(d => d.id === pixelId).previousColorField;
+for (const k of ['value','rawText','evidenceKind','sourceUrl','sourceType','confidence','verifiedAt','fetchedAt','sourceSnapshotHash']) assert.deepEqual(pixelColors[k], previous[k], k);
+assert.match(pixelColors.note, /旧快照未在本次重验/);
+assert.equal(pixelColors.evidenceKind, 'excerpt'); assert.ok(!Object.hasOwn(pixelColors, 'summaryText'));
+console.log('PASS brand and unified colors agree; Sony source type and Pixel historical provenance retained');

@@ -1,0 +1,28 @@
+{
+  "captureRepresentation": "retrieved official-source text excerpts, not raw HTML/WARC",
+  "fetchedAt": "2026-10-21T01:15:59.000Z",
+  "hashAlgorithm": "SHA-256 of exact file bytes",
+  "sources": [
+    {
+      "id": "huawei-band-7-nfc-2022",
+      "url": "https://consumer.huawei.com/cn/support/content/zh-cn15936679/",
+      "file": "source-evidence/huawei-band-7-nfc.txt",
+      "fetchedAt": "2026-10-21T01:15:59.000Z",
+      "sha256": "367b395bf2f320f3447d7fbcb277e59660ec27c56276cf5ad33a2be7abdbb2a5"
+    },
+    {
+      "id": "xiaomi-watch-s3-esim-2023",
+      "url": "https://www.mi.com/xiaomi-watch-s3/specs",
+      "file": "source-evidence/xiaomi-watch-s3-esim.txt",
+      "fetchedAt": "2026-10-21T01:15:59.000Z",
+      "sha256": "daccbd748b2f447b95ab6f19023cf089b842f9c8507b42f5b993b1a6e9939c45"
+    },
+    {
+      "id": "samsung-galaxy-watch-active2-40-lte-2019",
+      "url": "https://www.samsung.com/sg/business/watches/galaxy-watch-active/galaxy-watch-active2-lte-40mm-sm-r835fsdaxsp/",
+      "file": "source-evidence/samsung-active2-40-lte.txt",
+      "fetchedAt": "2026-10-21T01:15:59.000Z",
+      "sha256": "06f2ed60261fae5fea0a784b5e56c555419ef51bca52a4271ab5edfcf4d5688b"
+    }
+  ]
+}

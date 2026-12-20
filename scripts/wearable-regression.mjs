@@ -1,4 +1,5 @@
 import assert from "node:assert/strict";
+import { assertValidatedLocalImage } from "./lib/validated-local-image.mjs";
 import fs from "node:fs/promises";
 import { createHash } from "node:crypto";
 import { loadTsModule } from "./lib/load-ts-module.mjs";
@@ -9,7 +10,8 @@ import { evidence, readWearableRows, readAppleWearable } from "./sync-wearable-d
 
 const read = async file => JSON.parse(await fs.readFile(file, "utf8"));
 const db = await read("src/data/devices-db.json");
-const wearable = db.devices.filter(device => ["watch", "band"].includes(device.category));
+const legacyBrands = new Set(["Apple", "Xiaomi", "Redmi", "Samsung", "Huawei", "OPPO", "vivo", "HONOR"]);
+const wearable = db.devices.filter(device => legacyBrands.has(device.brand) && ["watch", "band"].includes(device.category));
 const sources = await read("src/data/device-sources.json");
 const registry = new Map(Object.values(sources).filter(Array.isArray).flat().map(source => [source.id, source]));
 const images = await read("src/data/device-images.json");
@@ -21,16 +23,31 @@ assert.equal(wearable.filter(device => device.category === "band").length, targe
 assert.ok(targets.every(target => wearable.some(device => device.id === target.id)), "不能漏掉已通过来源检查的目标");
 assert.deepEqual([...new Set(wearable.map(device => device.brand))].sort(), Object.keys(minYears).sort());
 assert.deepEqual(Object.fromEntries(["phone", "tablet", "laptop"].map(category =>
-  [category, db.devices.filter(device => device.category === category).length])), { phone: 477, tablet: 160, laptop: 115 });
+  [category, db.devices.filter(device => legacyBrands.has(device.brand) && device.category === category).length])), { phone: 477, tablet: 160, laptop: 115 });
 // 仅还原已验收的两个颜色数组拆分，继续锁住其他所有非穿戴数据。
 const beforeColorSplit = device => ["iphone-18-pro", "iphone-18-pro-max"].includes(device.id)
   ? { ...device, specs: { ...device.specs, colors: { ...device.specs.colors, value: [device.specs.colors.value.join("、")] } } }
   : device;
+const reviewedPalettes = new Set((await read("docs/research/full-image-integration-20261019/palette-application-ledger.json")).records.map(row => row.modelId));
+const approvedVideoEdits = (await read("scripts/fixtures/content-corrections-20261021/content-edits-and-source-metadata.json"))
+  .rendererFormattingEdits.filter(edit => edit.field === "videoRecording");
+const beforeReviewedPalette = device => {
+  // 仅在历史全库哈希中还原已批准的展示分段；原文及其他字段仍受同一哈希约束。
+  const edit = approvedVideoEdits.find(edit => edit.id === device.id);
+  if (edit) {
+    assert.equal(device.specs.videoRecording.value, edit.after, `${device.id}: 已批准的分段值必须准确`);
+    device = { ...device, specs: { ...device.specs, videoRecording: { ...device.specs.videoRecording, value: edit.before } } };
+  }
+  if (!reviewedPalettes.has(device.id)) return beforeColorSplit(device);
+  const specs = { ...device.specs };
+  delete specs.colors;
+  return beforeColorSplit({ ...device, specs });
+};
 const appleBeforeColorSplit = await read("src/data/apple-devices-db.json");
 appleBeforeColorSplit.devices = appleBeforeColorSplit.devices.map(beforeColorSplit);
 assert.equal(createHash("sha256").update(JSON.stringify(appleBeforeColorSplit, null, 2) + "\n").digest("hex"),
   "8b05cd2513d7bbbf2675f9f6a6269012cf77daf2f7bc03417d0b3f9785ca1edc", "Apple既有数据未被穿戴采集改写");
-assert.equal(createHash("sha256").update(JSON.stringify(db.devices.filter(device => !["watch", "band"].includes(device.category)).map(beforeColorSplit))).digest("hex"),
+assert.equal(createHash("sha256").update(JSON.stringify(db.devices.filter(device => legacyBrands.has(device.brand) && !["watch", "band"].includes(device.category)).map(beforeReviewedPalette))).digest("hex"),
   // 中文影像补证与小米15发布配色补证后的基线；新增配色另有逐字快照回放。
   "a62597b8c6e8c50efd65e9c903ce25afa2378ae97c5fd15cd37d1611a93af449", "穿戴采集不得改写现有手机、平板、笔记本");
 for (const device of wearable) {
@@ -44,15 +61,25 @@ for (const device of wearable) {
   assert.equal(source.releaseDatePrecision, "year");
   assert.equal(source.releaseEvidence.value, String(device.releaseYear));
   assert.match(source.releaseEvidence.sourceSnapshotHash, /^[a-f0-9]{64}$/);
-  for (const field of Object.values(device.specs)) {
-    assert.ok(field.rawText && field.fetchedAt && source.referenceUrls.includes(field.sourceUrl));
+  for (const [key, field] of Object.entries(device.specs)) {
+    let receivedPalette = false;
+    if (key === "colors" && field.paletteEvidence) {
+      assert.equal(field.sourceType, "official");
+      assert.equal(field.paletteEvidence.verifiedAt, field.verifiedAt);
+      const bytes = await fs.readFile(field.paletteEvidence.snapshotFile);
+      assert.equal(createHash("sha256").update(bytes).digest("hex"), field.sourceSnapshotHash);
+      receivedPalette = true;
+    }
+    assert.ok(field.rawText && (field.fetchedAt || receivedPalette) && source.referenceUrls.includes(field.sourceUrl));
     assert.match(field.sourceSnapshotHash, /^[a-f0-9]{64}$/);
     assert.equal(field.evidenceKind, "excerpt");
   }
-  assert.equal(safeImageUrl(images[device.id]?.url), images[device.id]?.url);
+  const localImage = /^\/images\/researched\/(?:validated(?:110|148)|scope8)-20261021\//.test(images[device.id]?.url ?? "")
+    ? assertValidatedLocalImage(device.id, images[device.id]) : undefined;
+  if (!localImage) assert.equal(safeImageUrl(images[device.id]?.url), images[device.id]?.url);
   assert.ok(images[device.id]?.url, "必须有实际型号主图，不能用相似机型顶替");
   assert.equal(images[device.id].modelName, device.modelName);
-  assert.equal(images[device.id].licenseStatus, "unknown", "来源图片不冒充获商业许可");
+  assert.equal(images[device.id].licenseStatus, localImage?.after.licenseStatus ?? "unknown", "来源图片不冒充获商业许可");
 }
 
 const sample = { url: "https://detail.zol.com.cn/1/123/param.shtml", fetchedAt: "2026-10-06T00:00:00.000Z", sha256: "a".repeat(64) };
@@ -352,6 +379,11 @@ if (process.argv.includes("--snapshots")) {
     const source = registry.get(device.id);
     for (const field of [...Object.values(device.specs), source.releaseEvidence,
       ...(source.excludedFields ?? []).flatMap(row => [row.rejectedEvidence, row.conflictEvidence]).filter(Boolean)]) {
+      if (field.paletteEvidence) {
+        const bytes = await fs.readFile(field.paletteEvidence.snapshotFile);
+        assert.equal(createHash("sha256").update(bytes).digest("hex"), field.sourceSnapshotHash);
+        continue;
+      }
       if (!snapshots.has(field.sourceUrl)) snapshots.set(field.sourceUrl, await getSourceSnapshot(field.sourceUrl, { directory, offline: true }));
       const page = snapshots.get(field.sourceUrl);
       assert.equal(page.sha256, field.sourceSnapshotHash);

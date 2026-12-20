@@ -897,7 +897,7 @@
         "colors": {
           "value": [
             "典雅黑",
-            "水墨蓝",
+            "深空蓝",
             "象牙白"
           ],
           "rawText": "典雅黑，水墨蓝，象牙白",
@@ -907,7 +907,12 @@
           "confidence": 0.8,
           "verifiedAt": "2026-10-07",
           "fetchedAt": "2026-10-07T02:21:45.251Z",
-          "sourceSnapshotHash": "c0b9b5440e895c4561dae56d68bc29dc82dd69b52f1371df5831d5a4e2b136e4"
+          "sourceSnapshotHash": "c0b9b5440e895c4561dae56d68bc29dc82dd69b52f1371df5831d5a4e2b136e4",
+          "labelAliases": {
+            "水墨蓝": "深空蓝"
+          },
+          "labelReviewSourceUrl": "https://www.mi.com/redmiwatch2",
+          "note": "官方CN标准机颜色标签深空蓝；旧ZOL称水墨蓝作为别名保留。非台湾Watch2 Lite，不据此更换像素。"
         },
         "healthFeatures": {
           "value": "心率监测：支持；血氧监测：支持",

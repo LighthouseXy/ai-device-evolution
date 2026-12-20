@@ -1,5 +1,8 @@
 import Link from "next/link";
 import type { DeviceAdvisorOutput } from "@/lib/device-advisor";
+import type { DecisionBundle } from "@/lib/decision-types";
+import { CandidateEvidence, DecisionGaps } from "@/components/DecisionEvidence";
+import DecisionComparisonSummary from "@/components/DecisionComparisonSummary";
 
 type DeviceAdvisorResultProps = {
   loading: boolean;
@@ -12,11 +15,8 @@ function LoadingState() {
     <div className="rounded-2xl border border-[rgba(45,90,61,0.16)] bg-[var(--primary-soft)] p-4" role="status">
       <div className="flex items-center gap-2">
         <p className="text-sm font-semibold text-[var(--primary-strong)]">正在生成推荐</p>
-        <span className="rounded-full bg-white px-2 py-0.5 text-[10px] font-medium text-[var(--primary)]">
-          API 调用
-        </span>
       </div>
-      <p className="mt-2 text-sm leading-6 text-[#1E293B]">正在整理预算、设备类型和使用场景，请稍等。</p>
+      <p className="mt-2 text-sm leading-6 text-[var(--text-strong)]">正在整理预算、设备类型和使用场景，请稍等。</p>
       <div className="mt-4 space-y-2 animate-pulse">
         <div className="h-4 w-2/3 rounded bg-[rgba(45,90,61,0.16)]" />
         <div className="h-4 w-full rounded bg-[rgba(45,90,61,0.16)]" />
@@ -31,46 +31,81 @@ function ErrorState({ error }: { error: string }) {
     <div className="rounded-2xl border border-[#FECACA] bg-[#FFF7ED] p-4" role="alert">
       <p className="text-sm font-semibold text-[#9A3412]">请求失败</p>
       <p className="mt-2 text-sm leading-6 text-[#C2410C]">{error}</p>
-      <p className="mt-2 text-xs text-[#B45309]">请先检查预算格式，或稍后再试。</p>
     </div>
   );
 }
 
+function DecisionContext({ decision }: { decision: DecisionBundle }) {
+  if (!decision.questions.length && !decision.assumptions.length) return null;
+  return <div className="rounded-xl border border-[var(--border-strong)] bg-[var(--surface-strong)] p-4 text-sm leading-6 text-[var(--text)]">
+    {decision.questions.length > 0 && <div>
+      <p className="font-semibold text-[var(--text-strong)]">还需要确认</p>
+      <ul className="mt-1 list-disc space-y-1 pl-5">{decision.questions.map((question, index) => <li key={`${index}-${question}`}>{question}</li>)}</ul>
+    </div>}
+    {decision.assumptions.length > 0 && <div className={decision.questions.length ? "mt-3" : ""}>
+      <p className="font-semibold text-[var(--text-strong)]">当前假设</p>
+      <ul className="mt-1 list-disc space-y-1 pl-5">{decision.assumptions.map((assumption, index) => <li key={`${index}-${assumption}`}>{assumption}</li>)}</ul>
+    </div>}
+  </div>;
+}
+
 function RecommendationResult({ result }: { result: DeviceAdvisorOutput }) {
+  const decision = result.decision;
   return (
     <div className="space-y-4">
       <div className="rounded-2xl border border-[rgba(45,90,61,0.18)] bg-[var(--primary-soft)] p-4 sm:p-5">
         <div className="flex flex-wrap items-center gap-2">
-          <p className="text-sm font-semibold text-[#1E293B]">顾问建议</p>
-          <span className="rounded-full bg-white px-2 py-0.5 text-[10px] font-medium text-[var(--primary)]">
-            {result.source === "ai" ? "模型生成" : "规则兜底"}
+          <p className="text-sm font-semibold text-[var(--text-strong)]">顾问建议</p>
+          <span className="rounded-full bg-[var(--surface-strong)] px-2 py-0.5 text-[10px] font-medium text-[var(--primary)]">
+            {result.source === "ai" ? "模型辅助" : "目录规则"}
           </span>
         </div>
-        <p className="mt-3 whitespace-pre-line text-sm leading-7 text-[#1E293B]">
-          {result.answer}
+        <p className="mt-3 whitespace-pre-line text-sm leading-7 text-[var(--text-strong)]">
+          {result.source === "rules" && decision?.recommendations.length
+            ? "按当前条件，建议先核对 " + decision.recommendations.map(row => row.model).join("、") + "。"
+            : decision?.explanation ?? result.answer}
         </p>
+        {decision?.input.budget && decision.recommendations.length > 0 && decision.budget && <p className="mt-2 text-sm leading-6">{decision.budget.reason}</p>}
+        {decision && <p className="mt-2 text-xs leading-5 text-[var(--text-muted)]">证据状态：{decision.status === "completed" ? "条件覆盖完整" : decision.status === "partial" ? "部分条件仍待核验" : decision.status === "insufficient_evidence" ? "当前证据不足" : "需要补充条件"}。未知项不会按满足处理。</p>}
       </div>
 
-      {result.devices.length ? (
+      {decision && <><DecisionContext decision={decision} /><DecisionGaps decision={decision} /></>}
+
+      {decision?.recommendations.length ? (
         <div>
-          <p className="text-[10px] font-semibold uppercase tracking-[0.12em] text-[#94A3B8]">
+          <div className="mt-2 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+            {decision.recommendations.map((candidate, index) => <article className="min-w-0 [overflow-wrap:anywhere] rounded-2xl border border-[var(--border-strong)] bg-[var(--surface-strong)] p-4 shadow-sm" key={candidate.variantId}>
+              <Link className="group block focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--primary)]" href={`/devices/${candidate.deviceId}`}>
+                <span className="rounded-full bg-[var(--primary-soft)] px-2 py-0.5 text-[10px] font-medium text-[var(--primary-strong)]">{index === 0 ? "条件候选" : `候选 ${index + 1}`}</span>
+                <p className="mt-3 text-sm font-semibold text-[var(--text-strong)]">{candidate.model}</p>
+                <p className="mt-1 text-xs leading-5 text-[var(--text-muted)]">{candidate.brand}</p>
+                <p className="mt-1 text-xs leading-5 text-[var(--text-muted)]">{candidate.priceText}</p>
+              </Link>
+              <CandidateEvidence decision={decision} candidate={candidate} />
+              <p className="mt-2 text-xs text-[var(--text-muted)]">购买状态：{candidate.purchaseReadiness === "verified_offer" ? "报价信息较完整" : candidate.purchaseReadiness === "needs_refresh" ? "报价需刷新" : candidate.purchaseReadiness === "missing_offer" ? "缺少对应报价" : "库存或费用未知"}</p>
+            </article>)}
+          </div>
+        </div>
+      ) : result.devices.length ? (
+        <div>
+          <p className="text-[10px] font-semibold uppercase tracking-[0.12em] text-[var(--text-muted)]">
             推荐中提到的设备
           </p>
           <div className="mt-2 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
             {result.devices.map((device, index) => (
               <Link
-                className="group rounded-2xl border border-[#E8E4DC] bg-white p-4 shadow-sm transition hover:-translate-y-0.5 hover:border-[rgba(45,90,61,0.28)] hover:shadow-md focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--primary)]"
+                className="group rounded-2xl border border-[var(--border-strong)] bg-[var(--surface-strong)] p-4 shadow-sm transition hover:-translate-y-0.5 hover:border-[rgba(45,90,61,0.28)] hover:shadow-md focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--primary)]"
                 href={`/devices/${device.deviceId}`}
                 key={device.deviceId}
               >
                 <span className="rounded-full bg-[var(--primary-soft)] px-2 py-0.5 text-[10px] font-medium text-[var(--primary-strong)]">
                   {index === 0 ? "首选" : `推荐 ${index + 1}`}
                 </span>
-                <p className="mt-3 text-sm font-semibold text-[#1E293B]">{device.model}</p>
-                <p className="mt-1 text-xs leading-5 text-[#64748B]">
+                <p className="mt-3 text-sm font-semibold text-[var(--text-strong)]">{device.model}</p>
+                <p className="mt-1 text-xs leading-5 text-[var(--text-muted)]">
                   {device.series} · {device.releaseYear}
                 </p>
-                <p className="mt-1 text-xs leading-5 text-[#64748B]">{device.priceText}</p>
+                <p className="mt-1 text-xs leading-5 text-[var(--text-muted)]">{device.priceText}</p>
                 <span className="mt-4 inline-flex text-xs font-semibold text-[var(--primary)]">
                   查看详细参数 <span aria-hidden="true" className="ml-1 transition group-hover:translate-x-0.5">→</span>
                 </span>
@@ -78,9 +113,11 @@ function RecommendationResult({ result }: { result: DeviceAdvisorOutput }) {
             ))}
           </div>
         </div>
-      ) : null}
+      ) : <p className="text-sm text-[var(--text-muted)]">可前往<Link href="/devices" className="underline">设备库</Link>查看完整型号和规格。</p>}
 
-      <p className="text-[10px] leading-relaxed text-[#94A3B8]">{result.disclaimer}</p>
+      {decision && decision.recommendations.length > 1 && <DecisionComparisonSummary compact decision={decision} category={decision.input.category}
+        deviceIds={decision.recommendations.flatMap(row => decision.variants.find(variant => variant.id === row.variantId)?.legacyIds.slice(0, 1) ?? [])} />}
+      <p className="text-[10px] leading-relaxed text-[var(--text-muted)]">{result.disclaimer}</p>
     </div>
   );
 }
@@ -93,14 +130,14 @@ export default function DeviceAdvisorResult({
   if (!loading && !error && !result) return null;
 
   return (
-    <div className="min-w-0 break-words border-t border-[#E8E4DC] bg-[#FFFDF8] p-4 sm:p-5" aria-live="polite" aria-atomic="true">
+    <div className="min-w-0 break-words border-t border-[var(--border-strong)] bg-[var(--surface-strong)] p-4 sm:p-5" aria-live="polite" aria-atomic="true">
       {loading ? (
         <LoadingState />
-      ) : error ? (
-        <ErrorState error={error} />
-      ) : result ? (
-        <RecommendationResult result={result} />
-      ) : null}
+      ) : <div className="space-y-4">
+        {error && <ErrorState error={error} />}
+        {error && result && <p className="text-sm leading-6 text-[var(--text-muted)]">以下保留上一次已收到的结果；本次请求未取得确认，请核对后重试。</p>}
+        {result && <RecommendationResult result={result} />}
+      </div>}
     </div>
   );
 }

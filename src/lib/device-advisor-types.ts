@@ -18,6 +18,14 @@ export type DeviceAdvisorPerformancePreference =
   | "storage";
 
 export type DeviceAdvisorInput = {
+  comparisonItems?: Array<{ id: string; storage?: string; color?: string }>;
+  onlySelected?: boolean;
+  market?: string;
+  requiredBrands?: string[];
+  excludedDeviceIds?: string[];
+  requiredSoftware?: string[];
+  currentDeviceIds?: string[];
+  maxWeightGrams?: number;
   budget?: number | DeviceAdvisorBudget;
   category?: DeviceAdvisorCategory;
   performancePreference?: DeviceAdvisorPerformancePreference;
@@ -43,6 +51,7 @@ export type DeviceAdvisorDevice = {
 };
 
 export type DeviceAdvisorOutput = {
+  decision?: import("@/lib/decision-types").DecisionBundle;
   answer: string;
   devices: DeviceAdvisorDevice[];
   confidence: number;

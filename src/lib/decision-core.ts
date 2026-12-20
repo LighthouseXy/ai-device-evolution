@@ -1,0 +1,366 @@
+import { parseBrandRequirements } from "@/lib/decision-requirements";
+import { isRecommendationBrandEligible, RECOMMENDATION_POLICY_VERSION } from "@/lib/recommendation-eligibility";
+import { getCatalogDevice } from "@/lib/devices-db";
+import "server-only";
+import { createHash } from "node:crypto";
+import { buildDecisionCatalog, isEstimatedOffer, resolveDecisionDevice, type DecisionCatalog, type Claim, type CanonicalVariant, type OfferSnapshot } from "@/lib/decision-domain";
+import { normalizeBudget, normalizeDeviceAdvisorInput, normalizeUseCases } from "@/lib/device-advisor-normalize";
+import { CATEGORY_KEYWORDS, type DeviceAdvisorInput, type DeviceAdvisorOutput } from "@/lib/device-advisor-types";
+import type { ConstraintResult, DecisionBundle, DecisionCandidate, EvidenceGap } from "@/lib/decision-types";
+import { reviewConfigurationFields } from "@/lib/decision-source-adapter";
+
+export type { DecisionBundle } from "@/lib/decision-types";
+export const DECISION_POLICY_VERSION = RECOMMENDATION_POLICY_VERSION;
+export class DecisionInputError extends Error { readonly status = 400; }
+export type DecisionOptions = { now?: string; deviceIds?: string[]; revision?: number; decisionId?: string; includeAllExclusions?: boolean };
+const digest = (value: unknown) => createHash("sha256").update(JSON.stringify(value)).digest("hex").slice(0, 24);
+const fold = (value: string) => value.normalize("NFKC").toLowerCase().replace(/[\s_-]+/g, "");
+const capacity = (value: string | null | undefined) => {
+  const match = value?.match(/^(\d+(?:\.\d+)?)\s*(GB|TB)$/i);
+  return match ? Number(match[1]) * (match[2].toUpperCase() === "TB" ? 1024 : 1) : null;
+};
+const supported = (claim: Claim) => claim.value !== null && claim.evidenceIds.length > 0 && ["verified", "reported"].includes(claim.status);
+
+/** Text adds only narrow explicit requirements; uncertain interpretation stays visible. */
+export function resolveDecisionIntent(input: DeviceAdvisorInput): DeviceAdvisorInput {
+  const text = [input.intent, ...normalizeUseCases(input.useCases)].filter(Boolean).join("，");
+  const next = { ...input };
+  if (!next.category) {
+    next.category = Object.entries(CATEGORY_KEYWORDS).find(([, keywords]) => keywords.some(word => text.toLowerCase().includes(word)))?.[0] as DeviceAdvisorInput["category"] ?? "all";
+  }
+  const { brands, googleService } = parseBrandRequirements(text);
+  if (next.requiredSoftware === undefined && googleService) next.requiredSoftware = ["Google"];
+  if (next.requiredBrands === undefined && brands.length) next.requiredBrands = brands;
+  const inferredCapacity: Partial<Record<"minMemoryGb" | "minStorageGb", number>> = {};
+  for (const match of text.matchAll(/(?:至少|最低|不低于)\s*(\d+(?:\.\d+)?)\s*(GB|TB|G|T)\s*(?:的)?\s*(运行内存|内存|存储|硬盘)/gi)) {
+    const key = /内存/.test(match[3]) ? "minMemoryGb" : "minStorageGb";
+    inferredCapacity[key] = Math.max(inferredCapacity[key] ?? 0, Number(match[1]) * (/^T/i.test(match[2]) ? 1024 : 1));
+  }
+  // Explicit fields include later corrections; old intent text must not restore a superseded requirement.
+  for (const key of ["minMemoryGb", "minStorageGb"] as const) if (next[key] === undefined && inferredCapacity[key] !== undefined) next[key] = inferredCapacity[key];
+  return next;
+}
+
+function taskProfile(input: DeviceAdvisorInput) {
+  const text = [input.intent, input.performancePreference, ...normalizeUseCases(input.useCases)].join(" ");
+  return {
+    camera: /拍照|摄影|影像|相机|长焦|拍远|camera|vlog/i.test(text),
+    performance: /游戏|剪辑|开发|编程|性能|performance/i.test(text),
+    battery: input.batteryPriority === "high" || /续航|电池|battery/i.test(text),
+    portable: /轻|便携|出差|portable/i.test(text),
+    screen: /屏幕|追剧|screen|阅读/i.test(text),
+    storage: /容量|存储|storage/i.test(text),
+  };
+}
+
+function budgetDistance(amount: number, budget: ReturnType<typeof normalizeBudget>) {
+  return Math.max(0, (budget?.min ?? 0) - amount, amount - (budget?.max ?? Infinity));
+}
+
+function chooseOffer(offers: OfferSnapshot[], input: DeviceAdvisorInput, nowMs: number) {
+  const allowed = input.conditionPreference === "used_ok" ? ["new", "used"] : input.conditionPreference === "refurbished_ok" ? ["new", "refurbished"] : ["new"];
+  const budget = normalizeBudget(input.budget);
+  const requestedMarket = input.market === "中国大陆" ? "CN" : input.market;
+  return offers.filter(offer => allowed.includes(offer.condition) && offer.priceKind !== "launch"
+    && (!offer.observedAt || Date.parse(offer.observedAt) <= nowMs)
+    && (!requestedMarket || (offer.market === "中国大陆" ? "CN" : offer.market) === requestedMarket))
+    .sort((a, b) => Number(a.stale) - Number(b.stale)
+      || Number(isEstimatedOffer(a)) - Number(isEstimatedOffer(b))
+      || budgetDistance(a.itemPrice.amount, budget) - budgetDistance(b.itemPrice.amount, budget)
+      || a.itemPrice.amount - b.itemPrice.amount || a.id.localeCompare(b.id))[0];
+}
+
+export function assessDecisionConstraints(input: DeviceAdvisorInput, device: DecisionCatalog["devices"][number], variant: CanonicalVariant, offer: OfferSnapshot | undefined, claims: Claim[]): ConstraintResult[] {
+  const results: ConstraintResult[] = [];
+  const add = (key: string, status: ConstraintResult["status"], reason: string, evidence: Claim[] = []) => results.push({ key, status, reason, claimIds: evidence.map(claim => claim.id) });
+  const facts = (predicate: string) => claims.filter(claim => claim.predicate === predicate && supported(claim));
+  const configurationEvidence = facts("configuration").filter(claim => claim.subject.type === "variant" && claim.subject.id === variant.id);
+  add("category", !input.category || input.category === "all" || input.category === device.category ? "pass" : "fail", `目录分类：${device.category}`);
+  if (input.requiredBrands?.length) add("brand", input.requiredBrands.some(brand => fold(brand) === fold(device.brand)) ? "pass" : "fail", `品牌要求：${input.requiredBrands.join(" / ")}`);
+  if (input.excludedDeviceIds?.length) add("excluded", variant.legacyIds.some(id => input.excludedDeviceIds!.includes(id)) || input.excludedDeviceIds.includes(device.id) ? "fail" : "pass", "用户排除清单");
+  for (const [key, requested, value] of [["memory", input.minMemoryGb, capacity(variant.exactConfiguration?.memory)], ["storage", input.minStorageGb, capacity(variant.exactConfiguration?.storage)]] as const) {
+    if (requested) {
+      const known = value !== null && variant.identityStatus === "exact" && configurationEvidence.length > 0;
+      add(key, !known ? "unknown" : value >= requested ? "pass" : "fail", !known ? "缺少确切配置组合的直接证据" : `对应配置 ${value}GB；要求至少 ${requested}GB`, configurationEvidence);
+    }
+  }
+  if (input.maxWeightGrams) {
+    const weight = weightGrams(facts("weight"));
+    add("weight", weight === null ? "unknown" : weight <= input.maxWeightGrams ? "pass" : "fail", weight === null ? "缺少适用版本的重量证据" : `重量 ${weight}g；上限 ${input.maxWeightGrams}g`, facts("weight"));
+  }
+  if (input.interfaceNeed && input.interfaceNeed !== "any") {
+    const fields = input.interfaceNeed === "magsafe" ? facts("hasMagSafe") : input.interfaceNeed === "pencil" ? facts("pencilSupport") : [...facts("port"), ...facts("usbC"), ...facts("thunderbolt")];
+    const text = fields.map(claim => String(claim.value)).join(" ");
+    const negative = /不支持|无此|unsupported|not supported/i.test(text) || (fields.length > 0 && fields.every(claim => claim.value === false));
+    const positive = input.interfaceNeed === "magsafe" ? fields.some(claim => claim.value === true) : input.interfaceNeed === "pencil" ? /pencil|手写笔/i.test(text) : /usb[ -]?(?:c|type[ -]?c)|type[ -]?c|thunderbolt|雷雳/i.test(text);
+    add("interface", negative ? "fail" : positive ? "pass" : "unknown", negative ? "来源明确不支持所需接口" : positive ? "来源记录该接口；附件与协议仍需单独核验" : "所需接口缺少直接证据", fields);
+  }
+  for (const software of input.requiredSoftware ?? []) {
+    // OS name and brand never prove GMS, app availability or workload compatibility.
+    const fields = claims.filter(claim => ["compatibility", "softwareSupport"].includes(claim.predicate) && supported(claim) && String(claim.value).toLowerCase().includes(software.toLowerCase()));
+    const text = fields.map(claim => String(claim.value)).join(" ");
+    const negative = /不支持|不可用|无法|unsupported|not supported/i.test(text);
+    const explicit = /支持|兼容|supported|compatible/i.test(text);
+    add(`software:${software}`, negative ? "fail" : explicit ? "pass" : "unknown", negative ? `来源记录不支持 ${software}` : explicit ? `${software}：依来源中的版本和地区条件` : `${software} 缺少该地区及版本的明确兼容证据`, fields);
+  }
+  const market = input.market ?? "CN";
+  const matchingMarket = offer && ["CN", "中国大陆"].includes(market) && ["CN", "中国大陆"].includes(offer.market ?? "");
+  add("market", matchingMarket ? "pass" : "unknown", matchingMarket ? "报价记录适用中国大陆；未承诺可配送" : `缺少 ${market} 的适用报价与服务证据`);
+  const budget = normalizeBudget(input.budget);
+  if (budget) {
+    const price = offer?.itemPrice.amount;
+    const total = offer?.landedTotal;
+    if (!offer || offer.stale || offer.priceKind !== "current" || !matchingMarket || offer.itemPrice.currency !== "CNY"
+      || !claims.some(claim => claim.id === offer.claimId && supported(claim))) add("budget", "unknown", "缺少当前适用且有证据支持的报价；历史价和首发价不用于预算结论", offer ? claims.filter(claim => claim.id === offer.claimId) : []);
+    else if (price !== undefined && budget.max !== undefined && price > budget.max) add("budget", "fail", `已记录商品价 ¥${price} 超预算上限 ¥${budget.max}；未核实的折扣不能抵扣`, claims.filter(claim => claim.id === offer.claimId));
+    else if (total === null || total === undefined || offer.completeness !== "complete" || offer.discountEligibility.status !== "unconditional") add("budget", "unknown", `商品价 ¥${price}；税运费及优惠资格未完整核验，无法确认到手预算`, claims.filter(claim => claim.id === offer.claimId));
+    else add("budget", (budget.min === undefined || total >= budget.min) && (budget.max === undefined || total <= budget.max) ? "pass" : "fail", `完整到手价 ¥${total}`, claims.filter(claim => claim.id === offer.claimId));
+  }
+  const configurationKnown = variant.identityStatus === "exact" && configurationEvidence.length > 0;
+  add("configuration", configurationKnown ? "pass" : "unknown", configurationKnown ? "对应有来源支持的已解析配置" : "具体配置组合的直接证据尚待核验", configurationEvidence);
+  add("availability", offer && !offer.stale && offer.stock === "out_of_stock" ? "fail" : "unknown", offer?.stock === "out_of_stock" ? "最后记录为缺货，不能承诺当前可购买" : "库存及配送尚未复核");
+  return results;
+}
+
+function priceDescription(offer: OfferSnapshot | undefined, variant: CanonicalVariant) {
+  const config = variant.exactConfiguration;
+  const label = config ? config.description ?? [config.memory, config.storage].filter(Boolean).join(" + ") : "配置待核验";
+  if (!offer) return `暂无对应成色报价 · ${label}`;
+  const condition = { new: "全新", used: "二手", refurbished: "翻新", unknown: "成色未知" }[offer.condition];
+  return `${offer.stale ? "历史" : "已记录"}${condition}${isEstimatedOffer(offer) ? "预估" : ""}商品价 ¥${offer.itemPrice.amount}（${offer.observedAt?.slice(0, 10) ?? "时间未知"}；${offer.stale ? "需刷新；" : ""}到手费用及库存待核验） · ${offer.configurationText || label}${variant.identityStatus === "unresolved" ? "；完整配置尚待核验" : ""}`;
+}
+
+function weightGrams(claims: Claim[]): number | null {
+  const values = claims.flatMap(claim => {
+    if (!supported(claim) || typeof claim.value !== "number") return [];
+    if (["g", "克"].includes(claim.unit ?? "")) return [claim.value];
+    if (["kg", "千克", "公斤"].includes(claim.unit ?? "")) return [claim.value * 1000];
+    return [];
+  });
+  return new Set(values).size === 1 ? values[0] : null;
+}
+
+export function selectionEvidence(recommendations: DecisionCandidate[], claims: Claim[], input: DeviceAdvisorInput, general: EvidenceGap[] = []) {
+  const sources = new Map(claims.map(claim => [claim.id, claim.evidenceIds]));
+  const gaps = new Map<string, EvidenceGap>();
+  for (const row of recommendations) {
+    for (const item of row.constraintResults) {
+      if (item.status !== "unknown") continue;
+      const id = "gap:" + row.variantId + ":" + item.key;
+      const sourceIds = [...new Set(item.claimIds.flatMap(claimId => sources.get(claimId) ?? []))];
+      gaps.set(id, { id, deviceId: row.deviceId, predicate: item.key, reason: item.reason, sourceIds, priority: "high" });
+    }
+  }
+  for (const gap of general) if (!gap.deviceId) gaps.set(gap.id, gap);
+  const anyQuote = recommendations.some(row => row.offerId);
+  const confirmed = recommendations.length > 0 && recommendations.every(row => row.constraintResults.some(item => item.key === "budget" && item.status === "pass"));
+  const budget: DecisionBundle["budget"] = { status: confirmed ? "pass" : "unknown",
+    reason: !input.budget ? "未指定预算" : confirmed ? "已核验完整到手价符合预算" : !anyQuote ? "暂无能核对预算的报价。以下机型可供比较规格，购买前请先核价。" : "到手价待核实。历史报价用于筛选参考，税费、运费和优惠资格仍需确认。" };
+  return { unresolved: [...gaps.values()], budget };
+}
+
+export function runDecision(rawInput: DeviceAdvisorInput, options: DecisionOptions = {}): DecisionBundle {
+  const now = options.now ?? new Date().toISOString();
+  if (!Number.isFinite(Date.parse(now))) throw new Error("Invalid decision clock");
+  const normalized = Object.keys(rawInput).length ? normalizeDeviceAdvisorInput(rawInput) : {};
+  if (!normalized) throw new DecisionInputError("Invalid decision input");
+  const input = resolveDecisionIntent(normalized);
+  if (input.currentDeviceIds?.some(id => !resolveDecisionDevice(id))) throw new DecisionInputError("Unknown current device ID");
+  const selectedItems = input.comparisonItems?.map(item => {
+    const device = resolveDecisionDevice(item.id);
+    if (!device) throw new DecisionInputError("Unknown comparison device ID");
+    return { ...item, id: device.id };
+  });
+  const catalog = buildDecisionCatalog(options.deviceIds, now);
+  if (options.deviceIds?.some(id => !catalog.devices.some(device => device.id === id || device.legacyIds.includes(id)))) throw new DecisionInputError("Unknown decision device ID");
+  const nowMs = Date.parse(now);
+  const tasks = taskProfile(input);
+  const evidenceFields = new Set(["chip", "cpu", "gpu", "operatingSystem", "weight", "memory", "storage", "refreshRate", "port", "usbC", "thunderbolt", "pencilSupport", "hasMagSafe", "compatibility", "softwareSupport", "configuration", "price",
+    ...(tasks.camera ? ["mainCamera", "telephoto", "rearCamera", "frontCamera"] : []), ...(tasks.battery ? ["batteryLife", "batteryCapacity", "chargingMethod"] : []), ...(tasks.screen ? ["screenSize", "displayType"] : [])]);
+  const devices = new Map(catalog.devices.map(device => [device.id, device]));
+  const claimsByDevice = new Map<string, Claim[]>();
+  const claimsByVariant = new Map<string, Claim[]>();
+  for (const claim of catalog.claims) {
+    const map = claim.subject.type === "device" ? claimsByDevice : claimsByVariant;
+    const claims = map.get(claim.subject.id) ?? []; claims.push(claim); map.set(claim.subject.id, claims);
+  }
+  const offersByVariant = new Map<string, OfferSnapshot[]>();
+  for (const offer of catalog.offers) { const offers = offersByVariant.get(offer.variantId) ?? []; offers.push(offer); offersByVariant.set(offer.variantId, offers); }
+  const text = [input.intent, ...normalizeUseCases(input.useCases)].filter(Boolean).join(" ");
+  const query = fold(text);
+  const namedDevices = catalog.devices.filter(device => query.includes(fold(device.model)));
+  const longestName = Math.max(0, ...namedDevices.map(device => fold(device.model).length));
+  const exactNames = new Set(namedDevices.filter(device => fold(device.model).length === longestName).map(device => device.id));
+  const taskGroups = [tasks.camera ? ["telephoto", "mainCamera", "rearCamera", "frontCamera"] : [], tasks.battery ? ["batteryLife", "batteryCapacity", "chargingMethod"] : [], tasks.performance ? ["chip", "cpu", "gpu"] : [], tasks.portable ? ["weight"] : [], tasks.screen ? ["displayType", "screenSize", "refreshRate"] : []];
+  const taskFields = [...new Set(taskGroups.flat())];
+  const current = catalog.devices.filter(row => input.currentDeviceIds?.some(id => row.id === id || row.legacyIds.includes(id)));
+  const rows: DecisionCandidate[] = [];
+  for (const variant of catalog.variants) {
+    const device = devices.get(variant.deviceId);
+    if (!device || !isRecommendationBrandEligible(device.brand) || (input.category !== "all" && input.category !== device.category)) continue;
+    if (input.replacementIntent === "upgrade" && current.some(row => row.id === device.id)) continue;
+    const selections = selectedItems?.filter(item => item.id === device.id);
+    if (input.onlySelected && !selections?.length) continue;
+    const configuration = variant.exactConfiguration ?? variant.quoteConfiguration;
+    const matched = selections?.filter(item => !item.storage || fold(item.storage) === fold(configuration?.storage ?? ""));
+    if (selections?.length && !matched?.length) continue;
+    const claims = [...(claimsByDevice.get(device.id) ?? []), ...(claimsByVariant.get(variant.id) ?? [])]
+      .filter(claim => variant.legacyIds.includes(claim.rawDeviceId) && evidenceFields.has(claim.predicate));
+    const facts = (predicate: string) => claims.filter(claim => claim.predicate === predicate && supported(claim));
+    const value = (predicate: string) => {
+      const values = [...new Set(facts(predicate).map(claim => claim.value))];
+      return values.length === 1 ? values[0] : undefined;
+    };
+    const number = (predicate: string) => typeof value(predicate) === "number" ? value(predicate) as number : null;
+    const applicableOffers = (offersByVariant.get(variant.id) ?? []).filter(offer =>
+      !matched?.length || matched.some(item => !item.color || offer.configurationText?.includes(item.color)));
+    const offer = chooseOffer(applicableOffers, input, nowMs);
+    const constraints = assessDecisionConstraints(input, device, variant, offer, claims);
+    const dimensions: Record<string, number> = {};
+    const basis: string[] = [];
+    const weight = weightGrams(facts("weight"));
+    if (tasks.portable && weight !== null) { dimensions.portable = 1 / (1 + weight / (device.category === "laptop" ? 1000 : 200)); basis.push(`已记录重量 ${weight}g；仅比较重量`); }
+    const refresh = number("refreshRate");
+    if ((tasks.screen || tasks.performance) && refresh !== null) { dimensions.screen = Math.min(refresh, 240) / 240; basis.push(`刷新率 ${refresh}Hz；不代表游戏帧率或持续性能`); }
+    const storage = capacity(variant.exactConfiguration?.storage);
+    if (tasks.storage && storage !== null && constraints.find(item => item.key === "configuration")?.status === "pass") { dimensions.storage = Math.min(storage, 2048) / 2048; basis.push(`本配置存储 ${storage}GB`); }
+    const telephoto = String(value("telephoto") ?? "");
+    if (tasks.camera && telephoto && !/无|不支持/.test(telephoto)) { dimensions.camera = 0.25; basis.push("已记录长焦功能资料；不推断独立镜头或画质排名"); }
+    // Coverage makes a model worth investigating; number of fields is not product quality.
+    const semantic = taskGroups.filter(fields => fields.some(field => facts(field).length)).length
+      + (tasks.battery && facts("batteryLife").length ? 1 : 0);
+    const lexical = exactNames.has(device.id) ? 10 : matched?.length ? 5 : 0;
+    const relationship = input.currentDeviceIds?.some(id => device.legacyIds.includes(id)) ? 2 : current.some(row => row.category === device.category && device.releaseYear > row.releaseYear) ? 1 : 0;
+    const branches = [lexical ? "keyword" : "", semantic ? "scenario" : "", relationship ? "relationship" : "", "structured"].filter(Boolean);
+    rows.push({ deviceId: device.id, variantId: variant.id, model: device.model, brand: device.brand, ...(offer ? { offerId: offer.id } : {}), priceText: priceDescription(offer, variant), constraintResults: constraints, claimIds: claims.map(claim => claim.id),
+      retrieval: { relevance: 0, branches, reasons: [`keyword:${lexical}`, `scenario:${semantic}`, `relationship:${relationship}`, ...taskFields.map(field => `${field}:${facts(field).length ? "有资料" : "待核验"}`)] },
+      utility: { score: Object.values(dimensions).reduce((a, b) => a + b, 0), dimensions, basis },
+      evidenceQuality: { supported: claims.filter(supported).length, missing: constraints.filter(item => item.status === "unknown").length, conflicting: claims.filter(claim => claim.status === "conflicting").length },
+      tradeoffs: [...basis, ...(tasks.battery ? ["电池容量不能代替同条件续航实测"] : []), ...(tasks.performance ? ["缺少同工作负载持续性能测试，不能据芯片名称推导实测差距"] : []), ...constraints.filter(item => item.status === "unknown").map(item => item.reason)], pareto: false,
+      purchaseReadiness: !offer ? "missing_offer" : offer.stale ? "needs_refresh" : "unknown_stock" });
+  }
+  const excluded = rows.filter(row => row.constraintResults.some(item => item.status === "fail"));
+  const eligible = rows.filter(row => !row.constraintResults.some(item => item.status === "fail"));
+  const branchScore = (row: DecisionCandidate, branch: string) => Number(row.retrieval.reasons.find(reason => reason.startsWith(`${branch}:`))?.split(":")[1] ?? 0);
+  // Only constraint evaluation can confirm affordability. Historical prices guide the order of further checks.
+  const requestedBudget = normalizeBudget(input.budget);
+  const priceRanks = new Map<string, number>();
+  if (requestedBudget) {
+    const offers = new Map(catalog.offers.map(offer => [offer.id, offer]));
+    for (const row of eligible) {
+      const offer = row.offerId && offers.get(row.offerId);
+      if (!offer || offer.itemPrice.currency !== "CNY" || !["CN", "中国大陆"].includes(offer.market ?? "")) continue;
+      const distance = budgetDistance(offer.itemPrice.amount, requestedBudget);
+      const confirmed = row.constraintResults.some(item => item.key === "budget" && item.status === "pass");
+      const provisional = offer.stale || isEstimatedOffer(offer);
+      const rank = confirmed ? 0 : distance ? 4 + distance / (1 + distance) : provisional ? 2 : 1;
+      priceRanks.set(row.variantId, rank);
+    }
+  }
+  const pricedDevices = new Set(rows.filter(row => row.offerId).map(row => row.deviceId));
+  const priceRank = (row: DecisionCandidate) => !requestedBudget ? 0 :
+    priceRanks.get(row.variantId) ?? (pricedDevices.has(row.deviceId) ? 6 : 3);
+  const specGaps = new Map(eligible.map(row => [row.variantId, row.constraintResults.filter(item =>
+    ["memory", "storage", "weight", "interface"].includes(item.key) && item.status === "unknown").length]));
+  const unverifiedSpecs = (row: DecisionCandidate) => specGaps.get(row.variantId) ?? 0;
+  const byRequirements = (a: DecisionCandidate, b: DecisionCandidate) =>
+    unverifiedSpecs(a) - unverifiedSpecs(b) || priceRank(a) - priceRank(b);
+  const pool = new Set<DecisionCandidate>();
+  const branchLimit = Math.min(eligible.length, text || input.currentDeviceIds?.length ? 48 : 32);
+  for (const branch of ["structured", "keyword", "scenario", "relationship"]) {
+    const branchRows = branch === "structured" ? eligible : eligible.filter(row => branchScore(row, branch) > 0);
+    const ordered = [...branchRows].sort((a, b) => branchScore(b, branch) - branchScore(a, branch) || byRequirements(a, b) || b.utility.score - a.utility.score || Number(Boolean(b.offerId)) - Number(Boolean(a.offerId)) || (devices.get(b.deviceId)?.releaseYear ?? 0) - (devices.get(a.deviceId)?.releaseYear ?? 0) || a.deviceId.localeCompare(b.deviceId) || a.variantId.localeCompare(b.variantId));
+    // Each branch gives distinct models a seat before adding another configuration.
+    const seen = new Set<string>();
+    const diverse = ordered.filter(row => { if (seen.has(row.deviceId)) return false; seen.add(row.deviceId); return true; });
+    for (const [index, row] of diverse.slice(0, branchLimit).entries()) { pool.add(row); row.retrieval.relevance += 1 / (60 + index + 1); }
+  }
+  if (options.deviceIds) for (const row of eligible) pool.add(row);
+  const candidates = [...pool].sort((a, b) => branchScore(b, "keyword") - branchScore(a, "keyword") || byRequirements(a, b) || b.utility.score - a.utility.score || b.retrieval.relevance - a.retrieval.relevance || a.deviceId.localeCompare(b.deviceId) || a.variantId.localeCompare(b.variantId));
+  const dimensions = [...new Set(candidates.flatMap(row => Object.keys(row.utility.dimensions)))];
+  for (const row of candidates) row.pareto = !dimensions.length || !candidates.some(other => other !== row && dimensions.every(key => (other.utility.dimensions[key] ?? 0) >= (row.utility.dimensions[key] ?? 0)) && dimensions.some(key => (other.utility.dimensions[key] ?? 0) > (row.utility.dimensions[key] ?? 0)));
+  const seen = new Set<string>();
+  const selected = candidates.filter(row => { if (seen.has(row.deviceId)) return false; seen.add(row.deviceId); return true; });
+  const bestSpecCoverage = selected.length ? unverifiedSpecs(selected[0]) : 0;
+  const matchingPrices = selected.filter(row => priceRank(row) <= 2 && unverifiedSpecs(row) <= bestSpecCoverage);
+  const preferred = requestedBudget && matchingPrices.length && !exactNames.size ? matchingPrices : selected;
+  const recommendations = preferred.slice(0, input.maxResults ?? 3);
+  const alternatives = selected.filter(row => !recommendations.includes(row)).slice(0, 6);
+  const evidenceReviews = reviewConfigurationFields(catalog, [...recommendations, ...alternatives].map(row => row.variantId), now);
+  const promoted = evidenceReviews.flatMap(review => review.status === "promoted" && review.claim ? [review.claim] : []);
+  for (const review of evidenceReviews.filter(review => review.status === "conflicting")) {
+    for (const row of candidates.filter(row => row.variantId === review.variantId)) for (const constraint of row.constraintResults.filter(item => item.key === "storage")) {
+      constraint.status = "unknown"; constraint.reason = "配置摘录与字段证据冲突，存储要求尚不能确认";
+    }
+  }
+  for (const row of candidates) for (const claim of promoted.filter(claim => claim.subject.id === row.variantId)) {
+    row.claimIds.push(claim.id);
+    for (const constraint of row.constraintResults.filter(item => item.key === "storage")) constraint.claimIds.push(claim.id);
+  }
+  const { unresolved, budget } = selectionEvidence(recommendations, catalog.claims, input);
+  if (tasks.battery || tasks.performance || tasks.camera) unresolved.push({ id: "gap:comparable-workload", predicate: "benchmark", reason: "需要同配置、同协议与同工作负载的实测证据", sourceIds: [], priority: "normal" });
+  const assumptions = [...(!input.market ? ["暂按中国大陆资料；地区尚待确认"] : []), ...(!input.conditionPreference ? ["未指定成色，暂只考虑全新"] : [])];
+  const questions = [!input.market ? "购买地区是中国大陆吗？" : "", (input.requiredSoftware?.length && unresolved.some(gap => gap.predicate.startsWith("software:"))) ? "需要运行的软件、系统版本和服务地区是什么？" : ""].filter(Boolean).slice(0, 2);
+  // Scoped comparisons and counterfactuals require every row. Sessions retain the visible sample and exact counts.
+  const exclusions = options.deviceIds || options.includeAllExclusions ? excluded : excluded.slice(0, 6);
+  const failed = (row: DecisionCandidate) => row.constraintResults.filter(item => item.status === "fail");
+  const exclusionSummary = exclusions.length < excluded.length
+    ? { count: excluded.length, keys: [...new Set(excluded.flatMap(row => failed(row).map(item => item.key)))] } : undefined;
+  const relevantClaimIds = new Set(candidates.flatMap(row => row.claimIds));
+  for (const row of exclusions) for (const result of failed(row)) for (const id of result.claimIds) relevantClaimIds.add(id);
+  const claims = [...catalog.claims.filter(claim => relevantClaimIds.has(claim.id)), ...promoted];
+  const sourceIds = new Set(claims.flatMap(claim => claim.evidenceIds));
+  const relevantVariants = new Set([...candidates, ...exclusions].map(row => row.variantId));
+  const status: DecisionBundle["status"] = !recommendations.length ? "insufficient_evidence" : unresolved.length ? "partial" : "completed";
+  const explanation = recommendations.length ? `以下是按明确需求整理的${status === "partial" ? "条件" : ""}候选：${recommendations.map(row => `${row.model}（${row.priceText}）`).join("；")}。${unresolved.length ? "关键未知需核验后才能确认购买。" : ""}` : "当前推荐范围内暂无符合条件的机型。可在设备库查看其他品牌组的参数，或调整筛选条件。";
+  return { schemaVersion: "2", decisionId: options.decisionId ?? `decision:${digest([input, catalog.snapshotId, options.revision ?? 1])}`, intentRevision: options.revision ?? 1, snapshotId: catalog.snapshotId, evaluatedAt: now,
+    status, input, recommendations, alternatives, candidates, ...(exclusionSummary ? { exclusionSummary } : {}), excluded: exclusions.map(row => ({ deviceId: row.deviceId, variantId: row.variantId, model: row.model, constraints: failed(row) })), unresolved, assumptions, questions, budget,
+    claims, evidenceReviews, sources: catalog.sources.filter(source => sourceIds.has(source.id)).map(source => ({ ...source, ...(source.rawText ? { rawText: source.rawText.slice(0, 500) } : {}) })), offers: catalog.offers.filter(offer => relevantVariants.has(offer.variantId)), variants: catalog.variants.filter(variant => relevantVariants.has(variant.id)), coverage: catalog.coverage, explanation,
+    trace: { policyVersion: DECISION_POLICY_VERSION, retrievalPoolSize: candidates.length, toolCalls: 0, modelCalls: 0, stages: ["intent", "catalog", "recommendation_eligibility", "constraints", "retrieval", "ranking", "local_field_promotion", "claim_validation", "result"], ...(options.deviceIds ? { catalogDeviceIds: [...options.deviceIds] } : {}) },
+    upgrade: { action: input.currentDeviceIds?.length ? "needs_evidence" : "keep", currentDeviceIds: input.currentDeviceIds ?? [], reason: input.currentDeviceIds?.length ? "先确认现有设备瓶颈；缺同条件证据时可以继续使用或延后购买，不生成提升百分比" : "未指定现有设备，不推断升级收益" },
+    sensitivity: dimensions.map(preference => { const winner = [...candidates].sort((a, b) => (b.utility.dimensions[preference] ?? 0) - (a.utility.dimensions[preference] ?? 0) || a.deviceId.localeCompare(b.deviceId))[0]; return { preference, winnerDeviceId: winner?.deviceId ?? "", reason: `仅优先比较 ${preference} 的已记录指标；未知实测仍未知` }; }) };
+}
+
+export function decisionToAdvisorOutput(decision: DecisionBundle): DeviceAdvisorOutput {
+  return { answer: decision.explanation, devices: decision.recommendations.map(row => {
+    const device = resolveDecisionDevice(row.deviceId);
+    return { quoteId: row.offerId ?? row.variantId, deviceId: row.deviceId, model: row.model, series: device?.raw.series ?? "", category: device?.raw.category ?? "phone", releaseYear: device?.releaseYear ?? 0, priceText: row.priceText };
+  }), confidence: 0, source: decision.trace.agent?.mode === "model" && decision.trace.modelCalls > 0 ? "ai" : "rules", disclaimer: "基于服务端证据的条件决策；相关度、效用和证据覆盖分别记录，未校准为匹配概率。报价不是实时库存或完整到手价。", decision };
+}
+
+export function decisionToAnalysisOutput(decision: DecisionBundle): import("@/lib/ai-analysis-types").AiAnalysisOutput {
+  const facts = decision.recommendations.slice(0, 3).map(candidate => `${candidate.model}：${candidate.priceText}`);
+  return {
+    summary: decision.explanation,
+    facts: facts.length ? facts : ["当前证据不足以形成满足条件的设备选择"],
+    insights: [...new Set(decision.recommendations.flatMap(candidate => candidate.tradeoffs))].slice(0, 3).length
+      ? [...new Set(decision.recommendations.flatMap(candidate => candidate.tradeoffs))].slice(0, 3) : ["使用场景与同条件实测尚未充分明确"],
+    buyingAdvice: decision.budget.reason,
+    prediction: "缺少已核验的未来产品资料，不推断下一代名称、性能或价格。",
+    missingData: decision.unresolved.length ? [...new Set(decision.unresolved.map(gap => gap.reason))].slice(0, 3) : ["实时购买条件仍需复核"],
+    confidence: 0, source: decision.trace.agent?.mode === "model" && decision.trace.modelCalls > 0 ? "ai" : "rules", disclaimer: "与设备顾问共用事实、配置、约束和证据快照；未校准为事实概率。", upgradeHighlights: facts,
+  };
+}
+
+/** Model output is a reference selection only; values and prose never become facts. */
+export function validateDecisionClaims(decision: DecisionBundle, value: unknown): { valid: boolean; errors: string[]; claimIds: string[] } {
+  if (!value || typeof value !== "object" || Array.isArray(value)) return { valid: false, errors: ["invalid_object"], claimIds: [] };
+  const object = value as Record<string, unknown>;
+  if (Object.keys(object).some(key => !["variantId", "offerId", "claimIds"].includes(key))) return { valid: false, errors: ["unexpected_untrusted_fact_or_prose"], claimIds: [] };
+  const candidate = decision.candidates.find(row => row.variantId === object.variantId);
+  const errors: string[] = [];
+  if (!candidate) errors.push("unknown_variant");
+  if (candidate) {
+    const actual = getCatalogDevice(candidate.deviceId);
+    if (!actual || !isRecommendationBrandEligible(actual.brand)) errors.push("recommendation_ineligible");
+  }
+  if (object.offerId !== undefined && !decision.offers.some(offer => offer.id === object.offerId && offer.variantId === object.variantId && !offer.stale && offer.priceKind === "current")) errors.push("invalid_offer_scope_or_freshness");
+  const ids = Array.isArray(object.claimIds) && object.claimIds.length <= 20 && object.claimIds.every(id => typeof id === "string") ? object.claimIds as string[] : null;
+  if (!ids) errors.push("invalid_claim_ids");
+  for (const id of ids ?? []) {
+    const claim = decision.claims.find(item => item.id === id);
+    if (!candidate?.claimIds.includes(id) || !claim || !supported(claim) || !claim.evidenceIds.every(sourceId => decision.sources.some(source => source.id === sourceId))) errors.push(`unsupported_claim:${id}`);
+    if (claim?.predicate === "price" && !decision.offers.some(offer => offer.id === object.offerId && offer.claimId === id && offer.variantId === object.variantId && !offer.stale && offer.priceKind === "current")) errors.push(`unselected_price_claim:${id}`);
+  }
+  return { valid: errors.length === 0, errors, claimIds: errors.length ? [] : ids ?? [] };
+}

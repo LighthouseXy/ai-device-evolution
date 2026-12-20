@@ -1,3 +1,4 @@
+import { cleanSeries4Dimensions } from "@/lib/device-detail-text";
 import type { DeviceCategory } from "@/lib/device-categories";
 import type { FlattenedDevice } from "@/lib/devices-db";
 import { formatConfiguration, getDeviceConfigurations } from "@/lib/device-configurations";
@@ -246,6 +247,7 @@ export function formatDeviceSpec(device: FlattenedDevice, field: SpecField): str
   const value = field.key === "screenSize" && device.specs?.screenSizeDetails ? device.specs.screenSizeDetails : device.specs?.[field.key];
   if (typeof value === "boolean") return value ? "支持" : "不支持";
   // 字符串可能已包含单位/测试条件，不重复拼接；数值仅使用字段定义的单位。
+  if (device.id === "apple-watch-series-4-2018" && field.key === "dimensions" && typeof value === "string") return cleanSeries4Dimensions(value);
   const formatted = value != null && value !== "" ? `${value}${typeof value === "number" ? field.unit ?? "" : ""}` : "";
   // 配置矩阵可能只覆盖部分 SKU，保留原始选项汇总，不把未建立对应关系的选项隐去。
   if (configurationValue.includes("\n")) return formatted ? `${formatted}\n${configurationValue}` : configurationValue;

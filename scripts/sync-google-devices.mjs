@@ -12,7 +12,9 @@ for (const id of [7158570, 16043605]) {
   for (const { device, source } of imported) {
     assert.ok(text.includes(source.releaseEvidence.rawText));
     for (const field of [...Object.values(device.specs), ...device.configurations.map(c => c.evidence)]) {
-      assert.ok(text.includes(field.rawText.replace(/[;\s]/g, "")), `${device.id}: 字段原文不在快照：${field.rawText.slice(0, 100)}`);
+      // Multi-row evidence is not contiguous in the page; verify each original row.
+      assert.ok((field.evidenceSegments ?? [field.rawText]).every(segment => text.includes(segment.replace(/[;\s]/g, ""))),
+        `${device.id}: 字段原文不在快照`);
       assert.equal(field.sourceSnapshotHash, page.sha256);
     }
   }

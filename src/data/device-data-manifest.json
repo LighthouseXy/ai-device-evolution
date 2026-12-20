@@ -1,14 +1,70 @@
 {
   "version": 1,
   "datasets": [
-    { "id": "apple-wearable-cn", "brand": "Apple", "market": "CN", "devices": "apple-wearable-devices-db.json", "sources": "apple-wearable-sources.json", "normalizeGenerationOrder": true },
-    { "id": "xiaomi-wearable-cn", "brand": "Xiaomi", "market": "CN", "devices": "xiaomi-wearable-devices-db.json", "sources": "xiaomi-wearable-sources.json", "normalizeGenerationOrder": true },
-    { "id": "redmi-wearable-cn", "brand": "Redmi", "market": "CN", "devices": "redmi-wearable-devices-db.json", "sources": "redmi-wearable-sources.json", "normalizeGenerationOrder": true },
-    { "id": "samsung-wearable-cn", "brand": "Samsung", "market": "CN", "devices": "samsung-wearable-devices-db.json", "sources": "samsung-wearable-sources.json", "normalizeGenerationOrder": true },
-    { "id": "huawei-wearable-cn", "brand": "Huawei", "market": "CN", "devices": "huawei-wearable-devices-db.json", "sources": "huawei-wearable-sources.json", "normalizeGenerationOrder": true },
-    { "id": "oppo-wearable-cn", "brand": "OPPO", "market": "CN", "devices": "oppo-wearable-devices-db.json", "sources": "oppo-wearable-sources.json", "normalizeGenerationOrder": true },
-    { "id": "vivo-wearable-cn", "brand": "vivo", "market": "CN", "devices": "vivo-wearable-devices-db.json", "sources": "vivo-wearable-sources.json", "normalizeGenerationOrder": true },
-    { "id": "honor-wearable-cn", "brand": "HONOR", "market": "CN", "devices": "honor-wearable-devices-db.json", "sources": "honor-wearable-sources.json", "normalizeGenerationOrder": true },
+    {
+      "id": "apple-wearable-cn",
+      "brand": "Apple",
+      "market": "CN",
+      "devices": "apple-wearable-devices-db.json",
+      "sources": "apple-wearable-sources.json",
+      "normalizeGenerationOrder": true
+    },
+    {
+      "id": "xiaomi-wearable-cn",
+      "brand": "Xiaomi",
+      "market": "CN",
+      "devices": "xiaomi-wearable-devices-db.json",
+      "sources": "xiaomi-wearable-sources.json",
+      "normalizeGenerationOrder": true
+    },
+    {
+      "id": "redmi-wearable-cn",
+      "brand": "Redmi",
+      "market": "CN",
+      "devices": "redmi-wearable-devices-db.json",
+      "sources": "redmi-wearable-sources.json",
+      "normalizeGenerationOrder": true
+    },
+    {
+      "id": "samsung-wearable-cn",
+      "brand": "Samsung",
+      "market": "CN",
+      "devices": "samsung-wearable-devices-db.json",
+      "sources": "samsung-wearable-sources.json",
+      "normalizeGenerationOrder": true
+    },
+    {
+      "id": "huawei-wearable-cn",
+      "brand": "Huawei",
+      "market": "CN",
+      "devices": "huawei-wearable-devices-db.json",
+      "sources": "huawei-wearable-sources.json",
+      "normalizeGenerationOrder": true
+    },
+    {
+      "id": "oppo-wearable-cn",
+      "brand": "OPPO",
+      "market": "CN",
+      "devices": "oppo-wearable-devices-db.json",
+      "sources": "oppo-wearable-sources.json",
+      "normalizeGenerationOrder": true
+    },
+    {
+      "id": "vivo-wearable-cn",
+      "brand": "vivo",
+      "market": "CN",
+      "devices": "vivo-wearable-devices-db.json",
+      "sources": "vivo-wearable-sources.json",
+      "normalizeGenerationOrder": true
+    },
+    {
+      "id": "honor-wearable-cn",
+      "brand": "HONOR",
+      "market": "CN",
+      "devices": "honor-wearable-devices-db.json",
+      "sources": "honor-wearable-sources.json",
+      "normalizeGenerationOrder": true
+    },
     {
       "id": "oppo-five-year-batch6-cn",
       "brand": "OPPO",
@@ -364,6 +420,46 @@
       "devices": "huawei-expansion-devices-db.json",
       "sources": "huawei-expansion-sources.json",
       "normalizeGenerationOrder": true
+    },
+    {
+      "id": "google-global",
+      "brand": "Google",
+      "market": "GLOBAL",
+      "devices": "google-devices-db.json",
+      "sources": "google-sources.json",
+      "normalizeGenerationOrder": true
+    },
+    {
+      "id": "sony-extension",
+      "brand": "Sony",
+      "market": "GLOBAL",
+      "devices": "sony-extension-devices-db.json",
+      "sources": "sony-extension-sources.json",
+      "normalizeGenerationOrder": true
+    },
+    {
+      "id": "meizu-extension",
+      "brand": "Meizu",
+      "market": "CN",
+      "devices": "meizu-extension-devices-db.json",
+      "sources": "meizu-extension-sources.json",
+      "normalizeGenerationOrder": true
+    },
+    {
+      "id": "smartisan-extension",
+      "brand": "Smartisan",
+      "market": "CN",
+      "devices": "smartisan-extension-devices-db.json",
+      "sources": "smartisan-extension-sources.json",
+      "normalizeGenerationOrder": true
+    },
+    {
+      "id": "google-other-global",
+      "brand": "Google",
+      "market": "GLOBAL",
+      "devices": "google-other-devices-db.json",
+      "sources": "google-other-sources.json",
+      "normalizeGenerationOrder": true
     }
   ],
   "publishers": [
@@ -371,7 +467,10 @@
       "id": "apple",
       "name": "Apple",
       "sourceType": "official",
-      "hosts": ["support.apple.com", "www.apple.com.cn"]
+      "hosts": [
+        "support.apple.com",
+        "www.apple.com.cn"
+      ]
     },
     {
       "id": "reference-cn",
@@ -425,43 +524,149 @@
       "id": "pconline",
       "name": "太平洋产品库",
       "sourceType": "reference",
-      "hosts": ["g.pconline.com.cn", "product.pconline.com.cn"]
+      "hosts": [
+        "g.pconline.com.cn",
+        "product.pconline.com.cn"
+      ]
     },
     {
       "id": "xiaomi",
       "name": "Xiaomi",
       "sourceType": "official",
-      "hosts": ["www.mi.com"]
+      "hosts": [
+        "www.mi.com"
+      ]
     },
     {
       "id": "oppo",
       "name": "OPPO",
       "sourceType": "official",
-      "hosts": ["www.oppo.com", "www.opposhop.cn"]
+      "hosts": [
+        "www.oppo.com",
+        "www.opposhop.cn"
+      ]
     },
     {
       "id": "vivo",
       "name": "vivo",
       "sourceType": "official",
-      "hosts": ["www.vivo.com.cn", "m.vivo.com.cn", "shop.vivo.com.cn"]
+      "hosts": [
+        "www.vivo.com.cn",
+        "m.vivo.com.cn",
+        "shop.vivo.com.cn"
+      ]
     },
     {
       "id": "huawei",
       "name": "Huawei",
       "sourceType": "official",
-      "hosts": ["consumer.huawei.com", "feeds-drcn.cloud.huawei.com.cn"]
+      "hosts": [
+        "consumer.huawei.com",
+        "feeds-drcn.cloud.huawei.com.cn"
+      ]
     },
     {
       "id": "honor",
       "name": "HONOR",
       "sourceType": "official",
-      "hosts": ["www.honor.com"]
+      "hosts": [
+        "www.honor.com"
+      ]
     },
     {
       "id": "samsung",
       "name": "Samsung",
       "sourceType": "official",
-      "hosts": ["www.samsung.com.cn", "searchapi.samsung.com.cn", "support-cn.samsung.com.cn"]
+      "hosts": [
+        "www.samsung.com.cn",
+        "searchapi.samsung.com.cn",
+        "support-cn.samsung.com.cn",
+        "www.samsung.com"
+      ]
+    },
+    {
+      "id": "google",
+      "name": "Google",
+      "sourceType": "official",
+      "hosts": [
+        "support.google.com",
+        "store.google.com",
+        "blog.google"
+      ]
+    },
+    {
+      "id": "sony",
+      "name": "Sony",
+      "sourceType": "official",
+      "hosts": [
+        "www.sony.jp",
+        "www.sony.co.uk",
+        "www.sony.com",
+        "www.sony.co.jp",
+        "www.sony.com.tw",
+        "www.sony.eu"
+      ]
+    },
+    {
+      "id": "yesky",
+      "name": "天极网",
+      "sourceType": "reference",
+      "hosts": [
+        "mobile.yesky.com"
+      ]
+    },
+    {
+      "id": "newatlas",
+      "name": "New Atlas",
+      "sourceType": "reference",
+      "hosts": [
+        "newatlas.com"
+      ]
+    },
+    {
+      "id": "meizu",
+      "name": "Meizu",
+      "sourceType": "official",
+      "hosts": [
+        "m.meizu.com",
+        "detail.meizu.com",
+        "www.meizu.com"
+      ]
+    },
+    {
+      "id": "smartisan",
+      "name": "Smartisan",
+      "sourceType": "official",
+      "hosts": [
+        "www.smartisan.com"
+      ]
+    },
+    {
+      "id": "brand-expansion-references",
+      "name": "型号发布报道与规格参考",
+      "sourceType": "reference",
+      "hosts": [
+        "www.mynewsdesk.com",
+        "www.cdrinfo.com",
+        "www.merimedia.net",
+        "www.loxpo.com",
+        "zhongce.sina.com.cn",
+        "ithome.com",
+        "www.arabnews.com",
+        "www.xperiablog.net",
+        "www.c114.com.cn",
+        "m.elecfans.com",
+        "www.anzhuo.cn",
+        "mobile.pconline.com.cn",
+        "www.geekpark.net",
+        "www.cww.net.cn",
+        "www.chinanews.com",
+        "www.antutu.com",
+        "www.gsmarena.com",
+        "post.smzdm.com",
+        "antutu.com",
+        "sony-mobile-mexico.prezly.com"
+      ]
     }
   ]
 }

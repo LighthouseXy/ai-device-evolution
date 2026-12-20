@@ -1,0 +1,616 @@
+{
+  "status": "content-only implementation proposal; no source data or app files modified",
+  "scope": "Proposed edits target exact record fields only. Preserve rawText and existing evidence provenance for editorial text corrections. New capability fields cite archived official excerpt snapshots with content SHA-256 and fetchedAt. No UI/layout/card changes.",
+  "textValueEdits": [
+    {
+      "id": "apple-watch-series-4-2018",
+      "sourceShardPath": "src/data/apple-wearable-devices-db.json",
+      "activeAggregatePath": "src/data/devices-db.json",
+      "jsonPointer": "/devices[id=apple-watch-series-4-2018]/specs/dimensions/value",
+      "field": "dimensions",
+      "editKind": "data-pollution cleanup (same recorded measurement text; remove unrelated copied paragraphs from displayed value)",
+      "status": "safe: apply value-only; rawText/provenance unchanged",
+      "before": "不锈钢 - 40 毫米；高度：40 毫米；宽度：34 毫米；厚度：10.7 毫米；不锈钢 - 44 毫米；高度：44 毫米；宽度：38 毫米；厚度：10.7 毫米；铝金属 - 40 毫米；高度：40 毫米；宽度：34 毫米；厚度：10.7 毫米；铝金属 - 44 毫米；高度：44 毫米；宽度：38 毫米；厚度：10.7 毫米；Apple Watch Series 3 及 Series 4 按照 ISO 22810:2010 标准，防水达到 50 米。两个系列的表款均可用于游泳池或海滨游泳等较浅水域的水上活动，但并不适用于水肺潜水、滑水、面对高速水流的各种涉水活动及深水活动。；使用蜂窝网络时，需要使用数据流量计划。Apple Watch 和 iPhone 须使用同一服务提供商。仅适用于部分服务提供商。并非所有服务提供商都支持企业手机账号或预付费计划，请向你所在的公司和服务提供商查询。可能不适用于某些原有的数据流量计划。蜂窝网络的覆盖范围取决于运营商网络。漫游功能在运营商网络覆盖范围之外不可使用。蜂窝网络服务的提供取决于运营商，可能会随时终止。请联系你的服务提供商了解更多详情。；Apple 于 2018 年 8 月使用试生产的 Apple Watch Series 4 (GPS) 和 Apple Watch Series 4 (GPS + 蜂窝网络)，与 iPhone 配对使用，进行了 Apple Watch 满足一天所需的电池使用时间测试；所有设备在测试时均运行预发行版本软件。电池使用时间依使用情况、蜂窝网络覆盖范围、配置和诸多其他因素可能有所差异；实际结果可能有所不同。；详情请参阅 www.apple.com/cn/batteries 和 www.apple.com/cn/watch/battery.html 。；Apple Watch Series 4 (GPS + 蜂窝网络) 需要使用 iPhone 6 或更新机型，并安装 iOS 12 或更新系统。Apple Watch Series 4 (GPS) 需要使用 iPhone 5s 或更新机型，并安装 iOS 12 或更新系统。；功能可能会有所变化。某些功能、应用软件和服务仅适用于部分地区或语言。 点击此处查看完整列表 。；有帮助? 是 否 字符限制： 250 最多 250 个字符。 请不要在评论中包含任何个人信息。 提交 感谢您的反馈。",
+      "after": "不锈钢 - 40 毫米；高度：40 毫米；宽度：34 毫米；厚度：10.7 毫米；不锈钢 - 44 毫米；高度：44 毫米；宽度：38 毫米；厚度：10.7 毫米；铝金属 - 40 毫米；高度：40 毫米；宽度：34 毫米；厚度：10.7 毫米；铝金属 - 44 毫米；高度：44 毫米；宽度：38 毫米；厚度：10.7 毫米",
+      "evidence": "Official Apple spec, https://support.apple.com/zh-cn/111984; exact four dimension rows appear in existing rawText.",
+      "preserveExactly": [
+        "specs.dimensions.rawText",
+        "specs.dimensions.evidenceKind",
+        "specs.dimensions.sourceUrl",
+        "specs.dimensions.sourceType",
+        "specs.dimensions.confidence",
+        "specs.dimensions.verifiedAt",
+        "specs.dimensions.fetchedAt",
+        "specs.dimensions.sourceSnapshotHash",
+        "all other fields and metadata"
+      ]
+    },
+    {
+      "id": "oppo-watch-s2-2026",
+      "sourceShardPath": "src/data/oppo-wearable-devices-db.json",
+      "activeAggregatePath": "src/data/devices-db.json",
+      "jsonPointer": "/devices[id=oppo-watch-s2-2026]/specs/wearableFeatures/value",
+      "field": "wearableFeatures",
+      "editKind": "one exact duplicate sports-list entry removed; add semicolon boundaries at existing labels",
+      "status": "safe editorial dedup/formatting; do not change any claim",
+      "before": "60 秒体检：覆盖心脏健康、睡眠健康、身心健康3类场景共13项指标监测，提供AI全面健康分析建议 手腕温度：通过持续手腕温度与基线对比变化情况，了解健康状况 健康智眼（包含体征温度变化监测）：基于行为习惯、健康指标全面分析与洞察你的健康情况，帮助你养成更积极良好的生活方式。 心电分析提示软件：提示窦性心律、房颤、早搏 睡眠质量评估：监测睡眠中深睡、浅睡、快速眼动及清醒，综合评估睡眠质量 睡眠呼吸暂停风险评估：监测睡眠中心率、呼吸波形等，评估睡眠呼吸暂停风险 身心状态：全天评估身体和心理压力状态，通过养成解压习惯，提升身心状态 放松：通过呼吸放松状态 每日活动：展示每日活动状态，包含步数、活动消耗、锻炼时长、活动次数 久坐提醒：检测到连续 1 小时未活动，手表会提醒你，并结合对应放松活动，推荐你活动一下 跌倒提醒，SOS紧急呼叫：跌倒检测、120紧急呼叫救援 专业运动模式：跑步，滑雪，羽毛球，网球，羽毛球，室内游泳，跳绳， 登山 ，健走， 骑行 ，椭圆机，划船机，爬楼，模板力量训练等 支持100+ 运动模式（无开放水域游泳） 支持开始运动提醒类型：跑步，健走， 骑行 ，游泳，划船机，椭圆机（开始运动提醒说明：当设备检测到可能正在进行跑步、健走等6种运动时，会弹出提醒开启运动。识别可能有延迟，且部分运动如游泳、划船机等的识别功能需手动开启） 超燃脂模式：计算个性化超燃点FatMax，并在运动中实时指导保持高效燃脂，计算燃脂效率、运动燃脂克数和耗糖克数 教练指导：从燃脂，健康，运动表现三方面进行个性化运动分析 专业指标分析：心肺能力（最大摄氧量），乳酸阈值，恢复时间，有氧训练效果，心率恢复率，操场跑模式 AI运动教练：AI 运动教练通过监测你的运动与健康数据，评估每日运动准备度，并推荐个性化运动方案，指导你科学锻炼。 准备度评估：运动前手表将综合睡眠质量、睡眠 HRV (心率变异性)、身心状态及近 7 天运动量等多维度健康数据，评估当日的运动准备度，帮助你科学规划每一次锻炼。 恢复评估：运动后点击\"一键分析\"按钮，AI 将基于本次运动强度与时长，判断你的身体是否需要恢复或可继续训练，并提供专业的恢复建议 便捷功能：1000+ 表盘，NFC 门禁卡，公交卡，车钥匙，小布语音助手，流体云，手势控制，副手机消息共享 语音助手：小布助手",
+      "after": "60 秒体检：覆盖心脏健康、睡眠健康、身心健康3类场景共13项指标监测，提供AI全面健康分析建议；手腕温度：通过持续手腕温度与基线对比变化情况，了解健康状况；健康智眼（包含体征温度变化监测）：基于行为习惯、健康指标全面分析与洞察你的健康情况，帮助你养成更积极良好的生活方式。；心电分析提示软件：提示窦性心律、房颤、早搏；睡眠质量评估：监测睡眠中深睡、浅睡、快速眼动及清醒，综合评估睡眠质量；睡眠呼吸暂停风险评估：监测睡眠中心率、呼吸波形等，评估睡眠呼吸暂停风险；身心状态：全天评估身体和心理压力状态，通过养成解压习惯，提升身心状态；放松：通过呼吸放松状态；每日活动：展示每日活动状态，包含步数、活动消耗、锻炼时长、活动次数；久坐提醒：检测到连续 1 小时未活动，手表会提醒你，并结合对应放松活动，推荐你活动一下；跌倒提醒，SOS紧急呼叫：跌倒检测、120紧急呼叫救援；专业运动模式：跑步，滑雪，羽毛球，网球，室内游泳，跳绳， 登山 ，健走， 骑行 ，椭圆机，划船机，爬楼，模板力量训练等；支持100+ 运动模式（无开放水域游泳）；支持开始运动提醒类型：跑步，健走， 骑行 ，游泳，划船机，椭圆机（开始运动提醒说明：当设备检测到可能正在进行跑步、健走等6种运动时，会弹出提醒开启运动。识别可能有延迟，且部分运动如游泳、划船机等的识别功能需手动开启）；超燃脂模式：计算个性化超燃点FatMax，并在运动中实时指导保持高效燃脂，计算燃脂效率、运动燃脂克数和耗糖克数；教练指导：从燃脂，健康，运动表现三方面进行个性化运动分析；专业指标分析：心肺能力（最大摄氧量），乳酸阈值，恢复时间，有氧训练效果，心率恢复率，操场跑模式；AI运动教练：AI 运动教练通过监测你的运动与健康数据，评估每日运动准备度，并推荐个性化运动方案，指导你科学锻炼。；准备度评估：运动前手表将综合睡眠质量、睡眠 HRV (心率变异性)、身心状态及近 7 天运动量等多维度健康数据，评估当日的运动准备度，帮助你科学规划每一次锻炼。；恢复评估：运动后点击\"一键分析\"按钮，AI 将基于本次运动强度与时长，判断你的身体是否需要恢复或可继续训练，并提供专业的恢复建议；便捷功能：1000+ 表盘，NFC 门禁卡，公交卡，车钥匙，小布语音助手，流体云，手势控制，副手机消息共享；语音助手：小布助手",
+      "evidence": "Existing ZOL rawText snapshot https://detail.zol.com.cn/2179/2178643/param.shtml contains repeated adjacent 羽毛球; official OPPO product-level page found but does not expose this model’s full feature list.",
+      "preserveExactly": [
+        "specs.wearableFeatures.rawText",
+        "specs.wearableFeatures.evidenceKind",
+        "specs.wearableFeatures.sourceUrl",
+        "specs.wearableFeatures.sourceType",
+        "specs.wearableFeatures.confidence",
+        "specs.wearableFeatures.verifiedAt",
+        "specs.wearableFeatures.fetchedAt",
+        "specs.wearableFeatures.sourceSnapshotHash",
+        "all other fields and metadata"
+      ]
+    },
+    {
+      "id": "oppo-watch-s-2025",
+      "sourceShardPath": "src/data/oppo-wearable-devices-db.json",
+      "activeAggregatePath": "src/data/devices-db.json",
+      "jsonPointer": "/devices[id=oppo-watch-s-2025]/specs/wearableFeatures/value",
+      "field": "wearableFeatures",
+      "editKind": "formatting only: semicolon boundaries at existing labels; preserve Al spelling",
+      "status": "safe formatting only; factual normalization of Al requires model-specific official source",
+      "before": "软件功能：互联：1.副手机消息共享（一台手表同时连接两台手机，并接收来电、信息提醒) 2.流体云（支持打车、外卖、快递等）Al:小布助手（DeepSeek版），含小布记忆、语音车控（系统更新支持） 表盘：1000+表盘 健康功能：60秒体检，心电分析提示软件(窦性心律、房颤、发作频繁的室早、发作频繁的房早），血管健康研究（血管弹性程度、血管参考年龄），身心状态 睡眠：全天睡眠记录（深睡、浅睡、REM、清醒）、睡眠质量评分、睡眠呼吸率、睡眠鼾症风险评估、睡眠血氧、睡眠日报、智能进入睡眠模式 心率：心率监测、心率过高/过低预警、不规则心律预警、静息心率、睡眠基准心率每日活动、达标提醒 血氧监测：单点、全天、低血氧监测 呼吸训练，跌倒检测，生理周期，手腕温度 运动功能：100+运动模式；6种自动识别（健走、跑步、骑行、泳池游泳、划船机、椭圆机） 专业跑步功能：1.专业指标分析：心肺能力、心率恢复率、跑步功率、跑姿(步频、步幅、触地时间、垂直振幅、垂直步幅比、左右触地平衡、跑步功率） 2.操场跑模式：可设定跑道长度，精准记录跑步距离 3.专业设置：目标跑、领跑员模式、间歇训练功能、运动中提醒、分段、节拍器设置 AI运动教练功能：1.运动准备度评估 2.运动推荐 3.运动总结与建议",
+      "after": "软件功能：互联：1.副手机消息共享（一台手表同时连接两台手机，并接收来电、信息提醒) 2.流体云（支持打车、外卖、快递等）；Al:小布助手（DeepSeek版），含小布记忆、语音车控（系统更新支持）；表盘：1000+表盘；健康功能：60秒体检，心电分析提示软件(窦性心律、房颤、发作频繁的室早、发作频繁的房早），血管健康研究（血管弹性程度、血管参考年龄），身心状态；睡眠：全天睡眠记录（深睡、浅睡、REM、清醒）、睡眠质量评分、睡眠呼吸率、睡眠鼾症风险评估、睡眠血氧、睡眠日报、智能进入睡眠模式；心率：心率监测、心率过高/过低预警、不规则心律预警、静息心率、睡眠基准心率每日活动、达标提醒；血氧监测：单点、全天、低血氧监测；呼吸训练，跌倒检测，生理周期，手腕温度；运动功能：100+运动模式；6种自动识别（健走、跑步、骑行、泳池游泳、划船机、椭圆机）；专业跑步功能：1.专业指标分析：心肺能力、心率恢复率、跑步功率、跑姿(步频、步幅、触地时间、垂直振幅、垂直步幅比、左右触地平衡、跑步功率） 2.操场跑模式：可设定跑道长度，精准记录跑步距离 3.专业设置：目标跑、领跑员模式、间歇训练功能、运动中提醒、分段、节拍器设置；AI运动教练功能：1.运动准备度评估 2.运动推荐 3.运动总结与建议",
+      "evidence": "Current reference excerpt https://detail.zol.com.cn/2145/2144808/param.shtml; official OPPO Watch S page exists at https://www.oppo.com/my/accessories/watch-s/specs/ but does not verify the full CN field.",
+      "preserveExactly": [
+        "specs.wearableFeatures.rawText",
+        "specs.wearableFeatures.evidenceKind",
+        "specs.wearableFeatures.sourceUrl",
+        "specs.wearableFeatures.sourceType",
+        "specs.wearableFeatures.confidence",
+        "specs.wearableFeatures.verifiedAt",
+        "specs.wearableFeatures.fetchedAt",
+        "specs.wearableFeatures.sourceSnapshotHash",
+        "all other fields and metadata"
+      ]
+    },
+    {
+      "id": "xiaomi-mix-fold-4-2024",
+      "sourceShardPath": "src/data/xiaomi-history-batch4-devices-db.json",
+      "activeAggregatePath": "src/data/devices-db.json",
+      "jsonPointer": "/devices[id=xiaomi-mix-fold-4-2024]/specs/videoRecording/value",
+      "field": "videoRecording",
+      "editKind": "formatting only: mark existing camera/mode headings as boundaries",
+      "status": "safe formatting only; no FPS/capability claim changed",
+      "before": "后置视频拍摄：录像后置视频主摄 8K视频拍摄 24fps 4K视频拍摄 24/30/60fps 1080P视频拍摄 30/60fps 720P视频拍摄 30fps 录像后置视频超广角 4K视频拍摄 24/30fps 1080P视频拍摄30/60fps 720P视频拍摄30fps 录像后置视频长焦 4K视频拍摄 24/30/60fps 1080P视频拍摄 30/60fps 720P视频拍摄 30fps 录像后置视频超长焦 1080P视频拍摄 30fps 720P视频拍摄 30fps 慢动作后置视频主摄 1080P视频拍摄 120/240/960fps 720P视频拍摄 120/240/480/960/1920fps 慢动作后置视频超广角 720P视频拍摄 120fps 慢动作后置视频长焦 1080P视频拍摄 120fps/240fps/960fps 720P视频拍摄 120fps/240fps/960fps；前置视频拍摄：前置视频拍摄帧率 720P 视频拍摄 30fps 1080P 视频拍摄 30fps/60fps",
+      "after": "后置视频拍摄：；录像后置视频主摄： 8K视频拍摄 24fps 4K视频拍摄 24/30/60fps 1080P视频拍摄 30/60fps 720P视频拍摄 30fps；录像后置视频超广角： 4K视频拍摄 24/30fps 1080P视频拍摄30/60fps 720P视频拍摄30fps；录像后置视频长焦： 4K视频拍摄 24/30/60fps 1080P视频拍摄 30/60fps 720P视频拍摄 30fps；录像后置视频超长焦： 1080P视频拍摄 30fps 720P视频拍摄 30fps；慢动作后置视频主摄： 1080P视频拍摄 120/240/960fps 720P视频拍摄 120/240/480/960/1920fps；慢动作后置视频超广角： 720P视频拍摄 120fps；慢动作后置视频长焦： 1080P视频拍摄 120fps/240fps/960fps 720P视频拍摄 120fps/240fps/960fps；前置视频拍摄：前置视频拍摄帧率 720P 视频拍摄 30fps 1080P 视频拍摄 30fps/60fps",
+      "evidence": "Existing rawText/reference snapshot https://detail.zol.com.cn/series/57/34645/param_10890027_0_1.html; official Xiaomi spec page https://www.mi.com/prod/xiaomi-mix-fold-4/specs is accessible but extracted page content does not expose these video rows.",
+      "preserveExactly": [
+        "specs.videoRecording.rawText",
+        "specs.videoRecording.evidenceKind",
+        "specs.videoRecording.sourceUrl",
+        "specs.videoRecording.sourceType",
+        "specs.videoRecording.confidence",
+        "specs.videoRecording.verifiedAt",
+        "specs.videoRecording.fetchedAt",
+        "specs.videoRecording.sourceSnapshotHash",
+        "all other fields and metadata"
+      ]
+    }
+  ],
+  "verifiedCapabilityAdditions": [
+    {
+      "id": "huawei-band-7-nfc-2022",
+      "sourceShardPath": "src/data/huawei-wearable-devices-db.json",
+      "activeAggregatePath": "src/data/devices-db.json",
+      "jsonPointer": "/devices[id=huawei-band-7-nfc-2022]/specs/hasNFC",
+      "field": "hasNFC",
+      "before": "<field absent>",
+      "proposedNewField": {
+        "value": true,
+        "rawText": "华为手环 7 | LEA-B19 | 标准版；LEA-B29 | NFC版",
+        "evidenceKind": "excerpt",
+        "sourceUrl": "https://consumer.huawei.com/cn/support/content/zh-cn15936679/",
+        "sourceType": "official",
+        "confidence": 1.0,
+        "verifiedAt": "2026-10-21",
+        "sourceSnapshotHash": "367b395bf2f320f3447d7fbcb277e59660ec27c56276cf5ad33a2be7abdbb2a5",
+        "fetchedAt": "2026-10-21T01:15:59.000Z"
+      },
+      "officialEvidenceExcerpt": "华为手环 7 | LEA-B19 | 标准版；LEA-B29 | NFC版。官方说明无钱包/卡包入口则不支持 NFC。",
+      "sourceStatus": "official capability evidence captured and archived in source-evidence; excerpt SHA-256 attached",
+      "preserveExactly": [
+        "all existing specs keys and metadata; add only the named missing capability field",
+        "all existing rawText excerpts",
+        "do not replace edition name/variant or create a new visible product card"
+      ]
+    },
+    {
+      "id": "xiaomi-watch-s3-esim-2023",
+      "sourceShardPath": "src/data/xiaomi-wearable-devices-db.json",
+      "activeAggregatePath": "src/data/devices-db.json",
+      "jsonPointer": "/devices[id=xiaomi-watch-s3-esim-2023]/specs/cellular",
+      "field": "cellular",
+      "before": "<field absent>",
+      "proposedNewField": {
+        "value": "eSIM独立通信",
+        "rawText": "蓝牙版：M2313W1；eSIM版：M2311W1；eSIM 功能：独立通信（支持）；eSIM功能仅Xiaomi Watch S3 eSIM版支持；独立通话功能通过运营商eSIM一号双终端业务实现，具体支持功能、部署情况及资费详情请咨询当地运营商。",
+        "evidenceKind": "excerpt",
+        "sourceUrl": "https://www.mi.com/xiaomi-watch-s3/specs",
+        "sourceType": "official",
+        "confidence": 1.0,
+        "verifiedAt": "2026-10-21",
+        "sourceSnapshotHash": "daccbd748b2f447b95ab6f19023cf089b842f9c8507b42f5b993b1a6e9939c45",
+        "fetchedAt": "2026-10-21T01:15:59.000Z",
+        "note": "独立通话支持与资费受当地运营商 eSIM 部署情况影响，按官方页面提示向运营商确认。"
+      },
+      "officialEvidenceExcerpt": "产品型号：蓝牙版 M2313W1；eSIM版 M2311W1。eSIM 功能：独立通信（支持）；eSIM功能仅 eSIM 版支持。独立通话功能通过运营商 eSIM 一号双终端业务实现，具体支持功能、部署情况及资费详情咨询当地运营商。",
+      "sourceStatus": "official capability evidence captured and archived in source-evidence; excerpt SHA-256 attached",
+      "preserveExactly": [
+        "all existing specs keys and metadata; add only the named missing capability field",
+        "all existing rawText excerpts",
+        "do not replace edition name/variant or create a new visible product card"
+      ]
+    },
+    {
+      "id": "samsung-galaxy-watch-active2-40-lte-2019",
+      "sourceShardPath": "src/data/samsung-wearable-devices-db.json",
+      "activeAggregatePath": "src/data/devices-db.json",
+      "jsonPointer": "/devices[id=samsung-galaxy-watch-active2-40-lte-2019]/specs/cellular",
+      "field": "cellular",
+      "before": "<field absent>",
+      "proposedNewField": {
+        "value": "4G LTE（内置 eSIM）",
+        "rawText": "Galaxy Watch Active2 LTE (40mm)；SIM size Embedded-SIM；Infra 3G WCDMA,4G LTE FDD",
+        "evidenceKind": "excerpt",
+        "sourceUrl": "https://www.samsung.com/sg/business/watches/galaxy-watch-active/galaxy-watch-active2-lte-40mm-sm-r835fsdaxsp/",
+        "sourceType": "official",
+        "confidence": 1.0,
+        "verifiedAt": "2026-10-21",
+        "sourceSnapshotHash": "06f2ed60261fae5fea0a784b5e56c555419ef51bca52a4271ab5edfcf4d5688b",
+        "fetchedAt": "2026-10-21T01:15:59.000Z"
+      },
+      "officialEvidenceExcerpt": "Galaxy Watch Active2 LTE (40mm)；SIM size Embedded-SIM；Infra 3G WCDMA,4G LTE FDD",
+      "sourceStatus": "official capability evidence captured and archived in source-evidence; excerpt SHA-256 attached",
+      "preserveExactly": [
+        "all existing specs keys and metadata; add only the named missing capability field",
+        "all existing rawText excerpts",
+        "do not replace edition name/variant or create a new visible product card"
+      ]
+    }
+  ],
+  "deviceSourceRegistryUpdates": [
+    {
+      "id": "huawei-band-7-nfc-2022",
+      "path": "src/data/device-sources.json#/devices[id=huawei-band-7-nfc-2022]/referenceUrls",
+      "operation": "append URL only if absent",
+      "before": [
+        "https://detail.zol.com.cn/1407/1406647/param.shtml",
+        "https://www.ithome.com/0/615/750.htm",
+        "https://detail.zol.com.cn/IntelligentBracelet/index1406647.shtml"
+      ],
+      "after": [
+        "https://detail.zol.com.cn/1407/1406647/param.shtml",
+        "https://www.ithome.com/0/615/750.htm",
+        "https://detail.zol.com.cn/IntelligentBracelet/index1406647.shtml",
+        "https://consumer.huawei.com/cn/support/content/zh-cn15936679/"
+      ],
+      "doNotChange": [
+        "fieldGaps (no matching capability gap is listed)",
+        "sourceStatus",
+        "releaseEvidence",
+        "notes",
+        "productImages",
+        "all other record data"
+      ]
+    },
+    {
+      "id": "xiaomi-watch-s3-esim-2023",
+      "path": "src/data/device-sources.json#/devices[id=xiaomi-watch-s3-esim-2023]/referenceUrls",
+      "operation": "append URL only if absent",
+      "before": [
+        "https://detail.zol.com.cn/1936/1935696/param.shtml",
+        "https://www.ithome.com/0/727/918.htm",
+        "https://detail.zol.com.cn/GPSwatch/index1935696.shtml"
+      ],
+      "after": [
+        "https://detail.zol.com.cn/1936/1935696/param.shtml",
+        "https://www.ithome.com/0/727/918.htm",
+        "https://detail.zol.com.cn/GPSwatch/index1935696.shtml",
+        "https://www.mi.com/xiaomi-watch-s3/specs"
+      ],
+      "doNotChange": [
+        "fieldGaps (no matching capability gap is listed)",
+        "sourceStatus",
+        "releaseEvidence",
+        "notes",
+        "productImages",
+        "all other record data"
+      ]
+    },
+    {
+      "id": "samsung-galaxy-watch-active2-40-lte-2019",
+      "path": "src/data/device-sources.json#/devices[id=samsung-galaxy-watch-active2-40-lte-2019]/referenceUrls",
+      "operation": "append URL only if absent",
+      "before": [
+        "https://detail.zol.com.cn/1288/1287469/param.shtml",
+        "https://www.ithome.com/0/444/643.htm",
+        "https://detail.zol.com.cn/GPSwatch/index1287469.shtml"
+      ],
+      "after": [
+        "https://detail.zol.com.cn/1288/1287469/param.shtml",
+        "https://www.ithome.com/0/444/643.htm",
+        "https://detail.zol.com.cn/GPSwatch/index1287469.shtml",
+        "https://www.samsung.com/sg/business/watches/galaxy-watch-active/galaxy-watch-active2-lte-40mm-sm-r835fsdaxsp/"
+      ],
+      "doNotChange": [
+        "fieldGaps (no matching capability gap is listed)",
+        "sourceStatus",
+        "releaseEvidence",
+        "notes",
+        "productImages",
+        "all other record data"
+      ]
+    }
+  ],
+  "rendererFormattingEdits": [
+    {
+      "id": "xiaomi-watch-s5-41-2026",
+      "sourceShardPath": "src/data/xiaomi-wearable-devices-db.json",
+      "activeAggregatePath": "src/data/devices-db.json",
+      "field": "wearableFeatures",
+      "jsonPointer": "/devices[id=xiaomi-watch-s5-41-2026]/specs/wearableFeatures/value",
+      "operation": "insert semicolon boundaries before existing top-level section headings",
+      "before": "健康：卡路里， 心率监测 ， 睡眠监测 ，压力监测，呼吸放松，血氧监测，健康摘要，饮食管理，睡眠呼吸健康风险研究，心脏健康研究，无感血压健康研究，睡眠健康研究，健康扫描，跌倒检测，女性健康，心率过高/过低提醒 运动：150+ 种运动模式，自动识别运动开始（支持的运动包括：健走、跑步、 骑行、划船机、椭圆机、跳绳），离线地图，运动Vlog录制模式（部分支持），连接三方功率计，手机码表模式联动，蓝牙心率广播，滑雪摔倒检测，跑姿识别，AI 跑步路线，运动轨迹跟踪，运动能量消耗，活力指标达标提醒 语音助手：小爱同学",
+      "after": "健康：卡路里， 心率监测 ， 睡眠监测 ，压力监测，呼吸放松，血氧监测，健康摘要，饮食管理，睡眠呼吸健康风险研究，心脏健康研究，无感血压健康研究，睡眠健康研究，健康扫描，跌倒检测，女性健康，心率过高/过低提醒；运动：150+ 种运动模式，自动识别运动开始（支持的运动包括：健走、跑步、 骑行、划船机、椭圆机、跳绳），离线地图，运动Vlog录制模式（部分支持），连接三方功率计，手机码表模式联动，蓝牙心率广播，滑雪摔倒检测，跑姿识别，AI 跑步路线，运动轨迹跟踪，运动能量消耗，活力指标达标提醒；语音助手：小爱同学",
+      "sourceUrl": "https://detail.zol.com.cn/2179/2178822/param.shtml",
+      "evidenceBoundary": "Punctuation/segmentation only, preserving order and factual terms; for OPPO Watch S2 also remove one exact duplicate 羽毛球 from proposed value. Preserve rawText and existing evidence metadata verbatim."
+    },
+    {
+      "id": "huawei-watch-6-42-2026",
+      "sourceShardPath": "src/data/huawei-wearable-devices-db.json",
+      "activeAggregatePath": "src/data/devices-db.json",
+      "field": "wearableFeatures",
+      "jsonPointer": "/devices[id=huawei-watch-6-42-2026]/specs/wearableFeatures/value",
+      "operation": "insert semicolon boundaries before existing top-level section headings",
+      "before": "健康管理功能：X-TAP 智感窗，一键微体检， 心率监测 ，健康摘要，健康洞察，ECG心电分析，指尖血氧，血氧自动检测，体温检测， 睡眠监测 ，情绪健康，血糖风险研究评估，睡眠呼吸暂停检测，高尿酸研究，血糖健康研究，高血压风险研究，心脏健康研究，血管健康研究，女性健康研究，呼吸健康研究，高原健康研究，多维情绪研究，冠心病健康研究，女性生理周期管理，跌倒检测&SOS，压力监测，呼吸训练，高原关爱，减脂塑形，高血压风险评估，多维健康，健康生活，脉搏波心律失常检测 专业运动：100+种运动模式，高尔夫练习场模式，高尔夫球场模式，高尔夫球场地图，自由潜水模式，越野跑，核心训练，力量训练，操场跑步，室内跑步，户外跑步，室内单车，户外骑行，微运动，AI运动解读",
+      "after": "健康管理功能：X-TAP 智感窗，一键微体检， 心率监测 ，健康摘要，健康洞察，ECG心电分析，指尖血氧，血氧自动检测，体温检测， 睡眠监测 ，情绪健康，血糖风险研究评估，睡眠呼吸暂停检测，高尿酸研究，血糖健康研究，高血压风险研究，心脏健康研究，血管健康研究，女性健康研究，呼吸健康研究，高原健康研究，多维情绪研究，冠心病健康研究，女性生理周期管理，跌倒检测&SOS，压力监测，呼吸训练，高原关爱，减脂塑形，高血压风险评估，多维健康，健康生活，脉搏波心律失常检测；专业运动：100+种运动模式，高尔夫练习场模式，高尔夫球场模式，高尔夫球场地图，自由潜水模式，越野跑，核心训练，力量训练，操场跑步，室内跑步，户外跑步，室内单车，户外骑行，微运动，AI运动解读",
+      "sourceUrl": "https://detail.zol.com.cn/2178/2177223/param.shtml",
+      "evidenceBoundary": "Punctuation/segmentation only, preserving order and factual terms; for OPPO Watch S2 also remove one exact duplicate 羽毛球 from proposed value. Preserve rawText and existing evidence metadata verbatim."
+    },
+    {
+      "id": "huawei-watch-6-46-2026",
+      "sourceShardPath": "src/data/huawei-wearable-devices-db.json",
+      "activeAggregatePath": "src/data/devices-db.json",
+      "field": "wearableFeatures",
+      "jsonPointer": "/devices[id=huawei-watch-6-46-2026]/specs/wearableFeatures/value",
+      "operation": "insert semicolon boundaries before existing top-level section headings",
+      "before": "健康管理功能：X-TAP 智感窗，一键微体检， 心率监测 ，健康摘要，健康洞察，ECG心电分析，指尖血氧，血氧自动检测，体温检测， 睡眠监测 ，情绪健康，血糖风险研究评估，睡眠呼吸暂停检测，高尿酸研究，血糖健康研究，高血压风险研究，心脏健康研究，血管健康研究，女性健康研究，呼吸健康研究，高原健康研究，多维情绪研究，冠心病健康研究，女性生理周期管理，跌倒检测&SOS，压力监测，呼吸训练，高原关爱，减脂塑形，高血压风险评估，多维健康，健康生活，脉搏波心律失常检测 专业运动：100+种运动模式，高尔夫练习场模式，高尔夫球场模式，高尔夫球场地图，自由潜水模式，越野跑，核心训练，力量训练，操场跑步，室内跑步，户外跑步，室内单车，户外骑行，微运动，AI运动解读",
+      "after": "健康管理功能：X-TAP 智感窗，一键微体检， 心率监测 ，健康摘要，健康洞察，ECG心电分析，指尖血氧，血氧自动检测，体温检测， 睡眠监测 ，情绪健康，血糖风险研究评估，睡眠呼吸暂停检测，高尿酸研究，血糖健康研究，高血压风险研究，心脏健康研究，血管健康研究，女性健康研究，呼吸健康研究，高原健康研究，多维情绪研究，冠心病健康研究，女性生理周期管理，跌倒检测&SOS，压力监测，呼吸训练，高原关爱，减脂塑形，高血压风险评估，多维健康，健康生活，脉搏波心律失常检测；专业运动：100+种运动模式，高尔夫练习场模式，高尔夫球场模式，高尔夫球场地图，自由潜水模式，越野跑，核心训练，力量训练，操场跑步，室内跑步，户外跑步，室内单车，户外骑行，微运动，AI运动解读",
+      "sourceUrl": "https://detail.zol.com.cn/2178/2177227/param.shtml",
+      "evidenceBoundary": "Punctuation/segmentation only, preserving order and factual terms; for OPPO Watch S2 also remove one exact duplicate 羽毛球 from proposed value. Preserve rawText and existing evidence metadata verbatim."
+    },
+    {
+      "id": "huawei-watch-d3-2026",
+      "sourceShardPath": "src/data/huawei-wearable-devices-db.json",
+      "activeAggregatePath": "src/data/devices-db.json",
+      "field": "wearableFeatures",
+      "jsonPointer": "/devices[id=huawei-watch-d3-2026]/specs/wearableFeatures/value",
+      "operation": "insert semicolon boundaries before existing top-level section headings",
+      "before": "健康管理：一键微体检， 心率监测 ，健康洞察，ECG心电分析，血氧自动检测，体温检测， 睡眠监测 ，血压测量，情绪健康，血糖风险研究评估，睡眠呼吸暂停检测，高尿酸研究，血糖健康研究，心脏健康研究，血管健康研究，女性健康研究，呼吸健康研究，高原健康研究，冠心病健康研究，女性生理周期管理，跌倒检测&SOS，压力监测，呼吸训练，高原关爱，减脂塑形，健康生活，轻扰动态血压研究 专业运动：100+种运动模式，高尔夫球场地图，越野跑",
+      "after": "健康管理：一键微体检， 心率监测 ，健康洞察，ECG心电分析，血氧自动检测，体温检测， 睡眠监测 ，血压测量，情绪健康，血糖风险研究评估，睡眠呼吸暂停检测，高尿酸研究，血糖健康研究，心脏健康研究，血管健康研究，女性健康研究，呼吸健康研究，高原健康研究，冠心病健康研究，女性生理周期管理，跌倒检测&SOS，压力监测，呼吸训练，高原关爱，减脂塑形，健康生活，轻扰动态血压研究；专业运动：100+种运动模式，高尔夫球场地图，越野跑",
+      "sourceUrl": "https://detail.zol.com.cn/2180/2179269/param.shtml",
+      "evidenceBoundary": "Punctuation/segmentation only, preserving order and factual terms; for OPPO Watch S2 also remove one exact duplicate 羽毛球 from proposed value. Preserve rawText and existing evidence metadata verbatim."
+    },
+    {
+      "id": "oppo-watch-se-gray-2022",
+      "sourceShardPath": "src/data/oppo-wearable-devices-db.json",
+      "activeAggregatePath": "src/data/devices-db.json",
+      "field": "wearableFeatures",
+      "jsonPointer": "/devices[id=oppo-watch-se-gray-2022]/specs/wearableFeatures/value",
+      "operation": "insert semicolon boundaries before existing top-level section headings",
+      "before": "健康管理：每日活动， 久坐提醒 ，24小时心率+不规则心律预警，睡眠质量评估，鼾症风险评估（睡眠连续血氧+鼾声），健康精灵，全天压力评估，放松训练，跌倒提醒+紧急呼叫，家人健康关爱 专业运动：跑步，减脂跑步，户外健走，室内健走，户外骑行，室内骑行，泳池游泳，跳绳，羽毛球，划船机，椭圆机，自由训练，5分钟健身， 登山 ，越野，马拉松跑步，训练助手等100+运动模式，自动识别6种运动，运动能力评估 移动支付：支付宝、微信支付 语音助手：小布语音助手",
+      "after": "健康管理：每日活动， 久坐提醒 ，24小时心率+不规则心律预警，睡眠质量评估，鼾症风险评估（睡眠连续血氧+鼾声），健康精灵，全天压力评估，放松训练，跌倒提醒+紧急呼叫，家人健康关爱；专业运动：跑步，减脂跑步，户外健走，室内健走，户外骑行，室内骑行，泳池游泳，跳绳，羽毛球，划船机，椭圆机，自由训练，5分钟健身， 登山 ，越野，马拉松跑步，训练助手等100+运动模式，自动识别6种运动，运动能力评估；移动支付：支付宝、微信支付；语音助手：小布语音助手",
+      "sourceUrl": "https://detail.zol.com.cn/1435/1434483/param.shtml",
+      "evidenceBoundary": "Punctuation/segmentation only, preserving order and factual terms; for OPPO Watch S2 also remove one exact duplicate 羽毛球 from proposed value. Preserve rawText and existing evidence metadata verbatim."
+    },
+    {
+      "id": "oppo-watch-se-brown-2022",
+      "sourceShardPath": "src/data/oppo-wearable-devices-db.json",
+      "activeAggregatePath": "src/data/devices-db.json",
+      "field": "wearableFeatures",
+      "jsonPointer": "/devices[id=oppo-watch-se-brown-2022]/specs/wearableFeatures/value",
+      "operation": "insert semicolon boundaries before existing top-level section headings",
+      "before": "健康管理：每日活动， 久坐提醒 ，24小时心率+不规则心律预警，睡眠质量评估，鼾症风险评估（睡眠连续血氧+鼾声），健康精灵，全天压力评估，放松训练，跌倒提醒+紧急呼叫，家人健康关爱 专业运动：跑步，减脂跑步，户外健走，室内健走，户外骑行，室内骑行，泳池游泳，跳绳，羽毛球，划船机，椭圆机，自由训练，5分钟健身， 登山 ，越野，马拉松跑步，训练助手等100+运动模式，自动识别6种运动，运动能力评估 移动支付：支付宝、微信支付 语音助手：小布语音助手",
+      "after": "健康管理：每日活动， 久坐提醒 ，24小时心率+不规则心律预警，睡眠质量评估，鼾症风险评估（睡眠连续血氧+鼾声），健康精灵，全天压力评估，放松训练，跌倒提醒+紧急呼叫，家人健康关爱；专业运动：跑步，减脂跑步，户外健走，室内健走，户外骑行，室内骑行，泳池游泳，跳绳，羽毛球，划船机，椭圆机，自由训练，5分钟健身， 登山 ，越野，马拉松跑步，训练助手等100+运动模式，自动识别6种运动，运动能力评估；移动支付：支付宝、微信支付；语音助手：小布语音助手",
+      "sourceUrl": "https://detail.zol.com.cn/1435/1434484/param.shtml",
+      "evidenceBoundary": "Punctuation/segmentation only, preserving order and factual terms; for OPPO Watch S2 also remove one exact duplicate 羽毛球 from proposed value. Preserve rawText and existing evidence metadata verbatim."
+    },
+    {
+      "id": "oppo-watch-s2-2026",
+      "sourceShardPath": "src/data/oppo-wearable-devices-db.json",
+      "activeAggregatePath": "src/data/devices-db.json",
+      "field": "wearableFeatures",
+      "jsonPointer": "/devices[id=oppo-watch-s2-2026]/specs/wearableFeatures/value",
+      "operation": "one exact duplicate sports-list entry removed; add semicolon boundaries at existing labels",
+      "before": "60 秒体检：覆盖心脏健康、睡眠健康、身心健康3类场景共13项指标监测，提供AI全面健康分析建议 手腕温度：通过持续手腕温度与基线对比变化情况，了解健康状况 健康智眼（包含体征温度变化监测）：基于行为习惯、健康指标全面分析与洞察你的健康情况，帮助你养成更积极良好的生活方式。 心电分析提示软件：提示窦性心律、房颤、早搏 睡眠质量评估：监测睡眠中深睡、浅睡、快速眼动及清醒，综合评估睡眠质量 睡眠呼吸暂停风险评估：监测睡眠中心率、呼吸波形等，评估睡眠呼吸暂停风险 身心状态：全天评估身体和心理压力状态，通过养成解压习惯，提升身心状态 放松：通过呼吸放松状态 每日活动：展示每日活动状态，包含步数、活动消耗、锻炼时长、活动次数 久坐提醒：检测到连续 1 小时未活动，手表会提醒你，并结合对应放松活动，推荐你活动一下 跌倒提醒，SOS紧急呼叫：跌倒检测、120紧急呼叫救援 专业运动模式：跑步，滑雪，羽毛球，网球，羽毛球，室内游泳，跳绳， 登山 ，健走， 骑行 ，椭圆机，划船机，爬楼，模板力量训练等 支持100+ 运动模式（无开放水域游泳） 支持开始运动提醒类型：跑步，健走， 骑行 ，游泳，划船机，椭圆机（开始运动提醒说明：当设备检测到可能正在进行跑步、健走等6种运动时，会弹出提醒开启运动。识别可能有延迟，且部分运动如游泳、划船机等的识别功能需手动开启） 超燃脂模式：计算个性化超燃点FatMax，并在运动中实时指导保持高效燃脂，计算燃脂效率、运动燃脂克数和耗糖克数 教练指导：从燃脂，健康，运动表现三方面进行个性化运动分析 专业指标分析：心肺能力（最大摄氧量），乳酸阈值，恢复时间，有氧训练效果，心率恢复率，操场跑模式 AI运动教练：AI 运动教练通过监测你的运动与健康数据，评估每日运动准备度，并推荐个性化运动方案，指导你科学锻炼。 准备度评估：运动前手表将综合睡眠质量、睡眠 HRV (心率变异性)、身心状态及近 7 天运动量等多维度健康数据，评估当日的运动准备度，帮助你科学规划每一次锻炼。 恢复评估：运动后点击\"一键分析\"按钮，AI 将基于本次运动强度与时长，判断你的身体是否需要恢复或可继续训练，并提供专业的恢复建议 便捷功能：1000+ 表盘，NFC 门禁卡，公交卡，车钥匙，小布语音助手，流体云，手势控制，副手机消息共享 语音助手：小布助手",
+      "after": "60 秒体检：覆盖心脏健康、睡眠健康、身心健康3类场景共13项指标监测，提供AI全面健康分析建议；手腕温度：通过持续手腕温度与基线对比变化情况，了解健康状况；健康智眼（包含体征温度变化监测）：基于行为习惯、健康指标全面分析与洞察你的健康情况，帮助你养成更积极良好的生活方式。；心电分析提示软件：提示窦性心律、房颤、早搏；睡眠质量评估：监测睡眠中深睡、浅睡、快速眼动及清醒，综合评估睡眠质量；睡眠呼吸暂停风险评估：监测睡眠中心率、呼吸波形等，评估睡眠呼吸暂停风险；身心状态：全天评估身体和心理压力状态，通过养成解压习惯，提升身心状态；放松：通过呼吸放松状态；每日活动：展示每日活动状态，包含步数、活动消耗、锻炼时长、活动次数；久坐提醒：检测到连续 1 小时未活动，手表会提醒你，并结合对应放松活动，推荐你活动一下；跌倒提醒，SOS紧急呼叫：跌倒检测、120紧急呼叫救援；专业运动模式：跑步，滑雪，羽毛球，网球，室内游泳，跳绳， 登山 ，健走， 骑行 ，椭圆机，划船机，爬楼，模板力量训练等；支持100+ 运动模式（无开放水域游泳）；支持开始运动提醒类型：跑步，健走， 骑行 ，游泳，划船机，椭圆机（开始运动提醒说明：当设备检测到可能正在进行跑步、健走等6种运动时，会弹出提醒开启运动。识别可能有延迟，且部分运动如游泳、划船机等的识别功能需手动开启）；超燃脂模式：计算个性化超燃点FatMax，并在运动中实时指导保持高效燃脂，计算燃脂效率、运动燃脂克数和耗糖克数；教练指导：从燃脂，健康，运动表现三方面进行个性化运动分析；专业指标分析：心肺能力（最大摄氧量），乳酸阈值，恢复时间，有氧训练效果，心率恢复率，操场跑模式；AI运动教练：AI 运动教练通过监测你的运动与健康数据，评估每日运动准备度，并推荐个性化运动方案，指导你科学锻炼。；准备度评估：运动前手表将综合睡眠质量、睡眠 HRV (心率变异性)、身心状态及近 7 天运动量等多维度健康数据，评估当日的运动准备度，帮助你科学规划每一次锻炼。；恢复评估：运动后点击\"一键分析\"按钮，AI 将基于本次运动强度与时长，判断你的身体是否需要恢复或可继续训练，并提供专业的恢复建议；便捷功能：1000+ 表盘，NFC 门禁卡，公交卡，车钥匙，小布语音助手，流体云，手势控制，副手机消息共享；语音助手：小布助手",
+      "sourceUrl": "https://detail.zol.com.cn/2179/2178643/param.shtml",
+      "evidenceBoundary": "Punctuation/segmentation only, preserving order and factual terms; for OPPO Watch S2 also remove one exact duplicate 羽毛球 from proposed value. Preserve rawText and existing evidence metadata verbatim."
+    },
+    {
+      "id": "oppo-watch-s-2025",
+      "sourceShardPath": "src/data/oppo-wearable-devices-db.json",
+      "activeAggregatePath": "src/data/devices-db.json",
+      "field": "wearableFeatures",
+      "jsonPointer": "/devices[id=oppo-watch-s-2025]/specs/wearableFeatures/value",
+      "operation": "formatting only: semicolon boundaries at existing labels; preserve Al spelling",
+      "before": "软件功能：互联：1.副手机消息共享（一台手表同时连接两台手机，并接收来电、信息提醒) 2.流体云（支持打车、外卖、快递等）Al:小布助手（DeepSeek版），含小布记忆、语音车控（系统更新支持） 表盘：1000+表盘 健康功能：60秒体检，心电分析提示软件(窦性心律、房颤、发作频繁的室早、发作频繁的房早），血管健康研究（血管弹性程度、血管参考年龄），身心状态 睡眠：全天睡眠记录（深睡、浅睡、REM、清醒）、睡眠质量评分、睡眠呼吸率、睡眠鼾症风险评估、睡眠血氧、睡眠日报、智能进入睡眠模式 心率：心率监测、心率过高/过低预警、不规则心律预警、静息心率、睡眠基准心率每日活动、达标提醒 血氧监测：单点、全天、低血氧监测 呼吸训练，跌倒检测，生理周期，手腕温度 运动功能：100+运动模式；6种自动识别（健走、跑步、骑行、泳池游泳、划船机、椭圆机） 专业跑步功能：1.专业指标分析：心肺能力、心率恢复率、跑步功率、跑姿(步频、步幅、触地时间、垂直振幅、垂直步幅比、左右触地平衡、跑步功率） 2.操场跑模式：可设定跑道长度，精准记录跑步距离 3.专业设置：目标跑、领跑员模式、间歇训练功能、运动中提醒、分段、节拍器设置 AI运动教练功能：1.运动准备度评估 2.运动推荐 3.运动总结与建议",
+      "after": "软件功能：互联：1.副手机消息共享（一台手表同时连接两台手机，并接收来电、信息提醒) 2.流体云（支持打车、外卖、快递等）；Al:小布助手（DeepSeek版），含小布记忆、语音车控（系统更新支持）；表盘：1000+表盘；健康功能：60秒体检，心电分析提示软件(窦性心律、房颤、发作频繁的室早、发作频繁的房早），血管健康研究（血管弹性程度、血管参考年龄），身心状态；睡眠：全天睡眠记录（深睡、浅睡、REM、清醒）、睡眠质量评分、睡眠呼吸率、睡眠鼾症风险评估、睡眠血氧、睡眠日报、智能进入睡眠模式；心率：心率监测、心率过高/过低预警、不规则心律预警、静息心率、睡眠基准心率每日活动、达标提醒；血氧监测：单点、全天、低血氧监测；呼吸训练，跌倒检测，生理周期，手腕温度；运动功能：100+运动模式；6种自动识别（健走、跑步、骑行、泳池游泳、划船机、椭圆机）；专业跑步功能：1.专业指标分析：心肺能力、心率恢复率、跑步功率、跑姿(步频、步幅、触地时间、垂直振幅、垂直步幅比、左右触地平衡、跑步功率） 2.操场跑模式：可设定跑道长度，精准记录跑步距离 3.专业设置：目标跑、领跑员模式、间歇训练功能、运动中提醒、分段、节拍器设置；AI运动教练功能：1.运动准备度评估 2.运动推荐 3.运动总结与建议",
+      "sourceUrl": "https://detail.zol.com.cn/2145/2144808/param.shtml",
+      "evidenceBoundary": "Punctuation/segmentation only, preserving order and factual terms; for OPPO Watch S2 also remove one exact duplicate 羽毛球 from proposed value. Preserve rawText and existing evidence metadata verbatim."
+    },
+    {
+      "id": "vivo-watch-3-2023",
+      "sourceShardPath": "src/data/vivo-wearable-devices-db.json",
+      "activeAggregatePath": "src/data/devices-db.json",
+      "field": "wearableFeatures",
+      "jsonPointer": "/devices[id=vivo-watch-3-2023]/specs/wearableFeatures/value",
+      "operation": "insert semicolon boundaries before existing top-level section headings",
+      "before": "运动功能 AI跑步教练、单次跑步课程、智能运动模式识别；活动激励圆环及勋章体系、手机健康App健身课程；支持 室内外跑步、室内外步行、室外骑行、游泳、跳绳、划船机、椭圆机、仰卧起坐、羽毛球等100+运动模式 健康功能 全天心率监测、 连续血氧饱和度检测、睡眠监测、压力监测、呼吸训练、生理周期记录、噪音检测等 特殊功能 表盘组件自定义+表盘商店、门禁卡、交通卡、NFC车钥匙、Jovi语音助手、应用商店及应用安装卸载等",
+      "after": "运动功能 AI跑步教练、单次跑步课程、智能运动模式识别；活动激励圆环及勋章体系、手机健康App健身课程；支持 室内外跑步、室内外步行、室外骑行、游泳、跳绳、划船机、椭圆机、仰卧起坐、羽毛球等100+运动模式；健康功能 全天心率监测、 连续血氧饱和度检测、睡眠监测、压力监测、呼吸训练、生理周期记录、噪音检测等；特殊功能 表盘组件自定义+表盘商店、门禁卡、交通卡、NFC车钥匙、Jovi语音助手、应用商店及应用安装卸载等",
+      "sourceUrl": "https://detail.zol.com.cn/1949/1948990/param.shtml",
+      "evidenceBoundary": "Punctuation/segmentation only, preserving order and factual terms; for OPPO Watch S2 also remove one exact duplicate 羽毛球 from proposed value. Preserve rawText and existing evidence metadata verbatim."
+    },
+    {
+      "id": "vivo-watch-3-esim-2023",
+      "sourceShardPath": "src/data/vivo-wearable-devices-db.json",
+      "activeAggregatePath": "src/data/devices-db.json",
+      "field": "wearableFeatures",
+      "jsonPointer": "/devices[id=vivo-watch-3-esim-2023]/specs/wearableFeatures/value",
+      "operation": "insert semicolon boundaries before existing top-level section headings",
+      "before": "运动功能 AI跑步教练、单次跑步课程、智能运动模式识别；活动激励圆环及勋章体系、手机健康App健身课程；支持 室内外跑步、室内外步行、室外骑行、游泳、跳绳、划船机、椭圆机、仰卧起坐、羽毛球等100+运动模式 健康功能 全天心率监测、 连续血氧饱和度检测、睡眠监测、压力监测、呼吸训练、生理周期记录、噪音检测等 特殊功能 表盘组件自定义+表盘商店、门禁卡、交通卡、NFC车钥匙、Jovi语音助手、应用商店及应用安装卸载、独立在线听歌等",
+      "after": "运动功能 AI跑步教练、单次跑步课程、智能运动模式识别；活动激励圆环及勋章体系、手机健康App健身课程；支持 室内外跑步、室内外步行、室外骑行、游泳、跳绳、划船机、椭圆机、仰卧起坐、羽毛球等100+运动模式；健康功能 全天心率监测、 连续血氧饱和度检测、睡眠监测、压力监测、呼吸训练、生理周期记录、噪音检测等；特殊功能 表盘组件自定义+表盘商店、门禁卡、交通卡、NFC车钥匙、Jovi语音助手、应用商店及应用安装卸载、独立在线听歌等",
+      "sourceUrl": "https://detail.zol.com.cn/1949/1948988/param.shtml",
+      "evidenceBoundary": "Punctuation/segmentation only, preserving order and factual terms; for OPPO Watch S2 also remove one exact duplicate 羽毛球 from proposed value. Preserve rawText and existing evidence metadata verbatim."
+    },
+    {
+      "id": "vivo-watch-3-bluetooth-leather-2023",
+      "sourceShardPath": "src/data/vivo-wearable-devices-db.json",
+      "activeAggregatePath": "src/data/devices-db.json",
+      "field": "wearableFeatures",
+      "jsonPointer": "/devices[id=vivo-watch-3-bluetooth-leather-2023]/specs/wearableFeatures/value",
+      "operation": "insert semicolon boundaries before existing top-level section headings",
+      "before": "运动功能 AI跑步教练、单次跑步课程、智能运动模式识别；活动激励圆环及勋章体系、手机健康App健身课程；支持 室内外跑步、室内外步行、室外骑行、游泳、跳绳、划船机、椭圆机、仰卧起坐、羽毛球等100+运动模式 健康功能 全天心率监测、 连续血氧饱和度检测、睡眠监测、压力监测、呼吸训练、生理周期记录、噪音检测等 特殊功能 表盘组件自定义+表盘商店、门禁卡、交通卡、NFC车钥匙、Jovi语音助手、应用商店及应用安装卸载等",
+      "after": "运动功能 AI跑步教练、单次跑步课程、智能运动模式识别；活动激励圆环及勋章体系、手机健康App健身课程；支持 室内外跑步、室内外步行、室外骑行、游泳、跳绳、划船机、椭圆机、仰卧起坐、羽毛球等100+运动模式；健康功能 全天心率监测、 连续血氧饱和度检测、睡眠监测、压力监测、呼吸训练、生理周期记录、噪音检测等；特殊功能 表盘组件自定义+表盘商店、门禁卡、交通卡、NFC车钥匙、Jovi语音助手、应用商店及应用安装卸载等",
+      "sourceUrl": "https://detail.zol.com.cn/1949/1948989/param.shtml",
+      "evidenceBoundary": "Punctuation/segmentation only, preserving order and factual terms; for OPPO Watch S2 also remove one exact duplicate 羽毛球 from proposed value. Preserve rawText and existing evidence metadata verbatim."
+    },
+    {
+      "id": "vivo-watch-3-esim-leather-2023",
+      "sourceShardPath": "src/data/vivo-wearable-devices-db.json",
+      "activeAggregatePath": "src/data/devices-db.json",
+      "field": "wearableFeatures",
+      "jsonPointer": "/devices[id=vivo-watch-3-esim-leather-2023]/specs/wearableFeatures/value",
+      "operation": "insert semicolon boundaries before existing top-level section headings",
+      "before": "运动功能 AI跑步教练、单次跑步课程、智能运动模式识别；活动激励圆环及勋章体系、手机健康App健身课程；支持 室内外跑步、室内外步行、室外骑行、游泳、跳绳、划船机、椭圆机、仰卧起坐、羽毛球等100+运动模式 健康功能 全天心率监测、 连续血氧饱和度检测、睡眠监测、压力监测、呼吸训练、生理周期记录、噪音检测等 特殊功能 表盘组件自定义+表盘商店、门禁卡、交通卡、NFC车钥匙、Jovi语音助手、应用商店及应用安装卸载、独立在线听歌等",
+      "after": "运动功能 AI跑步教练、单次跑步课程、智能运动模式识别；活动激励圆环及勋章体系、手机健康App健身课程；支持 室内外跑步、室内外步行、室外骑行、游泳、跳绳、划船机、椭圆机、仰卧起坐、羽毛球等100+运动模式；健康功能 全天心率监测、 连续血氧饱和度检测、睡眠监测、压力监测、呼吸训练、生理周期记录、噪音检测等；特殊功能 表盘组件自定义+表盘商店、门禁卡、交通卡、NFC车钥匙、Jovi语音助手、应用商店及应用安装卸载、独立在线听歌等",
+      "sourceUrl": "https://detail.zol.com.cn/1948/1947798/param.shtml",
+      "evidenceBoundary": "Punctuation/segmentation only, preserving order and factual terms; for OPPO Watch S2 also remove one exact duplicate 羽毛球 from proposed value. Preserve rawText and existing evidence metadata verbatim."
+    },
+    {
+      "id": "vivo-watch-gt-2-2025",
+      "sourceShardPath": "src/data/vivo-wearable-devices-db.json",
+      "activeAggregatePath": "src/data/devices-db.json",
+      "field": "wearableFeatures",
+      "jsonPointer": "/devices[id=vivo-watch-gt-2-2025]/specs/wearableFeatures/value",
+      "operation": "insert semicolon boundaries before existing top-level section headings",
+      "before": "运动功能：专业击球运动模式、操场跑步、活动激励圆环、跑步课程、健身课程、自动识别运动；支持跑步、步行、泳池游泳、骑行、跳绳、椭圆机、划船机、羽毛球、乒乓球、网球、仰卧起坐、自由训练等100+种运动种类 健康功能：全天心率监测、 连续血氧饱和度检测、睡眠监测、压力监测、呼吸训练、生理周期记录、噪音检测等 特殊功能：表盘组件自定义，表盘商店支持多种风格表盘，控制手机音乐播放，蓝牙通话，体感手势、智慧碰一碰、蓝牙遥控器",
+      "after": "运动功能：专业击球运动模式、操场跑步、活动激励圆环、跑步课程、健身课程、自动识别运动；支持跑步、步行、泳池游泳、骑行、跳绳、椭圆机、划船机、羽毛球、乒乓球、网球、仰卧起坐、自由训练等100+种运动种类；健康功能：全天心率监测、 连续血氧饱和度检测、睡眠监测、压力监测、呼吸训练、生理周期记录、噪音检测等；特殊功能：表盘组件自定义，表盘商店支持多种风格表盘，控制手机音乐播放，蓝牙通话，体感手势、智慧碰一碰、蓝牙遥控器",
+      "sourceUrl": "https://detail.zol.com.cn/2145/2144483/param.shtml",
+      "evidenceBoundary": "Punctuation/segmentation only, preserving order and factual terms; for OPPO Watch S2 also remove one exact duplicate 羽毛球 from proposed value. Preserve rawText and existing evidence metadata verbatim."
+    },
+    {
+      "id": "vivo-watch-gt-2-esim-2025",
+      "sourceShardPath": "src/data/vivo-wearable-devices-db.json",
+      "activeAggregatePath": "src/data/devices-db.json",
+      "field": "wearableFeatures",
+      "jsonPointer": "/devices[id=vivo-watch-gt-2-esim-2025]/specs/wearableFeatures/value",
+      "operation": "insert semicolon boundaries before existing top-level section headings",
+      "before": "运动功能：专业击球运动模式、操场跑步、活动激励圆环、跑步课程、健身课程、自动识别运动；支持跑步、步行、泳池游泳、骑行、跳绳、椭圆机、划船机、羽毛球、乒乓球、网球、仰卧起坐、自由训练等100+种运动种类 健康功能：全天心率监测、 连续血氧饱和度检测、睡眠监测、压力监测、呼吸训练、生理周期记录、噪音检测等 特殊功能：表盘组件自定义，表盘商店支持多种风格表盘，控制手机音乐播放，蓝牙通话，体感手势、智慧碰一碰、蓝牙遥控器",
+      "after": "运动功能：专业击球运动模式、操场跑步、活动激励圆环、跑步课程、健身课程、自动识别运动；支持跑步、步行、泳池游泳、骑行、跳绳、椭圆机、划船机、羽毛球、乒乓球、网球、仰卧起坐、自由训练等100+种运动种类；健康功能：全天心率监测、 连续血氧饱和度检测、睡眠监测、压力监测、呼吸训练、生理周期记录、噪音检测等；特殊功能：表盘组件自定义，表盘商店支持多种风格表盘，控制手机音乐播放，蓝牙通话，体感手势、智慧碰一碰、蓝牙遥控器",
+      "sourceUrl": "https://detail.zol.com.cn/2145/2144484/param.shtml",
+      "evidenceBoundary": "Punctuation/segmentation only, preserving order and factual terms; for OPPO Watch S2 also remove one exact duplicate 羽毛球 from proposed value. Preserve rawText and existing evidence metadata verbatim."
+    },
+    {
+      "id": "vivo-watch-6-2026",
+      "sourceShardPath": "src/data/vivo-wearable-devices-db.json",
+      "activeAggregatePath": "src/data/devices-db.json",
+      "field": "wearableFeatures",
+      "jsonPointer": "/devices[id=vivo-watch-6-2026]/specs/wearableFeatures/value",
+      "operation": "insert semicolon boundaries before existing top-level section headings",
+      "before": "运动功能：慢跑热身指导/热身充分度评估，在线/离线地图轨迹导航/返航，趣味运动分享(支持AI生图)。(备注：跑步热身、运动轨迹及返航、运动分享增强为OTA版本) 健康功能：健康减脂(饮食记录及体重管理)，脉搏波心律失常分析，睡眠生命体征，健康研究：睡眠健康研究、血压健康研究、心脏健康研究、跑步能效研究，60s一键检测。(备注：饮食体重管理(吃动平衡)为OTA版本) 特殊功能：蓝牙通信，小V建议(支持外卖、快递、差旅等)，丰富车钥匙，录音机，日历，蓝河卡片，三方应用商店(新增QQ音乐) (备注：日历、录音机、小V建议、蓝河卡片为OTA版本)",
+      "after": "运动功能：慢跑热身指导/热身充分度评估，在线/离线地图轨迹导航/返航，趣味运动分享(支持AI生图)。(备注：跑步热身、运动轨迹及返航、运动分享增强为OTA版本)；健康功能：健康减脂(饮食记录及体重管理)，脉搏波心律失常分析，睡眠生命体征，健康研究：睡眠健康研究、血压健康研究、心脏健康研究、跑步能效研究，60s一键检测。(备注：饮食体重管理(吃动平衡)为OTA版本)；特殊功能：蓝牙通信，小V建议(支持外卖、快递、差旅等)，丰富车钥匙，录音机，日历，蓝河卡片，三方应用商店(新增QQ音乐) (备注：日历、录音机、小V建议、蓝河卡片为OTA版本)",
+      "sourceUrl": "https://detail.zol.com.cn/2179/2178569/param.shtml",
+      "evidenceBoundary": "Punctuation/segmentation only, preserving order and factual terms; for OPPO Watch S2 also remove one exact duplicate 羽毛球 from proposed value. Preserve rawText and existing evidence metadata verbatim."
+    },
+    {
+      "id": "vivo-watch-6-esim-2026",
+      "sourceShardPath": "src/data/vivo-wearable-devices-db.json",
+      "activeAggregatePath": "src/data/devices-db.json",
+      "field": "wearableFeatures",
+      "jsonPointer": "/devices[id=vivo-watch-6-esim-2026]/specs/wearableFeatures/value",
+      "operation": "insert semicolon boundaries before existing top-level section headings",
+      "before": "运动功能：慢跑热身指导/热身充分度评估，在线/离线地图轨迹导航/返航，趣味运动分享(支持AI生图)。(备注：跑步热身、运动轨迹及返航、运动分享增强为OTA版本) 健康功能：健康减脂(饮食记录及体重管理)，脉搏波心律失常分析，睡眠生命体征，健康研究：睡眠健康研究、血压健康研究、心脏健康研究、跑步能效研究，60s一键检测。(备注：饮食体重管理(吃动平衡)为OTA版本) 特殊功能：蓝牙通信，小V建议(支持外卖、快递、差旅等)，丰富车钥匙，录音机，日历，蓝河卡片，三方应用商店(新增QQ音乐) (备注：日历、录音机、小V建议、蓝河卡片为OTA版本)",
+      "after": "运动功能：慢跑热身指导/热身充分度评估，在线/离线地图轨迹导航/返航，趣味运动分享(支持AI生图)。(备注：跑步热身、运动轨迹及返航、运动分享增强为OTA版本)；健康功能：健康减脂(饮食记录及体重管理)，脉搏波心律失常分析，睡眠生命体征，健康研究：睡眠健康研究、血压健康研究、心脏健康研究、跑步能效研究，60s一键检测。(备注：饮食体重管理(吃动平衡)为OTA版本)；特殊功能：蓝牙通信，小V建议(支持外卖、快递、差旅等)，丰富车钥匙，录音机，日历，蓝河卡片，三方应用商店(新增QQ音乐) (备注：日历、录音机、小V建议、蓝河卡片为OTA版本)",
+      "sourceUrl": "https://detail.zol.com.cn/2179/2178570/param.shtml",
+      "evidenceBoundary": "Punctuation/segmentation only, preserving order and factual terms; for OPPO Watch S2 also remove one exact duplicate 羽毛球 from proposed value. Preserve rawText and existing evidence metadata verbatim."
+    },
+    {
+      "id": "vivo-watch-6-esim-titanium-2026",
+      "sourceShardPath": "src/data/vivo-wearable-devices-db.json",
+      "activeAggregatePath": "src/data/devices-db.json",
+      "field": "wearableFeatures",
+      "jsonPointer": "/devices[id=vivo-watch-6-esim-titanium-2026]/specs/wearableFeatures/value",
+      "operation": "insert semicolon boundaries before existing top-level section headings",
+      "before": "运动功能：慢跑热身指导/热身充分度评估，在线/离线地图轨迹导航/返航，趣味运动分享(支持AI生图)。(备注：跑步热身、运动轨迹及返航、运动分享增强为OTA版本) 健康功能：健康减脂(饮食记录及体重管理)，脉搏波心律失常分析，睡眠生命体征，健康研究：睡眠健康研究、血压健康研究、心脏健康研究、跑步能效研究，60s一键检测。(备注：饮食体重管理(吃动平衡)为OTA版本) 特殊功能：蓝牙通信，小V建议(支持外卖、快递、差旅等)，丰富车钥匙，录音机，日历，蓝河卡片，三方应用商店(新增QQ音乐) (备注：日历、录音机、小V建议、蓝河卡片为OTA版本)",
+      "after": "运动功能：慢跑热身指导/热身充分度评估，在线/离线地图轨迹导航/返航，趣味运动分享(支持AI生图)。(备注：跑步热身、运动轨迹及返航、运动分享增强为OTA版本)；健康功能：健康减脂(饮食记录及体重管理)，脉搏波心律失常分析，睡眠生命体征，健康研究：睡眠健康研究、血压健康研究、心脏健康研究、跑步能效研究，60s一键检测。(备注：饮食体重管理(吃动平衡)为OTA版本)；特殊功能：蓝牙通信，小V建议(支持外卖、快递、差旅等)，丰富车钥匙，录音机，日历，蓝河卡片，三方应用商店(新增QQ音乐) (备注：日历、录音机、小V建议、蓝河卡片为OTA版本)",
+      "sourceUrl": "https://detail.zol.com.cn/2179/2178571/param.shtml",
+      "evidenceBoundary": "Punctuation/segmentation only, preserving order and factual terms; for OPPO Watch S2 also remove one exact duplicate 羽毛球 from proposed value. Preserve rawText and existing evidence metadata verbatim."
+    },
+    {
+      "id": "xiaomi-mix-fold-4-2024",
+      "sourceShardPath": "src/data/xiaomi-history-batch4-devices-db.json",
+      "activeAggregatePath": "src/data/devices-db.json",
+      "field": "videoRecording",
+      "jsonPointer": "/devices[id=xiaomi-mix-fold-4-2024]/specs/videoRecording/value",
+      "operation": "formatting only: mark existing camera/mode headings as boundaries",
+      "before": "后置视频拍摄：录像后置视频主摄 8K视频拍摄 24fps 4K视频拍摄 24/30/60fps 1080P视频拍摄 30/60fps 720P视频拍摄 30fps 录像后置视频超广角 4K视频拍摄 24/30fps 1080P视频拍摄30/60fps 720P视频拍摄30fps 录像后置视频长焦 4K视频拍摄 24/30/60fps 1080P视频拍摄 30/60fps 720P视频拍摄 30fps 录像后置视频超长焦 1080P视频拍摄 30fps 720P视频拍摄 30fps 慢动作后置视频主摄 1080P视频拍摄 120/240/960fps 720P视频拍摄 120/240/480/960/1920fps 慢动作后置视频超广角 720P视频拍摄 120fps 慢动作后置视频长焦 1080P视频拍摄 120fps/240fps/960fps 720P视频拍摄 120fps/240fps/960fps；前置视频拍摄：前置视频拍摄帧率 720P 视频拍摄 30fps 1080P 视频拍摄 30fps/60fps",
+      "after": "后置视频拍摄：；录像后置视频主摄： 8K视频拍摄 24fps 4K视频拍摄 24/30/60fps 1080P视频拍摄 30/60fps 720P视频拍摄 30fps；录像后置视频超广角： 4K视频拍摄 24/30fps 1080P视频拍摄30/60fps 720P视频拍摄30fps；录像后置视频长焦： 4K视频拍摄 24/30/60fps 1080P视频拍摄 30/60fps 720P视频拍摄 30fps；录像后置视频超长焦： 1080P视频拍摄 30fps 720P视频拍摄 30fps；慢动作后置视频主摄： 1080P视频拍摄 120/240/960fps 720P视频拍摄 120/240/480/960/1920fps；慢动作后置视频超广角： 720P视频拍摄 120fps；慢动作后置视频长焦： 1080P视频拍摄 120fps/240fps/960fps 720P视频拍摄 120fps/240fps/960fps；前置视频拍摄：前置视频拍摄帧率 720P 视频拍摄 30fps 1080P 视频拍摄 30fps/60fps",
+      "sourceUrl": "https://detail.zol.com.cn/series/57/34645/param_10890027_0_1.html",
+      "evidenceBoundary": "Punctuation/segmentation only, preserving order and factual terms; for OPPO Watch S2 also remove one exact duplicate 羽毛球 from proposed value. Preserve rawText and existing evidence metadata verbatim."
+    },
+    {
+      "id": "xiaomi-mix-flip-2024",
+      "sourceShardPath": "src/data/xiaomi-history-batch4-devices-db.json",
+      "activeAggregatePath": "src/data/devices-db.json",
+      "field": "videoRecording",
+      "jsonPointer": "/devices[id=xiaomi-mix-flip-2024]/specs/videoRecording/value",
+      "operation": "insert semicolon boundaries before existing top-level camera/mode/resolution headings",
+      "before": "后置视频拍摄：录像后置主摄： 8K视频拍摄：24fps 4K视频拍摄：24/30/60fps 1080P视频拍摄：30/60fps 720P视频拍摄：30fps 录像后置长焦镜头： 4K视频拍摄：24/30/60fps 1080P视频拍摄：30/60fps 720P视频拍摄：30fps 延时摄影后置镜头： 4K视频拍摄：30fps 1080P视频拍摄：30fps 720P视频拍摄：30fps 慢动作后置主摄： 1080P慢动作视频拍摄：120/240/960fps 720P慢动作视频拍摄：120/240/480/960/1920fps 慢动作后置长焦镜头： 1080P慢动作视频拍摄：120/240/960fps 720P慢动作视频拍摄：120/240/960fps；前置视频拍摄：录像前置摄像头 4K视频拍摄：30/60fps 1080P视频拍摄：30/60fps 720P视频拍摄：30fps",
+      "after": "后置视频拍摄：；录像后置主摄：；8K视频拍摄：24fps；4K视频拍摄：24/30/60fps；1080P视频拍摄：30/60fps；720P视频拍摄：30fps；录像后置长焦镜头：；4K视频拍摄：24/30/60fps；1080P视频拍摄：30/60fps；720P视频拍摄：30fps；延时摄影后置镜头：；4K视频拍摄：30fps；1080P视频拍摄：30fps；720P视频拍摄：30fps；慢动作后置主摄：；1080P慢动作视频拍摄：120/240/960fps；720P慢动作视频拍摄：120/240/480/960/1920fps；慢动作后置长焦镜头：；1080P慢动作视频拍摄：120/240/960fps；720P慢动作视频拍摄：120/240/960fps；前置视频拍摄：录像前置摄像头；4K视频拍摄：30/60fps；1080P视频拍摄：30/60fps；720P视频拍摄：30fps",
+      "sourceUrl": "https://detail.zol.com.cn/series/57/34645/param_10867279_0_1.html",
+      "evidenceBoundary": "Punctuation/segmentation only, preserving order and factual terms; for OPPO Watch S2 also remove one exact duplicate 羽毛球 from proposed value. Preserve rawText and existing evidence metadata verbatim."
+    },
+    {
+      "id": "xiaomi-17-2025",
+      "sourceShardPath": "src/data/xiaomi-devices-db.json",
+      "activeAggregatePath": "src/data/devices-db.json",
+      "field": "videoRecording",
+      "jsonPointer": "/devices[id=xiaomi-17-2025]/specs/videoRecording/value",
+      "operation": "insert semicolon boundaries before existing top-level camera/mode/resolution headings",
+      "before": "后置视频拍摄：8K 视频拍摄：30fps 4K 视频拍摄：30 / 60fps 1080P 视频拍摄：30 / 60fps 720P 视频拍摄：30fps 慢动作视频拍摄：720P 120fps / 240fps / 480fps / 960fps / 1920fps 慢动作视频拍摄： 1080P 120fps / 240fps / 960fps；前置视频拍摄：4K 视频拍摄：30/60fps 1080P 视频拍摄：30/60fps 720P 视频拍摄：30fps",
+      "after": "后置视频拍摄：；8K 视频拍摄：30fps；4K 视频拍摄：30 / 60fps；1080P 视频拍摄：30 / 60fps；720P 视频拍摄：30fps 慢动作视频拍摄：720P 120fps / 240fps / 480fps / 960fps / 1920fps 慢动作视频拍摄： 1080P 120fps / 240fps / 960fps；前置视频拍摄：；4K 视频拍摄：30/60fps；1080P 视频拍摄：30/60fps；720P 视频拍摄：30fps",
+      "sourceUrl": "https://detail.zol.com.cn/2143/2142373/param.shtml",
+      "evidenceBoundary": "Punctuation/segmentation only, preserving order and factual terms; for OPPO Watch S2 also remove one exact duplicate 羽毛球 from proposed value. Preserve rawText and existing evidence metadata verbatim."
+    },
+    {
+      "id": "xiaomi-17-pro-2025",
+      "sourceShardPath": "src/data/xiaomi-devices-db.json",
+      "activeAggregatePath": "src/data/devices-db.json",
+      "field": "videoRecording",
+      "jsonPointer": "/devices[id=xiaomi-17-pro-2025]/specs/videoRecording/value",
+      "operation": "insert semicolon boundaries before existing top-level camera/mode/resolution headings",
+      "before": "后置视频拍摄：8K视频拍摄：30fps 4K视频拍摄：30/60/120fps 1080P视频拍摄：30/60fps 720P视频拍摄：30fps 慢动作视频拍摄：720P 120fps/240fps/480fps/960fps/1920fps 慢动作视频拍摄：1080P 120fps/240fps/960fps；前置视频拍摄：4K视频拍摄：30/60fps 1080P视频拍摄：30/60fps 720P视频拍摄：30fps",
+      "after": "后置视频拍摄：；8K视频拍摄：30fps；4K视频拍摄：30/60/120fps；1080P视频拍摄：30/60fps；720P视频拍摄：30fps 慢动作视频拍摄：720P 120fps/240fps/480fps/960fps/1920fps 慢动作视频拍摄：1080P 120fps/240fps/960fps；前置视频拍摄：；4K视频拍摄：30/60fps；1080P视频拍摄：30/60fps；720P视频拍摄：30fps",
+      "sourceUrl": "https://detail.zol.com.cn/series/57/34645/param_10919508_0_1.html",
+      "evidenceBoundary": "Punctuation/segmentation only, preserving order and factual terms; for OPPO Watch S2 also remove one exact duplicate 羽毛球 from proposed value. Preserve rawText and existing evidence metadata verbatim."
+    },
+    {
+      "id": "xiaomi-17-pro-max-2025",
+      "sourceShardPath": "src/data/xiaomi-devices-db.json",
+      "activeAggregatePath": "src/data/devices-db.json",
+      "field": "videoRecording",
+      "jsonPointer": "/devices[id=xiaomi-17-pro-max-2025]/specs/videoRecording/value",
+      "operation": "insert semicolon boundaries before existing top-level camera/mode/resolution headings",
+      "before": "后置视频拍摄：8K视频拍摄：30fps 4K视频拍摄：30/60/120fps 1080P视频拍摄：30/60fps 720P视频拍摄：30fps 慢动作视频拍摄：720P 120fps/240fps/480fps/960fps/1920fps 慢动作视频拍摄：1080P 120fps/240fps/960fps；前置视频拍摄：4K视频拍摄：30/60fps 1080P视频拍摄：30/60fps 720P视频拍摄：30fps",
+      "after": "后置视频拍摄：；8K视频拍摄：30fps；4K视频拍摄：30/60/120fps；1080P视频拍摄：30/60fps；720P视频拍摄：30fps 慢动作视频拍摄：720P 120fps/240fps/480fps/960fps/1920fps 慢动作视频拍摄：1080P 120fps/240fps/960fps；前置视频拍摄：；4K视频拍摄：30/60fps；1080P视频拍摄：30/60fps；720P视频拍摄：30fps",
+      "sourceUrl": "https://detail.zol.com.cn/series/57/34645/param_10919509_0_1.html",
+      "evidenceBoundary": "Punctuation/segmentation only, preserving order and factual terms; for OPPO Watch S2 also remove one exact duplicate 羽毛球 from proposed value. Preserve rawText and existing evidence metadata verbatim."
+    },
+    {
+      "id": "redmi-k70-ultra-2024",
+      "sourceShardPath": "src/data/xiaomi-phone-expansion-devices-db.json",
+      "activeAggregatePath": "src/data/devices-db.json",
+      "field": "videoRecording",
+      "jsonPointer": "/devices[id=redmi-k70-ultra-2024]/specs/videoRecording/value",
+      "operation": "insert semicolon boundaries before existing top-level camera/mode/resolution headings",
+      "before": "后置视频拍摄：8K 视频拍摄:24/30FPS4K 视频拍摄:24/30/60FPS1080p 视频拍摄:30/60FPS1080p 慢动作视频拍摄:120FPS/240FPS/960FPS 720p 视频拍摄:30FPS 720p 慢动作视频拍摄:120FPS/240FPS/960FPS；前置视频拍摄：1080p 视频拍摄:30FPS720p 视频拍摄:30FPS720p 慢动作视频拍摄:120FPS",
+      "after": "后置视频拍摄：；8K 视频拍摄:24/30FPS；4K 视频拍摄:24/30/60FPS；1080p 视频拍摄:30/60FPS；1080p 慢动作视频拍摄:120FPS/240FPS/960FPS；720p 视频拍摄:30FPS；720p 慢动作视频拍摄:120FPS/240FPS/960FPS；前置视频拍摄：；1080p 视频拍摄:30FPS；720p 视频拍摄:30FPS；720p 慢动作视频拍摄:120FPS",
+      "sourceUrl": "https://detail.zol.com.cn/series/57/55731/param_10885087_0_1.html",
+      "evidenceBoundary": "Punctuation/segmentation only, preserving order and factual terms; for OPPO Watch S2 also remove one exact duplicate 羽毛球 from proposed value. Preserve rawText and existing evidence metadata verbatim."
+    },
+    {
+      "id": "redmi-k90-2025",
+      "sourceShardPath": "src/data/xiaomi-phone-expansion-devices-db.json",
+      "activeAggregatePath": "src/data/devices-db.json",
+      "field": "videoRecording",
+      "jsonPointer": "/devices[id=redmi-k90-2025]/specs/videoRecording/value",
+      "operation": "insert semicolon boundaries before existing top-level camera/mode/resolution headings",
+      "before": "后置视频拍摄：8K 视频拍摄：30FPS 4K 视频拍摄：30/60FPS 1080p 视频拍摄：30/60FPS 1080p 慢动作视频拍摄：120FPS/240FPS/960FPS 720p 视频拍摄：30FPS 720p 慢动作视频拍摄：120FPS/240FPS/960FPS；前置视频拍摄：1080p 视频拍摄：30/60FPS 720p 视频拍摄：30FPS 720p 慢动作视频拍摄：120FPS",
+      "after": "后置视频拍摄：；8K 视频拍摄：30FPS；4K 视频拍摄：30/60FPS；1080p 视频拍摄：30/60FPS；1080p 慢动作视频拍摄：120FPS/240FPS/960FPS；720p 视频拍摄：30FPS；720p 慢动作视频拍摄：120FPS/240FPS/960FPS；前置视频拍摄：；1080p 视频拍摄：30/60FPS；720p 视频拍摄：30FPS；720p 慢动作视频拍摄：120FPS",
+      "sourceUrl": "https://detail.zol.com.cn/series/57/55731/param_10920394_0_1.html",
+      "evidenceBoundary": "Punctuation/segmentation only, preserving order and factual terms; for OPPO Watch S2 also remove one exact duplicate 羽毛球 from proposed value. Preserve rawText and existing evidence metadata verbatim."
+    },
+    {
+      "id": "redmi-k90-pro-max-2025",
+      "sourceShardPath": "src/data/xiaomi-phone-expansion-devices-db.json",
+      "activeAggregatePath": "src/data/devices-db.json",
+      "field": "videoRecording",
+      "jsonPointer": "/devices[id=redmi-k90-pro-max-2025]/specs/videoRecording/value",
+      "operation": "insert semicolon boundaries before existing top-level camera/mode/resolution headings",
+      "before": "后置视频拍摄：8K 视频拍摄：30fps 4K 视频拍摄：30 / 60fps 1080P 视频拍摄：30 / 60fps 720P 视频拍摄：30fps,720P慢动作：120/240/480/960/1920fps 1080P慢动作：120/240/960fps；前置视频拍摄：4K 视频拍摄：30fps 1080P 视频拍摄：30 / 60fps 720P 视频拍摄：30fps 720P 慢动作：120fps",
+      "after": "后置视频拍摄：；8K 视频拍摄：30fps；4K 视频拍摄：30 / 60fps；1080P 视频拍摄：30 / 60fps；720P 视频拍摄：30fps,720P慢动作：120/240/480/960/1920fps 1080P慢动作：120/240/960fps；前置视频拍摄：；4K 视频拍摄：30fps；1080P 视频拍摄：30 / 60fps；720P 视频拍摄：30fps 720P 慢动作：120fps",
+      "sourceUrl": "https://detail.zol.com.cn/series/57/55731/param_10920395_0_1.html",
+      "evidenceBoundary": "Punctuation/segmentation only, preserving order and factual terms; for OPPO Watch S2 also remove one exact duplicate 羽毛球 from proposed value. Preserve rawText and existing evidence metadata verbatim."
+    },
+    {
+      "id": "redmi-turbo-5-2026",
+      "sourceShardPath": "src/data/xiaomi-phone-expansion-devices-db.json",
+      "activeAggregatePath": "src/data/devices-db.json",
+      "field": "videoRecording",
+      "jsonPointer": "/devices[id=redmi-turbo-5-2026]/specs/videoRecording/value",
+      "operation": "insert semicolon boundaries before existing top-level camera/mode/resolution headings",
+      "before": "后置视频拍摄：4K 视频拍摄：30fps / 60fps 1080P 视频拍摄：30fps / 60fps 720P 视频拍摄：30fps,慢动作视频拍摄：720P 120fps / 240fps / 960fps 慢动作视频拍摄：1080P 120fps / 240fps / 960fps；前置视频拍摄：720p 视频拍摄：30fps,1080p 视频拍摄： 30/60fps,720p 慢动作视频拍摄：120fps",
+      "after": "后置视频拍摄：；4K 视频拍摄：30fps / 60fps；1080P 视频拍摄：30fps / 60fps；720P 视频拍摄：30fps,慢动作视频拍摄：720P 120fps / 240fps / 960fps 慢动作视频拍摄：1080P 120fps / 240fps / 960fps；前置视频拍摄：；720p 视频拍摄：30fps,；1080p 视频拍摄： 30/60fps,；720p 慢动作视频拍摄：120fps",
+      "sourceUrl": "https://detail.zol.com.cn/series/57/55731/param_10923374_0_1.html",
+      "evidenceBoundary": "Punctuation/segmentation only, preserving order and factual terms; for OPPO Watch S2 also remove one exact duplicate 羽毛球 from proposed value. Preserve rawText and existing evidence metadata verbatim."
+    },
+    {
+      "id": "redmi-turbo-5-max-2026",
+      "sourceShardPath": "src/data/xiaomi-phone-expansion-devices-db.json",
+      "activeAggregatePath": "src/data/devices-db.json",
+      "field": "videoRecording",
+      "jsonPointer": "/devices[id=redmi-turbo-5-max-2026]/specs/videoRecording/value",
+      "operation": "insert semicolon boundaries before existing top-level camera/mode/resolution headings",
+      "before": "后置视频拍摄：4K 视频拍摄：30 / 60fps 1080P 视频拍摄：30 / 60fps 720P 视频拍摄：30fps慢动作视频拍摄：720P 120fps / 240fps / 960fps 慢动作视频拍摄：1080P 120fps / 240fps / 960fp；前置视频拍摄：1080P 视频拍摄：30/60FPS 720P 视频拍摄：30FPS 720P 慢动作视频拍摄：120FPS",
+      "after": "后置视频拍摄：；4K 视频拍摄：30 / 60fps；1080P 视频拍摄：30 / 60fps；720P 视频拍摄：30fps慢动作视频拍摄：720P 120fps / 240fps / 960fps 慢动作视频拍摄：1080P 120fps / 240fps / 960fp；前置视频拍摄：；1080P 视频拍摄：30/60FPS；720P 视频拍摄：30FPS；720P 慢动作视频拍摄：120FPS",
+      "sourceUrl": "https://detail.zol.com.cn/series/57/55731/param_10923304_0_1.html",
+      "evidenceBoundary": "Punctuation/segmentation only, preserving order and factual terms; for OPPO Watch S2 also remove one exact duplicate 羽毛球 from proposed value. Preserve rawText and existing evidence metadata verbatim."
+    }
+  ],
+  "notes": "All operations are proposals only. Editorial edits preserve factual wording and raw provenance. Capability additions are source-backed, variant-specific fields. No app or layout changes.",
+  "datasetReviewSummary": {
+    "activeRecords": 991,
+    "sourceShardRecords": 991,
+    "sourceShardCount": 54,
+    "modelGroups": 55,
+    "functionalVariantGroupsReviewed": 40,
+    "repeatedClauseCandidatesReviewed": 41,
+    "normalizedSameRecordFieldPairs": 88,
+    "unambiguousExactDuplicateEditorialCorrection": [
+      "oppo-watch-s2-2026.specs.wearableFeatures: remove one duplicate 羽毛球 from value only; preserve rawText"
+    ],
+    "safeVariantMergeOrDeletionRecommendations": 0,
+    "unresolvedCapabilityGaps": [
+      "huawei-band-7-nfc-2022.specs.hasNFC",
+      "xiaomi-watch-s3-esim-2023.specs.cellular",
+      "samsung-galaxy-watch-active2-40-lte-2019.specs.cellular"
+    ]
+  },
+  "officialSourceArchive": {
+    "captureRepresentation": "Exact retrieved official-source text excerpts, not raw HTML/WARC; SHA-256 is over the exact UTF-8 bytes of each source-evidence file.",
+    "fetchedAt": "2026-10-21T01:15:59.000Z",
+    "files": {
+      "huawei-band-7-nfc-2022": {
+        "path": "source-evidence/huawei-band-7-nfc.txt",
+        "sha256": "367b395bf2f320f3447d7fbcb277e59660ec27c56276cf5ad33a2be7abdbb2a5"
+      },
+      "xiaomi-watch-s3-esim-2023": {
+        "path": "source-evidence/xiaomi-watch-s3-esim.txt",
+        "sha256": "852cabc139535a22fbbcd457320d243161ae3447f309e694ab500d0bcd82c64d"
+      },
+      "samsung-galaxy-watch-active2-40-lte-2019": {
+        "path": "source-evidence/samsung-active2-40-lte.txt",
+        "sha256": "06f2ed60261fae5fea0a784b5e56c555419ef51bca52a4271ab5edfcf4d5688b"
+      }
+    }
+  }
+}

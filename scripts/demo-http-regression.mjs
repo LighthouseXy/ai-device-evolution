@@ -16,11 +16,13 @@ try {
   assert.ok(ready, "demo server readiness: " + logs);
   for (const [route, text] of [
     ["/", "合成"], ["/devices", "Example"], ["/devices/example-phone-3", "Example Phone 3"],
-    ["/compare", "Example"], ["/compare?mode=cross", "跨品牌"],
-    ["/trends", "Example"], ["/advisor", "预算"],
+    ["/compare", "Example"], ["/compare?mode=cross", "自选机型"],
+    ["/compare?mode=cross&start=1", "选择第二台"],
+    ["/trends", "Example"], ["/advisor", "正在读取顾问需求"],
   ]) {
     const response = await fetch(origin + route); assert.equal(response.status, 200, route);
     const html = await response.text(); assert.ok(html.includes(text), `${route}: expected page content`);
+    assert.ok(!html.includes("/studio/duo.webp"), `${route}: fictional devices use local placeholders`);
     assert.ok(!/<(?:img|link)[^>]+(?:src|href)=["']https?:\/\//i.test(html), `${route}: no remote images or fonts`);
   }
   const response = await fetch(`${origin}/api/device-advisor`, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ budget: 5000, category: "phone", performancePreference: "balanced", useCases: ["Demo"], intent: "Demo", replacementIntent: "first_device", maxResults: 3 }) });

@@ -16,25 +16,13 @@ function parseArgs(argv) {
     else throw new Error(`Unknown argument: ${arg}`);
   }
 
-  if (!new Set(["offline", "openai"]).has(options.provider)) {
-    throw new Error("--provider must be offline or openai");
-  }
+  if (options.provider !== "offline") throw new Error("/api/ai-analysis is rules-only; use --provider=offline");
   if (!Number.isInteger(options.runs) || options.runs < 1) {
     throw new Error("--runs must be a positive integer");
   }
   return options;
 }
 
-function loadLocalEnv() {
-  const envPath = path.join(projectRoot, ".env.local");
-  if (!fs.existsSync(envPath)) return;
-
-  for (const line of fs.readFileSync(envPath, "utf8").split(/\r?\n/)) {
-    const match = line.match(/^\s*([A-Za-z_][A-Za-z0-9_]*)\s*=\s*(.*)\s*$/);
-    if (!match || match[1].startsWith("#") || process.env[match[1]] !== undefined) continue;
-    process.env[match[1]] = match[2].replace(/^(["'])(.*)\1$/, "$2");
-  }
-}
 
 function changedFields(previousDevice, latestDevice) {
   const fields = [
@@ -96,12 +84,6 @@ function validateOutput(output, expectedSource) {
 
 async function main() {
   const options = parseArgs(process.argv.slice(2));
-  loadLocalEnv();
-  if (options.provider === "offline") delete process.env.OPENAI_API_KEY;
-  if (options.provider === "openai" && !process.env.OPENAI_API_KEY) {
-    throw new Error("OPENAI_API_KEY is required for --provider=openai");
-  }
-
   const { POST } = loadTsModule("./src/app/api/ai-analysis/route.ts");
   const { getDevicesBySeriesFlat } = loadTsModule("./src/lib/devices-db.ts");
   const fixtures = [
@@ -118,11 +100,11 @@ async function main() {
         new Request(routeUrl, {
           method: "POST",
           headers: { "Content-Type": "application/json" },
-          body: JSON.stringify(fixture.input),
+          body: JSON.stringify({ analysisType: fixture.input.analysisType, devices: fixture.input.devices.map(({ id }) => ({ id })) }),
         }),
       );
       const output = await response.json();
-      const issues = response.ok ? validateOutput(output, options.provider === "offline" ? "rules" : "ai") : [
+      const issues = response.ok ? validateOutput(output, "rules") : [
         `http_${response.status}`,
       ];
       results.push({
@@ -140,7 +122,7 @@ async function main() {
   const report = {
     generatedAt: new Date().toISOString(),
     provider: options.provider,
-    model: options.provider === "openai" ? process.env.OPENAI_MODEL || "gpt-4.1-mini" : null,
+    model: null,
     summary: {
       total: results.length,
       passed: results.filter((result) => result.issues.length === 0).length,

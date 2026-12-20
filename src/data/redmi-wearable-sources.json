@@ -164,7 +164,8 @@
         "https://www.ithome.com/0/583/464.htm",
         "https://detail.zol.com.cn/GPSwatch/index1392423.shtml",
         "https://www.mi.com/redmiwatch2",
-        "https://cdn.cnbj1.fds.api.mi-img.com/mi.com-assets/shop/pro/js/product/redmiwatch2/index.a194de65.js"
+        "https://cdn.cnbj1.fds.api.mi-img.com/mi.com-assets/shop/pro/js/product/redmiwatch2/index.a194de65.js",
+        "https://www.mi.com/redmiwatch2/specs"
       ],
       "fieldGaps": [],
       "notes": "尺寸、网络、材质版本条件保留；健康记录不用于医疗诊断。首发价、当前价、二手价无明确对应证据时留空。",
@@ -181,7 +182,17 @@
         },
         "licenseStatus": "unknown"
       },
-      "category": "watch"
+      "category": "watch",
+      "colorLabelReview": {
+        "modelId": "redmi-watch-2-2021",
+        "aliases": {
+          "水墨蓝": "深空蓝"
+        },
+        "sourceUrl": "https://www.mi.com/redmiwatch2",
+        "note": "官方CN标准机颜色标签深空蓝；旧ZOL称水墨蓝作为别名保留。非台湾Watch2 Lite，不据此更换像素。",
+        "summaryFile": "docs/research/image211-20261020/color-label-source-summaries.json",
+        "summarySha256": "350fa7a78e3f9972d47671c25e4134038b9ff21da178aae31f70321317efbb60"
+      }
     },
     {
       "id": "redmi-watch-3-2022",

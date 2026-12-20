@@ -1,6 +1,127 @@
 import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+import { applyReviewedOppoImageRegion } from "./oppo-region-review.mjs";
+import { createHash } from "node:crypto";
 import { plainText, zolRows } from "./zol-device.mjs";
 import { readOppoShopData } from "./android-official-specs.mjs";
+
+// 地区复核只更新已存在的同一资产，不导入候选或更改使用许可。
+export function applyReviewedImageRegion(image, modelId, color, reviews) {
+  if (!image) return image;
+  const proof = reviews.find(row => row.modelId === modelId && row.color === color
+    && row.imageUrl === image.url && row.modelName === image.modelName
+    && row.sourceUrl === image.sourceUrl && row.sourceSnapshotHash === image.sourceSnapshotHash);
+  if (!proof) return image;
+  assert.equal(proof.market, "cn");
+  if (proof.proofType === "oppo_cn_reviewed_asset") {
+    return applyReviewedOppoImageRegion(image, modelId, color, [proof.proposal], file => readFileSync(file, "utf8"));
+  } else if (proof.proofType === "honor_cn_shop_sku") {
+    assert.match(proof.sourceUrl, /^https:\/\/www\.honor\.com\/cn\/shop\/product\/\d+\.html/);
+    assert.match(proof.sku, /^\d{10,}$/);
+    assert.ok(proof.siteCodeEvidence.some(anchor => /mallCountry\s*=\s*['"]CN['"]/.test(anchor)));
+  } else if (proof.proofType === "huawei_cn_specs_named_asset") {
+    assert.match(proof.sourceUrl, /^https:\/\/consumer\.huawei\.com\/cn\/(?:phones|tablets)\/[\w-]+\/specs\/$/);
+    assert.ok(proof.sourceModelAnchor?.startsWith("<title>"));
+    assert.ok(proof.siteCodeEvidence.some(anchor => /countryCode.*CN|siteCode.*cn/.test(anchor)));
+  } else if (proof.proofType === "apple_cn_selection_sku") {
+    assert.match(proof.sourceUrl, /^https:\/\/www\.apple\.com\.cn\/shop\/buy-iphone\/[^/]+$/);
+    assert.match(proof.sku, /CH\/A$/);
+    assert.ok(proof.skus?.length && proof.skus.every(sku => /CH\/A$/.test(sku)));
+    assert.ok(proof.siteCodeEvidence.includes('"locale":"zh_CN"'));
+  } else if (proof.proofType === "vivo_cn_runtime_region_named_asset") {
+    assert.match(proof.sourceUrl, /^https:\/\/(?:www|m)\.vivo\.com\.cn\/vivo\/param\/[\w-]+$/);
+    assert.equal(proof.originalImageSourceSnapshotHash, image.sourceSnapshotHash);
+    assert.match(proof.proofSourceSnapshotHash, /^[a-f0-9]{64}$/);
+    assert.equal(proof.proofSourceUrl, proof.sourceUrl);
+    assert.equal(proof.proofSnapshotFile, `docs/research/vivo-region-66-20261019/evidence/${proof.proofSourceSnapshotHash}.html`);
+    assert.deepEqual(proof.regionCodes, ["cn"]);
+  } else {
+    assert.ok(["samsung_selected_cn_sku", "samsung_cn_buying_options", "samsung_cn_watch_sku"].includes(proof.proofType));
+    assert.match(proof.sku, /(?:CHC|CHN)$/i);
+  }
+  assert.ok(proof.siteCodeEvidence.length);
+  assert.notEqual(image.region, "global", "已标全球版的资产不能静默升级地区");
+  return { ...image, region: "cn", ...(proof.proofType === "vivo_cn_runtime_region_named_asset" ? {
+    regionEvidence: { sourceUrl: proof.proofSourceUrl, sourceSnapshotHash: proof.proofSourceSnapshotHash, proofType: proof.proofType }
+  } : {}) };
+}
+
+// 新地区证据可来自后续快照，原图来源哈希始终独立保留。
+export function readReviewedVivoImageRegion(html, device, proof) {
+  assert.equal(proof.proofType, "vivo_cn_runtime_region_named_asset");
+  assert.equal(createHash("sha256").update(html).digest("hex"), proof.proofSourceSnapshotHash);
+  assert.equal(device.id, proof.modelId);
+  assert.equal(device.modelName, proof.modelName);
+  const title = plainText(html.match(/<title\b[^>]*>([\s\S]*?)<\/title>/i)?.[1] ?? "");
+  assert.equal(title, plainText(proof.pageTitle));
+  const compact = value => value.replace(/\s+/g, "").toLowerCase();
+  assert.equal(compact(title.replace(/\s*-\s*vivo智能手机官方网站\s*$/, "").replace(/\s*平板电脑\s*$/, "")), compact(device.modelName));
+  const raw = html.match(/<script\b[^>]*\bid="__NUXT_DATA__"[^>]*>([\s\S]*?)<\/script>/)?.[1];
+  assert.ok(raw, "需原生Nuxt JSON地区配置");
+  const data = JSON.parse(raw);
+  assert.ok(Array.isArray(data));
+  const codes = [...new Set(data.filter(value => value && !Array.isArray(value) && typeof value === "object" && Object.hasOwn(value, "regionCode"))
+    .map(value => { assert.ok(Number.isInteger(value.regionCode) && value.regionCode >= 0); return data[value.regionCode]; }))];
+  assert.deepEqual(codes, ["cn"]);
+  assert.deepEqual(proof.regionCodes, codes);
+  assert.ok(proof.exactAssetColorTags.length);
+  for (const tag of proof.exactAssetColorTags) {
+    assert.ok(html.includes(tag) && /^<img\b[^>]*>$/.test(tag));
+    assert.equal(attribute(tag, "src"), proof.imageUrl);
+    assert.equal(compact(attribute(tag, "alt") ?? ""), compact(`vivo (${proof.color})`));
+  }
+  return "cn";
+}
+
+// 只纠正同一资产；地区登记需额外的中国源页证据，使用许可保持不变。
+export function applyExistingImageViewReview(image, modelId, color, reviews) {
+  if (!image) return image;
+  const review = reviews.find(row => row.modelId === modelId && row.color === color
+    && row.modelName === image.modelName && row.imageUrl === image.url
+    && row.sourceUrl === image.sourceUrl && row.sourceSnapshotHash === image.sourceSnapshotHash);
+  if (!review) return image;
+  assert.ok(["front", "back", "top", "side", "detail"].includes(review.viewScope));
+  assert.equal(review.completeDevice, review.viewScope !== "detail");
+  if (review.metadataOnly) {
+    if (review.pixelEvidence) {
+      assert.match(review.imageSHA256, /^[a-f0-9]{64}$/);
+      assert.ok(typeof review.visualView === "string" && review.visualView);
+      assert.match(review.libraryFileId, /^libfile_/);
+    }
+    if (review.regionVerified) {
+      assert.equal(review.regionVerified, "cn");
+      assert.match(review.sourcePageUrl, /^https:\/\/consumer\.huawei\.com\/cn\//);
+      assert.equal(review.sourcePageUrl, image.sourceUrl);
+      assert.match(review.sourcePageSha256, /^[a-f0-9]{64}$/);
+    }
+    return { ...image, viewScope: review.viewScope, ...(review.pixelEvidence ? { viewEvidence: {
+      imageSha256: review.imageSHA256, visualView: review.visualView, libraryFileId: review.libraryFileId,
+      ...(typeof review.unoccluded === "boolean" ? { unoccluded: review.unoccluded } : {})
+    } } : {}), ...(review.regionVerified ? { region: review.regionVerified } : {}) };
+  }
+  return { ...image, viewScope: review.viewScope, sourceName: "中关村在线",
+    alt: `${image.modelName} ${color} ${review.viewScope === "detail" ? "局部特写，非完整机身" : review.viewScope === "back" ? "背面" : "正面"}`,
+    note: review.note };
+}
+
+export function readReviewedOppoWatchPalette(html, review) {
+  assert.equal(review.reader, "oppo_watch_mini_sku_matrix");
+  assert.equal(review.targetId, "oppo-watch-x3-mini-bluetooth-2026");
+  assert.equal(review.sourceUrl, "https://www.opposhop.cn/cn/web/products/39844.html");
+  const data = readOppoShopData(html);
+  assert.equal(data.goodsSpuName, "OPPO Watch X3 Mini");
+  assert.equal(String(data.goodsSkuId), "39844");
+  assert.match(data.name, /星光银.*蓝牙版/);
+  const rows = data.attributes.skuItems;
+  const bluetooth = rows.filter(row => row.key2 === "蓝牙版");
+  assert.deepEqual(bluetooth.map(row => [row.key1, row.skuId]), [["星光银", "39844"]]);
+  for (const [color, sku] of [["高光金", "39841"], ["摩卡棕", "39843"]]) {
+    assert.ok(rows.some(row => row.key1 === color && row.key2 === "eSIM版" && row.skuId === sku));
+  }
+  assert.deepEqual(review.allowedColors, ["星光银"]);
+  assert.equal(review.rawText, JSON.stringify(bluetooth));
+  return review.allowedColors;
+}
 
 const reviewedSamsungS23PlusPurpleUrl = "https://api.samsungmobilepress.com/api/v1/file/DF891757399C82C9CC0CF9B98EE9BC9568F416604A3E3FD5CB9DEC9FDC9A259300B89890B5EBC8AFA6AD9D58BED873F844CF4EA43F672EDAD3EF15678CBC48110485B4392DCD52BD17F92086A29B77A1205A62AE020640D1AFBC86F9B3CB91984BF2390CD43F9288B9ECDDD46777DA46A559FECD7A176DFC6655AD63B6662FFC";
 
@@ -139,6 +260,17 @@ export function readReviewedProductImage(html, device, candidate, css) {
     assert.equal(candidate.colorScope, "all_colors");
   }
   const tag = candidate.anchor.match(/^<(?:img|source)\b[^>]*>$/)?.[0];
+  if (candidate.separateView) {
+    assert.equal(candidate.samsungSingleSkuBinding, true);
+    assert.equal(device.id, "samsung-galaxy-s23-2023");
+    assert.equal(device.releaseYear, 2023);
+    assert.equal(candidate.sku, "SM-S9110LGDCHC");
+    assert.equal(candidate.color, "鲜柠绿");
+    assert.equal(candidate.region, "cn");
+    assert.ok(["front", "back"].includes(candidate.separateView));
+    assert.equal(candidate.viewScope, candidate.separateView);
+    assert.equal(attribute(tag, "alt"), candidate.separateView === "front" ? "front2 Lime" : "back Lime");
+  }
   if (candidate.huaweiSuningSkuBinding) {
     const binding = candidate.huaweiSuningSkuBinding;
     const model = {
@@ -722,6 +854,7 @@ export function readReviewedProductImage(html, device, candidate, css) {
   const url = path && safeImageUrl(new URL(path, candidate.sourceUrl).href);
   assert.equal(url, candidate.url, "核对实图不能改用其他资源");
   return { url, name: candidate.color, imageScope: candidate.imageScope, colorScope: candidate.colorScope, viewScope: candidate.viewScope, note: candidate.note,
+    ...(candidate.separateView ? { region: candidate.region, sku: candidate.sku } : {}),
     alt: `${device.modelName} ${candidate.color ?? ""}外观参考` };
 }
 

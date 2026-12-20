@@ -308,7 +308,7 @@
       "family": "荣耀手表 Fit",
       "variant": "standard",
       "series": "荣耀手表 Fit",
-      "modelName": "荣耀手表 Fit 活力版",
+      "modelName": "荣耀手表 Fit",
       "generation": "2025",
       "generationOrder": 1,
       "releaseYear": 2025,
@@ -549,7 +549,8 @@
           "confidence": 0.8,
           "verifiedAt": "2026-10-06",
           "fetchedAt": "2026-10-06T15:15:27.590Z",
-          "sourceSnapshotHash": "2168f11ae19e3bd5e3e2069a7cc922589cfadd71ea0474fbf19d5790f1db3743"
+          "sourceSnapshotHash": "2168f11ae19e3bd5e3e2069a7cc922589cfadd71ea0474fbf19d5790f1db3743",
+          "note": "摩卡棕：雅致版。家族展示名为荣耀手表 Fit；原参数来源标题为“荣耀手表 Fit 活力版”，原参数及499元首发价沿用活力版来源，不据此推广为雅致版参数/价格。其他颜色原有归属保留，未核实的不补猜。官方对应说明：https://www.honor.com/cn/wearables/honor-watch-fit/ 。"
         },
         "launchPrice": {
           "value": 499,
@@ -1435,17 +1436,23 @@
         },
         "colors": {
           "value": [
-            "碳石黑",
-            "亚麻棕"
+            "碳石黑"
           ],
-          "rawText": "碳石黑，亚麻棕",
+          "rawText": "荣耀手表 GS 3i 运动款 碳石黑 黑色氟橡胶表带、荣耀手表 GS 3i 时尚款 亚麻棕 棕色真皮表带",
           "evidenceKind": "excerpt",
-          "sourceUrl": "https://detail.zol.com.cn/1467/1466626/param.shtml",
-          "sourceType": "reference",
-          "confidence": 0.8,
-          "verifiedAt": "2026-10-07",
-          "fetchedAt": "2026-10-07T07:25:58.026Z",
-          "sourceSnapshotHash": "08fd2e71a0f0503f0a4dc289ff2c71aa07e6101f6f54dae87e358478ff446c10"
+          "sourceUrl": "https://www.honor.com/cn/m/notice-14452",
+          "sourceType": "official",
+          "confidence": 1,
+          "verifiedAt": "2026-10-20",
+          "fetchedAt": "2026-10-20T04:34:21.568824+00:00",
+          "sourceSnapshotHash": "bafc01722f66af7e8857f78da2ae478c6de7f640f7bcad8a9069c704e9b9444d",
+          "paletteEvidence": {
+            "snapshotFile": "docs/research/android191-20261020/catalog-sources/honor-gs3i-notice.html",
+            "verifiedAt": "2026-10-20",
+            "verificationMethod": "Exact official SKU/style/color/size text replay; old shared palette retained in correction ledger"
+          },
+          "scope": "honor-watch-gs-3i-2023",
+          "note": "运动款只绑定碳石黑/黑氟橡胶；不把时尚款亚麻棕继承到本款。"
         },
         "healthFeatures": {
           "value": "心率监测：支持；血氧监测：支持",
@@ -1622,17 +1629,23 @@
         },
         "colors": {
           "value": [
-            "碳石黑",
             "亚麻棕"
           ],
-          "rawText": "碳石黑，亚麻棕",
+          "rawText": "荣耀手表 GS 3i 运动款 碳石黑 黑色氟橡胶表带、荣耀手表 GS 3i 时尚款 亚麻棕 棕色真皮表带",
           "evidenceKind": "excerpt",
-          "sourceUrl": "https://detail.zol.com.cn/1467/1466627/param.shtml",
-          "sourceType": "reference",
-          "confidence": 0.8,
-          "verifiedAt": "2026-10-07",
-          "fetchedAt": "2026-10-07T07:25:58.285Z",
-          "sourceSnapshotHash": "84c12374fa9931684ba145ee2f469871447dcca238b0a7fc8904a9e6ecf9d65b"
+          "sourceUrl": "https://www.honor.com/cn/m/notice-14452",
+          "sourceType": "official",
+          "confidence": 1,
+          "verifiedAt": "2026-10-20",
+          "fetchedAt": "2026-10-20T04:34:21.568824+00:00",
+          "sourceSnapshotHash": "bafc01722f66af7e8857f78da2ae478c6de7f640f7bcad8a9069c704e9b9444d",
+          "paletteEvidence": {
+            "snapshotFile": "docs/research/android191-20261020/catalog-sources/honor-gs3i-notice.html",
+            "verifiedAt": "2026-10-20",
+            "verificationMethod": "Exact official SKU/style/color/size text replay; old shared palette retained in correction ledger"
+          },
+          "scope": "honor-watch-gs-3i-leather-2023",
+          "note": "时尚款只绑定亚麻棕/棕色真皮；不把运动款碳石黑继承到本款。"
         },
         "healthFeatures": {
           "value": "心率监测：支持；血氧监测：支持",
@@ -2867,19 +2880,23 @@
         },
         "colors": {
           "value": [
-            "飞驰蓝",
-            "暮光棕",
-            "赛装灰",
             "暗影黑"
           ],
-          "rawText": "飞驰蓝，暮光棕，赛装灰，暗影黑",
+          "rawText": "荣耀手表6 Plus 元气版 暗影黑 黑色氟橡胶表带",
           "evidenceKind": "excerpt",
-          "sourceUrl": "https://detail.zol.com.cn/2168/2167397/param.shtml",
-          "sourceType": "reference",
-          "confidence": 0.8,
-          "verifiedAt": "2026-10-07",
-          "fetchedAt": "2026-10-07T07:25:58.197Z",
-          "sourceSnapshotHash": "091755e6376ab58c9d17daeff3fa2559a9855efaf85eccc5e141e72722a5d24a"
+          "sourceUrl": "https://www.honor.com/cn/m/product/10086365397647.html",
+          "sourceType": "official",
+          "confidence": 1,
+          "verifiedAt": "2026-10-20",
+          "fetchedAt": "2026-10-20T04:34:09.854912+00:00",
+          "sourceSnapshotHash": "93d399ad08b2198b89edea22056a5a706d457f44b31f50734671cb2c81e79ec3",
+          "paletteEvidence": {
+            "snapshotFile": "docs/research/android191-20261020/catalog-sources/honor-watch6-shop.html",
+            "verifiedAt": "2026-10-20",
+            "verificationMethod": "Exact official SKU/style/color/size text replay; old shared palette retained in correction ledger"
+          },
+          "scope": "honor-watch-6-plus-yuanqi-2026",
+          "note": "商城SKU仅暗影黑(元气版)，其它三色为标准版；灰色独立皮表带不作为灰色元气手表SKU。"
         },
         "healthFeatures": {
           "value": "心率监测：支持；血氧监测：支持",
