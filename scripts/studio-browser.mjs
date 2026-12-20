@@ -139,7 +139,9 @@ async function run(width) {
     await page.waitForURL(/\/advisor\?intent=upgrade/, { waitUntil:"commit" });
     await button(page,"确认评估换机").waitFor();
     assert.equal(await page.getByLabel("文本描述与补充").inputValue(),"通勤时想轻一点，周末拍远处的风景");
-    assert.equal(await page.locator("select").first().inputValue(),"iphone-14-pro");
+    const current = page.getByRole("combobox",{name:"当前使用的设备"});
+    assert.equal(await current.getAttribute("data-device-id"),"iphone-14-pro");
+    assert.match(await current.inputValue(),/iPhone 14 Pro$/);
     assert.ok(!decodeURIComponent(page.url()).includes("通勤"));
     assert.ok(!requests.includes("/api/decisions"));
     await capture("advisor");

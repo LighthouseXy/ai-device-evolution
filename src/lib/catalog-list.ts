@@ -19,7 +19,8 @@ export function compareCatalogEntries(left: CatalogEntry, right: CatalogEntry) {
     || left.model.localeCompare(right.model, "zh-CN");
 }
 
-// 浏览器只处理目录摘要；完整参数、报价证据仍留在服务端详情与顾问链路。
+// 检索保留旧款式名，设备列表只下发当前页的展示字段。
+const normalize = (text: string) => text.normalize("NFKC").toLowerCase().replace(/\s+/g, "");
 export function getCatalogListing(devices: CatalogEntry[], groups: CatalogFamily[], query: Pick<URLSearchParams, "get">) {
   let brand = groups.some(group => matchesCatalogBrand(group.brand, query.get("brand") ?? ""))
     ? getCatalogBrandFilter(query.get("brand")!) : "all";
@@ -29,11 +30,12 @@ export function getCatalogListing(devices: CatalogEntry[], groups: CatalogFamily
     && (group.key === requestedSeries || group.groupKeys.includes(requestedSeries) || group.aliases?.includes(requestedSeries)))) brand = "Redmi";
   const group = groups.find(group => (group.key === requestedSeries || group.groupKeys.includes(requestedSeries) || group.aliases?.includes(requestedSeries))
     && matchesCatalogBrand(group.brand, brand) && (category === "all" || group.category === category));
-  const search = (query.get("q") ?? "").trim().toLocaleLowerCase("zh-CN");
+  const search = normalize(query.get("q") ?? "");
   const matches = devices.filter(device => matchesCatalogBrand(device.brand, brand)
     && (category === "all" || device.category === category) && (!group || group.groupKeys.includes(device.series))
     && (!search || [device.model, device.seriesLabel, device.brand, brandLabels[device.brand], device.chip,
-      ...device.searchNames].some(value => value?.toLocaleLowerCase("zh-CN").includes(search))));
+      ...device.searchNames, device.brand + device.model, (brandLabels[device.brand] ?? "") + device.model]
+      .some(value => value && normalize(value).includes(search))));
   const pageCount = Math.max(1, Math.ceil(matches.length / CATALOG_PAGE_SIZE));
   const requestedPage = /^\d+$/.test(query.get("page") ?? "") ? Number(query.get("page")) : 1;
   const page = Math.min(pageCount, Math.max(1, Number.isSafeInteger(requestedPage) ? requestedPage : 1));

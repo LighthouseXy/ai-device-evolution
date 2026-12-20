@@ -8,7 +8,7 @@ import Dialog from "@/components/studio/Dialog";
 export default function SiteFooter() {
   const [open, setOpen] = useState(false);
   return <div className="studio chrome"><footer><div className="bound">
-    <Link href="/" aria-label="返回首页"><Brand/></Link>
+    <Link href="/" prefetch={false} aria-label="返回首页"><Brand/></Link>
     <div className="footnav">
       <button type="button" onClick={() => setOpen(true)}>资料来源</button>
       <a href="https://github.com/LighthouseXy/ai-device-evolution/issues/new" target="_blank" rel="noreferrer">意见反馈</a>

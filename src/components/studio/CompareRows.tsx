@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import type { StudioDevice, StudioRow, StudioSection } from "@/lib/studio-compare";
 import { Dot, Figure } from "./CompareVisuals";
 import Icon from "./Icon";
@@ -35,28 +35,45 @@ export default function CompareRows({ devices, sections, diff, multi, changeDiff
   const [stuck, setStuck] = useState(false);
   const [folded, setFolded] = useState<string[]>([]);
   const [active,setActive] = useState("");
-  const shown = sections.map(section => ({ ...section,
+  const shown = useMemo(() => sections.map(section => ({ ...section,
     rows: section.rows.filter(row => !diff || row.values.some(item => item !== row.values[0])),
-  })).filter(section => section.rows.length);
+  })).filter(section => section.rows.length), [sections, diff]);
   const count = shown.reduce((total,section) => total + section.rows.length, 0);
   const pair = devices.length === 2;
   const illustrated = pair && devices.every(item => ["iphone-air","iphone-17-pro","iphone-17"].includes(item.id) && item.dimensions);
   const current = shown.find(section => section.id === active)?.id ?? shown[0]?.id;
   const keys = shown.map(section => section.id).join(" ");
   useEffect(() => {
-    const groups = keys.split(" ").filter(Boolean).map(key => document.getElementById(key));
+    const marker = sensor.current;
+    const rail = marker?.nextElementSibling;
+    if (!marker || !rail) return;
+    const groups = keys.split(" ").map(key => document.getElementById(key)).filter((el): el is HTMLElement => !!el);
+    let offsets: number[] = [], start = 0;
+    let sticky: boolean | undefined, currentId: string | undefined;
+    // 滚动时只读滚动位置。分区展开、切换机型或尺寸变化时重新测量。
     const update = () => {
-      setStuck(!!sensor.current && sensor.current.getBoundingClientRect().top <= 0);
-      let id = groups[0]?.id;
-      for (const group of groups) if (group && group.getBoundingClientRect().top < 178) id = group.id;
-      if (id) setActive(id);
+      const top = window.scrollY;
+      const next = top >= start;
+      let section = groups[0]?.id;
+      for (let i = 1; i < offsets.length && offsets[i] < top + 178; i++) section = groups[i].id;
+      if (next !== sticky) { setStuck(next); sticky = next; }
+      if (section !== currentId) { setActive(section ?? ""); currentId = section; }
     };
-    update();
+    const measure = () => {
+      const top = window.scrollY;
+      start = top + marker.getBoundingClientRect().bottom - parseFloat(getComputedStyle(rail).top);
+      offsets = groups.map(group => top + group.getBoundingClientRect().top);
+      update();
+    };
+    const observer = new ResizeObserver(measure);
+    if (marker.parentElement) observer.observe(marker.parentElement);
+    observer.observe(rail);
+    groups.forEach(group => observer.observe(group));
+    measure();
     window.addEventListener("scroll",update,{ passive: true });
-    window.addEventListener("resize",update);
     return () => {
+      observer.disconnect();
       window.removeEventListener("scroll",update);
-      window.removeEventListener("resize",update);
     };
   },[keys, folded]);
   useEffect(() => {
@@ -80,6 +97,24 @@ export default function CompareRows({ devices, sections, diff, multi, changeDiff
       (selected ?? sensor.current)?.scrollIntoView({ block: "start", behavior: "instant" });
     });
   };
+  // 吸顶与当前分区变化只更新工具栏，复用下方参数内容。
+  const fields = useMemo(() => shown.map(section => {
+    const hidden = folded.includes(section.id);
+    return <section key={section.id} id={section.id} className={"part " + section.id + (hidden ? " folded" : "")}>
+      <h2><button className="flex subhead" aria-expanded={!hidden} aria-controls={"fields-" + section.id}
+        onClick={() => setFolded(previous => hidden ? previous.filter(item => item !== section.id) : [...previous,section.id])}>
+        {section.title}<Icon name="down" size={21}/></button></h2>
+      <div id={"fields-" + section.id} hidden={hidden}>
+        {!diff && illustrated && section.id === "cam" && <Figure camera devices={devices}/>}
+        {section.rows.map(row => {
+          if (illustrated && !diff && row.key === "width") return null;
+          if (illustrated && !diff && row.key === "height") return <Figure key="dimensions" devices={devices}/>;
+          return <Row key={row.key} row={row} devices={devices} open={() => inspect(row)}/>;
+        })}
+        {section.note && <p className="hintnote">{section.note}</p>}
+      </div>
+    </section>;
+  }), [shown, folded, devices, diff, illustrated, inspect]);
   return <>
     <div className="rail-sensor" ref={sensor}/>
     <div className={"rail" + (stuck ? " is-stuck" : "") + (diff ? " differs" : "")}>
@@ -103,23 +138,7 @@ export default function CompareRows({ devices, sections, diff, multi, changeDiff
     </div>
     <div className="sheet">
       {!shown.length && <div className="no-differences">当前记录的参数相同。<button className="plainlink" onClick={handleDiff}>查看全部参数</button></div>}
-      {shown.map(section => {
-        const hidden = folded.includes(section.id);
-        return <section key={section.id} id={section.id} className={"part " + section.id + (hidden ? " folded" : "")}>
-          <h2><button className="flex subhead" aria-expanded={!hidden} aria-controls={"fields-" + section.id}
-            onClick={() => setFolded(previous => hidden ? previous.filter(item => item !== section.id) : [...previous,section.id])}>
-            {section.title}<Icon name="down" size={21}/></button></h2>
-          <div id={"fields-" + section.id} hidden={hidden}>
-            {!diff && illustrated && section.id === "cam" && <Figure camera devices={devices}/>}
-            {section.rows.map(row => {
-              if (illustrated && !diff && row.key === "width") return null;
-              if (illustrated && !diff && row.key === "height") return <Figure key="dimensions" devices={devices}/>;
-              return <Row key={row.key} row={row} devices={devices} open={() => inspect(row)}/>;
-            })}
-            {section.note && <p className="hintnote">{section.note}</p>}
-          </div>
-        </section>;
-      })}
+      {fields}
     </div>
   </>;
 }

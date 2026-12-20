@@ -6,6 +6,7 @@ import { useState, useSyncExternalStore, useTransition } from "react";
 import { MAX_COMPARISON_DEVICES } from "@/lib/comparison-selection";
 import { compareHref, seriesHref, type ComparisonItem, type ComparisonView, type StudioChoice, type StudioDevice, type StudioRow } from "@/lib/studio-compare";
 import DecisionComparisonSummary from "@/components/DecisionComparisonSummary";
+import { useComparisonList } from "@/lib/use-comparison-list";
 import Icon from "./Icon";
 import Dialog from "./Dialog";
 import { ModelPhoto } from "./StudioImage";
@@ -29,6 +30,7 @@ function subscribe(listener: () => void) {
 
 export default function ComparisonStudio({ view }: { view: ComparisonView }) {
   const { category, devices, series, secondOnly } = view;
+  const tray = useComparisonList(category);
   const mobile = useSyncExternalStore(subscribe, compact, () => false);
   const [panel, setPanel] = useState<Panel | null>(null);
   const [diff,setDiff] = useState(view.diff);
@@ -58,6 +60,9 @@ export default function ComparisonStudio({ view }: { view: ComparisonView }) {
     startTransition(() => router.push(href, { scroll }));
   }
   function edit(items: ComparisonItem[], nextIndex = index) {
+    if (!series) tray.syncEdits(category, devices, items.map(item => ({
+      ...item, model: devices.find(device => device.id === item.id)?.model ?? item.id,
+    })));
     go(compareHref(items,category,items.length > 1 && diff,Math.min(nextIndex, items.length-1), secondOnly));
   }
   function pickRight(next: number) {
@@ -70,9 +75,10 @@ export default function ComparisonStudio({ view }: { view: ComparisonView }) {
     window.history.replaceState(null,"",hrefFor(value));
   }
   function choose(choice: StudioChoice, replacing?: StudioDevice, slot?: number) {
-    const item = { id: choice.id };
+    const item = { id: choice.id, model: choice.model };
     const next = replacing ? devices.map(device => device === replacing ? item : device)
       : secondOnly ? [item,...devices] : [...devices,item];
+    if (!series && choice.category === category) tray.syncEdits(category, devices, next);
     go(compareHref(next, choice.category, diff, replacing ? index : next.length - 1, replacing ? secondOnly : slot === 1));
   }
   function exchange(device: StudioDevice) {

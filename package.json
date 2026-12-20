@@ -54,7 +54,7 @@
     "test:recommendation-eligibility": "node scripts/recommendation-eligibility-regression.mjs",
     "check:research": "npm run check && npm run test:device-data-quality && npm run test:source-snapshot && npm run test:brand-expansion && npm run test:wearable",
     "test:source-snapshot": "node scripts/source-snapshot-regression.mjs",
-    "test:catalog": "node scripts/device-model-regression.mjs && node scripts/catalog-list-regression.mjs",
+    "test:catalog": "node scripts/device-model-regression.mjs && node scripts/catalog-list-regression.mjs && node scripts/trend-series-regression.mjs",
     "test:advisor-handoff": "node scripts/advisor-handoff-regression.mjs",
     "test:device-image-production": "node scripts/device-image-production-regression.mjs"
   },

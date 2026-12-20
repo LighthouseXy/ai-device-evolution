@@ -24,37 +24,49 @@ export default function SiteNav() {
     function shortcut(event: KeyboardEvent) {
       if (event.key.toLowerCase() !== "k" || !(event.ctrlKey || event.metaKey) || document.querySelector("dialog[open]")) return;
       event.preventDefault();
-      const search = document.querySelector<HTMLInputElement>("#home-search");
+      const search = document.querySelector<HTMLInputElement>("#home-search, #catalog-search");
       if (search) { search.focus(); search.select(); }
       else setPanel("search");
     }
     document.addEventListener("keydown", shortcut);
-    document.addEventListener("click", rememberCurrentPage, true);
+    function leaving(event: MouseEvent) {
+      if (event.target instanceof Element && event.target.closest("a[href]")) rememberCurrentPage();
+    }
+    document.addEventListener("click", leaving, true);
     window.addEventListener("pagehide", rememberCurrentPage);
     return () => {
       document.removeEventListener("keydown", shortcut);
-      document.removeEventListener("click", rememberCurrentPage, true);
+      document.removeEventListener("click", leaving, true);
       window.removeEventListener("pagehide", rememberCurrentPage);
     };
   }, [pathname]);
+  const warm = (href: string) => {
+    const target = getRememberedPage(href);
+    if (target !== href && window.location.pathname + window.location.search !== target) router.prefetch(target);
+  };
   const items = links.map(link => {
     const active = pathname === link.href || pathname.startsWith(link.href + "/");
-    return <Link key={link.href} href={link.href} className={active ? "current" : ""}
+    return <Link prefetch={!active} key={link.href} href={link.href} className={active ? "current" : ""}
+      onMouseEnter={() => warm(link.href)} onFocus={() => warm(link.href)} onTouchStart={() => warm(link.href)}
       aria-current={active ? "page" : undefined} onNavigate={event => {
-        event.preventDefault();
         close();
         rememberCurrentPage();
         const href = getRememberedPage(link.href);
-        if (window.location.pathname + window.location.search !== href) router.push(href);
-        else window.scrollTo({ top: 0 });
+        if (window.location.pathname + window.location.search === href) {
+          event.preventDefault();
+          window.scrollTo({ top: 0 });
+        } else if (href !== link.href) {
+          event.preventDefault();
+          router.push(href);
+        }
       }}>{link.label}</Link>;
   });
   return <div className="studio chrome" id="page-top">
     <header><div className="bound">
-      <Link href="/" aria-label="返回首页"><Brand /></Link>
+      <Link href="/" prefetch={pathname !== "/"} aria-label="返回首页"><Brand /></Link>
       <nav aria-label="主导航">{items}</nav>
       <div className="controls">
-        {pathname !== "/" && <button type="button" className="nav-search" aria-label="搜索设备" onClick={() => setPanel("search")}><Icon name="find" size={21}/></button>}
+        {pathname !== "/" && pathname !== "/devices" && <button type="button" className="nav-search" aria-label="搜索设备" onClick={() => setPanel("search")}><Icon name="find" size={21}/></button>}
         <button type="button" aria-label="切换明暗主题" onClick={() => {
           const html = document.documentElement;
           html.dataset.theme = html.dataset.theme === "dark" ? "light" : "dark";
@@ -69,10 +81,10 @@ export default function SiteNav() {
         const q = String(new FormData(event.currentTarget).get("q") ?? "").trim();
         const href = "/devices" + (q ? "?" + new URLSearchParams({ q }) : "");
         close();
-        if (pathname === "/devices") window.history.pushState(null, "", href);
-        else router.push(href);
+        router.push(href);
       }}>
-        <input name="q" type="search" placeholder="搜索型号、品牌或系列" aria-label="搜索设备" data-focus={panel === "search" ? "" : undefined} />
+        <input name="q" type="search" placeholder="搜索型号、品牌或系列" aria-label="搜索设备" data-focus={panel === "search" ? "" : undefined}
+          defaultValue={pathname === "/devices" ? new URLSearchParams(window.location.search).get("q") ?? "" : ""} />
         <button type="submit" aria-label="提交搜索"><Icon name="go"/></button>
       </form>
       {panel === "menu" && <div className="menu-list">{items}</div>}

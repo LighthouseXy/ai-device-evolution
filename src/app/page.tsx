@@ -91,10 +91,10 @@ export default function Home() {
       <section className="trends">
         <div className="sectionline">
           <h2>趋势观察</h2>
-          <Link className="all" href="/trends">全部趋势<Icon name="cUp" size={16}/></Link>
+          <Link prefetch={false} className="all" href="/trends">全部趋势<Icon name="cUp" size={16}/></Link>
         </div>
         <div className="trendbox">
-          <Link className="trendcopy" href={trendHref}>
+          <Link prefetch={false} className="trendcopy" href={trendHref}>
             <span className="trendseries">小米数字系列</span><h3>电池容量</h3>
             <div className="delta">{delta > 0 && "+"}{delta.toLocaleString("en-US")} <span>mAh</span></div>
             <span className="range">{first.label} 至{last.label}</span>

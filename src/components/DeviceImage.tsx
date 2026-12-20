@@ -25,6 +25,7 @@ export default function DeviceImage({ image, gallery, showColors = false, model,
   className?: string;
 }) {
   const [failedUrls, setFailedUrls] = useState<string[]>([]);
+  const [showCoverage, setShowCoverage] = useState(false);
   const [colorName, setColorName] = useState<string>();
   const [view, setView] = useState<DeviceImageView>();
   const [zoomUrl, setZoomUrl] = useState<string>();
@@ -72,7 +73,7 @@ export default function DeviceImage({ image, gallery, showColors = false, model,
       <div className={`relative flex items-center justify-center overflow-hidden rounded-2xl bg-white ${className}`}>
         {photo && photoUrl ? (
           <Image key={photoUrl} src={photoUrl} alt={photoAlt} width={320} height={240}
-            unoptimized loading="lazy" referrerPolicy="no-referrer"
+            unoptimized loading={showColors ? "eager" : "lazy"} fetchPriority={showColors ? "high" : "auto"} referrerPolicy="no-referrer"
             className={`h-full w-full p-3 ${photo.previewFocus === "top" ? "object-cover object-top" : "object-contain"}`}
             onLoad={event => { if (event.currentTarget.naturalWidth > 0) setLoadedUrl(photoUrl); }}
             onError={() => { setLoadedUrl(undefined); setFailedUrls(previous => previous.includes(photo.url) ? previous : [...previous, photo.url]); }} />
@@ -83,13 +84,17 @@ export default function DeviceImage({ image, gallery, showColors = false, model,
         )}
         {showColors && photo && canZoom && <button type="button" aria-label={`放大查看${model}图片`}
           className="absolute inset-0 cursor-zoom-in rounded-2xl focus-visible:outline-2 focus-visible:outline-[var(--primary)]"
-          onClick={() => setZoomUrl(photo.url)}><span className="absolute bottom-2 right-3 rounded-full bg-white/90 px-3 py-1 text-xs text-[var(--primary)]">放大查看</span></button>}
+          onClick={() => setZoomUrl(photo.url)}><span className="absolute bottom-2 right-3 rounded-full bg-white/90 px-3 py-1 text-xs text-[#14584b]">放大查看</span></button>}
       </div>
       {photo && canZoom && hasImageEvidence(photo) && zoomUrl === photo.url && <DevicePhotoZoom image={photo} standardAvailable={standardAvailable} model={model} onClose={() => setZoomUrl(undefined)} />}
       {showColors && gallery && (
         <div className="mt-3">
           <div className="mb-2 flex flex-wrap items-center justify-between gap-2 text-xs text-[var(--text-muted)]">
-            <span>配色与款式</span><span>国行配色图 {cnAvailable}/{gallery.colors.length} 种；全球版参考图 {foreignReferences}/{gallery.colors.length} 种{unknownRegionAvailable ? `；地区未核实配色图 ${unknownRegionAvailable}/${gallery.colors.length} 种` : ""}{supplementalReferences ? `；补充参考图 ${supplementalReferences} 种` : ""}</span>
+            <span>配色与款式</span>
+            <button type="button" className="coverage-toggle" aria-expanded={showCoverage} onClick={() => setShowCoverage(value => !value)}>
+              {showCoverage ? "收起图片说明" : "图片说明"}
+            </button>
+            <span className="w-full" hidden={!showCoverage}>国行配色图 {cnAvailable}/{gallery.colors.length} 种；全球版参考图 {foreignReferences}/{gallery.colors.length} 种{unknownRegionAvailable ? `；地区未核实配色图 ${unknownRegionAvailable}/${gallery.colors.length} 种` : ""}{supplementalReferences ? `；补充参考图 ${supplementalReferences} 种` : ""}</span>
           </div>
           <div className="flex flex-wrap gap-2" role="group" aria-label={`${model}颜色图片`}>
             {image && <button type="button" className={`tag ${!selected ? "tag-green" : "tag-neutral"}`}
@@ -121,7 +126,7 @@ export default function DeviceImage({ image, gallery, showColors = false, model,
               onClick={() => setView("reference")}>{selected.image.viewScope === "front_back" ? "正反同框" : "参考图"}</button>}
           </div>}
           {selected?.views && Object.keys(views).length < Object.keys(selected.views).length && <p className="mt-2 text-xs leading-5 text-[var(--text-soft)]" role="status">部分视角的地区或视角尚待核验，暂不展示。</p>}
-          <p className="mt-2 text-xs leading-5 text-[var(--text-soft)]">仅切换外观图片；各款式价格和参数差异见下方，不代表当前有货。</p>
+          <p className="mt-2 text-xs leading-5 text-[var(--text-soft)]" hidden={!showCoverage}>配色仅切换外观图片。价格、配置和库存请向销售方核实。</p>
         </div>
       )}
       {usingModelReference && <p className="mt-2 text-xs leading-5 text-[var(--text-soft)]" role="status">型号参考，图片颜色可能不同。</p>}

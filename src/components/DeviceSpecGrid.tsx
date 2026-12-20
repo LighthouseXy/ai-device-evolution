@@ -7,7 +7,7 @@ type SpecGridPosition = { column: number; row: number; span: number };
 export function getSpecGridPositions(rows: number[], columnCount: number, previous?: SpecGridPosition[]) {
   const heights = Array<number>(columnCount).fill(0);
   const measured = rows.map((span, index) => ({ span, index }));
-  // ponytail: 固定前两张卡片在顶部，其余按高到低放入较短列；不求全局最优组合。
+  // 保持价格与性能靠前，其余分类优先填入较短的一列。
   const ordered = previous
     ? [...measured].sort((a, b) => previous[a.index].row - previous[b.index].row)
     : columnCount > 1
@@ -29,26 +29,35 @@ export default function DeviceSpecGrid({ children }: { children: ReactNode }) {
     const panel = ref.current;
     if (!panel || typeof ResizeObserver === "undefined") return;
     const cards = Array.from(panel.children) as HTMLElement[];
+    const wide = window.matchMedia("(min-width: 1024px)");
     let positions: SpecGridPosition[] | undefined;
-    let previousColumnCount = 0;
     const layout = () => {
-      const columnCount = Number(getComputedStyle(panel).getPropertyValue("--spec-columns")) || 1;
-      // 高度变化只推动同列后续卡片；仅首次渲染或列数变化时重新分配。
-      const nextPositions = getSpecGridPositions(cards.map(card => Math.ceil(card.getBoundingClientRect().height) + 16), columnCount,
-        columnCount === previousColumnCount ? positions : undefined);
-      positions = nextPositions;
-      previousColumnCount = columnCount;
+      if (!wide.matches) return;
+      const next = getSpecGridPositions(cards.map(card => Math.ceil(card.getBoundingClientRect().height) + 16), 2, positions);
       cards.forEach((card, index) => {
-        const { column, row, span } = nextPositions[index];
-        card.style.gridColumn = String(column);
-        card.style.gridRow = `${row} / span ${span}`;
+        const { column, row, span } = next[index];
+        if (positions?.[index]?.column !== column) card.style.gridColumn = String(column);
+        if (positions?.[index]?.row !== row || positions[index].span !== span) card.style.gridRow = row + " / span " + span;
       });
+      positions = next;
       panel.classList.add("is-balanced");
     };
     const observer = new ResizeObserver(layout);
-    cards.forEach(card => observer.observe(card));
-    layout();
-    return () => observer.disconnect();
+    const update = () => {
+      observer.disconnect();
+      if (wide.matches) {
+        cards.forEach(card => observer.observe(card));
+        return;
+      }
+      if (positions) {
+        panel.classList.remove("is-balanced");
+        cards.forEach(card => { card.style.gridColumn = ""; card.style.gridRow = ""; });
+        positions = undefined;
+      }
+    };
+    update();
+    wide.addEventListener("change", update);
+    return () => { observer.disconnect(); wide.removeEventListener("change", update); };
   }, [children]);
 
   return <div className="device-spec-panel" ref={ref}>{children}</div>;

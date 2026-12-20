@@ -1,11 +1,58 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import Image from "next/image";
 
+// 首批图片直接加载。快速滑过时取消还没发出的请求，停留的卡片再取原图。
+let observer: IntersectionObserver | undefined;
+const onVisibility = new WeakMap<Element, (visible: boolean) => void>();
+function observePhoto(element: Element, show: () => void) {
+  if (!("IntersectionObserver" in window)) { show(); return; }
+  observer ??= new IntersectionObserver(entries => {
+    for (const entry of entries) {
+      onVisibility.get(entry.target)?.(entry.isIntersecting && entry.intersectionRatio >= .2);
+    }
+  }, { threshold: .2 });
+  let timer: number | undefined;
+  function schedule() {
+    const start = window.scrollY;
+    timer = window.setTimeout(() => {
+      // 连续甩动时只检查仍在视口内的卡片，不订阅每次滚动事件。
+      if (Math.abs(window.scrollY - start) > 150) schedule();
+      else show();
+    }, 120);
+  }
+  onVisibility.set(element, visible => {
+    window.clearTimeout(timer);
+    if (visible) schedule();
+  });
+  observer.observe(element);
+  return () => {
+    window.clearTimeout(timer);
+    observer?.unobserve(element);
+    onVisibility.delete(element);
+  };
+}
+
+export function LibraryPhoto({ image, category, alt, priority }: {
+  image?: { url: string; previewFocus?: "top" }; category: string; alt: string; priority: boolean;
+}) {
+  const box = useRef<HTMLSpanElement>(null);
+  const [near, setNear] = useState(false);
+  useEffect(() => {
+    if (priority || near || !box.current) return;
+    return observePhoto(box.current, () => setNear(true));
+  }, [priority, near]);
+  return <span ref={box} className="lib-photo">
+    {priority || near ? <CatalogPhoto url={image?.url} category={category} alt={alt}
+      className={image?.previewFocus === "top" ? "crop" : ""} eager={priority}/>
+    : <span className={"photo-outline outline-" + category} aria-hidden="true"/>}
+  </span>;
+}
+
 // 原图加载前按品类保留图像区域，失败时只显示轮廓。
-export function CatalogPhoto({ url, alt, original, className = "", category = "phone" }: {
-  url?: string; alt: string; original?: string; className?: string; category?: string;
+export function CatalogPhoto({ url, alt, original, className = "", category = "phone", eager = false }: {
+  url?: string; alt: string; original?: string; className?: string; category?: string; eager?: boolean;
 }) {
   const [failed, setFailed] = useState<string[]>([]);
   const [loaded, setLoaded] = useState("");
@@ -13,7 +60,7 @@ export function CatalogPhoto({ url, alt, original, className = "", category = "p
   return <>
     {(!src || loaded !== src) && <span className={"photo-outline outline-" + category}
       role={src ? undefined : "img"} aria-hidden={src ? true : undefined} aria-label={src ? undefined : alt + " 暂无图片"}/>}
-    {src && <Image className={className} src={src} width={440} height={440} alt={alt} unoptimized
+    {src && <Image className={className} src={src} width={440} height={440} alt={alt} unoptimized loading={eager ? "eager" : "lazy"} decoding="async"
       style={{ opacity: loaded === src ? 1 : 0 }} referrerPolicy="no-referrer"
       onLoad={() => setLoaded(src)} onError={() => setFailed(previous => [...previous, src])}/>}
   </>;

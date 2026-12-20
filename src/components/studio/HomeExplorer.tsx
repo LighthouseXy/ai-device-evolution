@@ -6,6 +6,7 @@ import { useState } from "react";
 import { prepareAdvisorHandoff } from "@/lib/advisor-handoff";
 import { deviceCategories, type DeviceCategory } from "@/lib/device-categories";
 import { useSessionState } from "@/lib/use-session-state";
+import { useComparisonList } from "@/lib/use-comparison-list";
 import Icon from "./Icon";
 import { CatalogPhoto, DuoPhoto, ModelPhoto } from "./StudioImage";
 
@@ -29,14 +30,14 @@ function FeaturedPair({ devices }: { devices: Feature[] }) {
     <div className="featuretop"><span>精选对比</span>
       <button className="another" onClick={() => setIndex((index+1) % pairs.length)}><Icon name="swap" size={16}/>换一组</button>
     </div>
-    <Link className={"mainart" + (index ? " other-art" : "")} href={url} aria-label={left.model + " 与 " + right.model + " 完整对比"}>
+    <Link prefetch={index === 0} className={"mainart" + (index ? " other-art" : "")} href={url} aria-label={left.model + " 与 " + right.model + " 完整对比"}>
       {index === 0 ? <DuoPhoto eager/> : <><ModelPhoto device={left}/><ModelPhoto device={right}/></>}
     </Link>
     <div className="detail" aria-live="polite">
       <div className="names row">
-        <Link href={"/devices/" + left.id}><b><i className={indicators[a]}/>{left.model}</b></Link>
+        <Link prefetch={false} href={"/devices/" + left.id}><b><i className={indicators[a]}/>{left.model}</b></Link>
         <em>vs</em>
-        <Link href={"/devices/" + right.id}><b>{right.model}<i className={indicators[b]}/></b></Link>
+        <Link prefetch={false} href={"/devices/" + right.id}><b>{right.model}<i className={indicators[b]}/></b></Link>
       </div>
       <div className="figures">
         {([["weight","机身重量","g"],["thickness","机身厚度","mm"],["size","屏幕尺寸","英寸"]] as const).map(([key,label,unit],i) =>
@@ -47,7 +48,7 @@ function FeaturedPair({ devices }: { devices: Feature[] }) {
     </div>
     <div className="featfoot">
       <div className="insight">{lighter.model.replace("iPhone ", "")} 轻 <b>{Math.abs(left.weight - right.weight)} g</b>{b === 1 && "，17 Pro 有 4 倍长焦"}</div>
-      <Link href={url} className="more">完整对比<Icon name="go" size={18} stroke={1.9}/></Link>
+      <Link prefetch={false} href={url} className="more">完整对比<Icon name="go" size={18} stroke={1.9}/></Link>
     </div>
   </section>;
 }
@@ -55,11 +56,8 @@ function FeaturedPair({ devices }: { devices: Feature[] }) {
 export default function HomeExplorer({ gallery, features }: { gallery: GalleryItem[]; features: Feature[] }) {
   const router = useRouter();
   const [category, setCategory] = useSessionState<DeviceCategory>("home:category", "phone");
-  const [picked, setPicked] = useSessionState<Partial<Record<DeviceCategory, string[]>>>("home:picked", {});
-  const selected = (picked[category] ?? []).filter(id => gallery.some(item => item.category === category && item.id === id));
-  const params = new URLSearchParams({ mode: "cross", category });
-  selected.forEach((id, i) => params.set("device" + (i + 1), id));
-  const choose = (id: string) => setPicked({ ...picked, [category]: selected.includes(id) ? selected.filter(value => value !== id) : [...selected, id] });
+  const list = useComparisonList(category);
+  const selected = list.devices;
   const advisor = (intent: "buy" | "upgrade") => router.push(prepareAdvisorHandoff({ intent, category, items: [], query: "", onlySelected: false }));
   return <>
     <div className="finder">
@@ -74,7 +72,7 @@ export default function HomeExplorer({ gallery, features }: { gallery: GalleryIt
         <button className="enter" aria-label="搜索设备"><Icon name="go" size={23} stroke={1.9}/></button>
       </form>
       <div className="tasks">
-        <Link href={"/compare?mode=cross&start=1&category=" + category}><Icon name="change" size={18}/>选两台对比</Link>
+        <Link prefetch={false} href={"/compare?mode=cross&start=1&category=" + category}><Icon name="change" size={18}/>选两台对比</Link>
         <button onClick={() => advisor("buy")}><Icon name="spark" size={19} stroke={1.65}/>按需求选购</button>
         <button onClick={() => advisor("upgrade")}><Icon name="swap" size={18}/>评估换机</button>
       </div>
@@ -87,18 +85,18 @@ export default function HomeExplorer({ gallery, features }: { gallery: GalleryIt
           {deviceCategories.map(key => <button key={key} className={category === key ? "active" : ""} aria-pressed={category === key}
             onClick={() => setCategory(key)}>{categoryName[key]}</button>)}
         </div>
-        <Link className="all" href={"/devices?category=" + category}>全部设备<Icon name="cUp" size={16}/></Link>
+        <Link prefetch={false} className="all" href={"/devices?category=" + category}>全部设备<Icon name="cUp" size={16}/></Link>
       </div>
       <div className="devices">
         {gallery.filter(item => item.category === category).map(item => {
-          const added = selected.includes(item.id);
+          const added = list.contains(category, item.id);
           const href = "/devices/" + item.id;
           return <article key={item.id}>
-            <Link href={href} className={"photo " + item.style} aria-label={"查看 " + item.name}>
+            <Link prefetch={false} href={href} className={"photo " + item.style} aria-label={"查看 " + item.name}>
               <CatalogPhoto url={item.url} original={item.original} category={item.category} alt={item.name}/>
             </Link>
             <div className="meta">
-              <Link href={href}>
+              <Link prefetch={false} href={href}>
                 <h3>{item.name}</h3>
                 <div className="specs">
                   {item.size ? item.size + " 英寸" : item.year + " 年"}
@@ -106,15 +104,16 @@ export default function HomeExplorer({ gallery, features }: { gallery: GalleryIt
                 </div>
               </Link>
               <button className="add" aria-label={(added ? "移出对比 " : "加入对比 ") + item.name}
-                aria-pressed={added} onClick={() => choose(item.id)}><Icon name={added ? "check" : "plus"} stroke={1.8}/></button>
+                aria-pressed={added} disabled={!added && list.full(category)}
+                onClick={() => list.toggle(category, { id: item.id, model: item.name })}><Icon name={added ? "check" : "plus"} stroke={1.8}/></button>
             </div>
           </article>;
         })}
       </div>
       {selected.length > 0 && <div className="picked">
         <span aria-live="polite">已选 {selected.length} 台{categoryName[category]}</span>
-        <button onClick={() => setPicked({ ...picked, [category]: [] })}>清空</button>
-        <Link href={"/compare?" + params} className="more">{selected.length === 1 ? "再选一台" : "开始对比"}<Icon name="go" size={17}/></Link>
+        <button onClick={list.clear}>清空</button>
+        <Link prefetch={false} href={list.href} className="more">{selected.length === 1 ? "再选一台" : "开始对比"}<Icon name="go" size={17}/></Link>
       </div>}
     </section>
   </>;

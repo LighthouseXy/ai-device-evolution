@@ -10,9 +10,9 @@ import {
   getComparisonGroupLabelFlat,
 } from "@/lib/devices-db";
 import DeviceSeriesTrendExplorer from "@/components/DeviceSeriesTrendExplorer";
-import PageHeader from "@/components/layout/PageHeader";
-import SectionHeader from "@/components/layout/SectionHeader";
-import TickDivider from "@/components/layout/TickDivider";
+import { CatalogBack, DeviceActions } from "@/components/studio/DeviceActions";
+import { trendDevice } from "@/lib/trend-series";
+import Icon from "@/components/studio/Icon";
 import DeviceImage from "@/components/DeviceImage";
 import DeviceSpecGrid from "@/components/DeviceSpecGrid";
 import { getDeviceImage } from "@/lib/device-images";
@@ -122,7 +122,7 @@ function SpecGroup({
   notes?: Array<{ note: string; labels: string[] }>;
 }) {
   return (
-    <section className="card device-spec-group" aria-label={`${title}参数`}>
+    <section className="card device-spec-group" aria-label={`${title}参数`} id={title === "价格参考" ? "prices" : undefined}>
       <h3>{title}</h3>
       <dl>
         {rows.map((row) => (
@@ -171,7 +171,10 @@ export default async function DeviceDetailPage({
 
   const seriesDevices = getDevicesByComparisonGroupFlat(device.family, device.variant, device.tier);
   const comparisonGroupLabel = getComparisonGroupLabelFlat(device.family, device.variant, device.tier);
-  const query = await searchParams ?? {};
+  const editionOptions = hasEditionDifferences(device) ? device.editions ?? [] : [];
+  // 只有依赖网址或报价时间的页面需要按请求渲染。
+  const hasPrices = Boolean(device.currentPrices?.length || device.usedPrices?.length || device.currentPrice || device.usedPrice);
+  const query = id !== device.id || editionOptions.length || hasPrices ? await searchParams ?? {} : {};
   if (id !== device.id) {
     const nextQuery = new URLSearchParams();
     for (const [key, value] of Object.entries(query)) {
@@ -182,7 +185,6 @@ export default async function DeviceDetailPage({
     redirect(`/devices/${device.id}?${nextQuery}`);
   }
   const content = detailContent(device);
-  const editionOptions = hasEditionDifferences(device) ? device.editions ?? [] : [];
   const selectedId = typeof query.configuration === "string" && editionOptions.some(edition => edition.device.id === query.configuration) ? query.configuration : device.id;
   const specGroups = new Map<string, DetailRow[]>();
   for (const field of content.rows) {
@@ -217,134 +219,81 @@ export default async function DeviceDetailPage({
   const gallery = getDeviceDisplayGallery(device.id);
   const wearable = device.category === "watch" || device.category === "band";
   const highlights = wearable ? [
-    { label: "屏幕", value: typeof device.screenSize === "number" ? `${device.screenSize}\"` : String(device.specs?.caseSize ?? "按版本列示") },
+    { label: "屏幕", value: typeof device.screenSize === "number" ? device.screenSize + " 英寸" : String(device.specs?.caseSize ?? "按版本列示") },
     { label: "手机兼容性", value: String(device.specs?.compatibility ?? "待补充") },
     { label: "续航模式", value: String(device.specs?.batteryLife ?? "待补充") },
     { label: "防护", value: String(device.specs?.waterResistance ?? "待补充") },
   ] : [
     { label: "芯片", value: device.chip || "待补充" },
-    { label: "屏幕", value: typeof device.screenSize === "number" ? `${device.screenSize}\"` : "待补充" },
-    { label: "重量", value: device.weight ? `${device.weight}g` : "待补充", note: device.specs?.weightNote },
+    { label: "屏幕", value: typeof device.screenSize === "number" ? device.screenSize + " 英寸" : "待补充" },
+    { label: "重量", value: device.weight ? device.weight + " g" : "待补充", note: device.specs?.weightNote },
     { label: "AI 能力", value: typeof device.aiFeatureLevel === "number" ? `${device.aiFeatureLevel}/10` : "待补充" },
   ];
 
+  const market = device.market === "CN" ? "中国大陆" : "国际版";
   return (
-    <main className="site-main">
-      <PageHeader
-        eyebrow={`${categoryLabels[device.category]} / ${device.series}`}
-        title={device.model}
-        meta={
-          <>
-            <span className="tag tag-green">{device.releaseYear}</span>
-            <span className="tag tag-neutral">{comparisonGroupLabel}</span>
-            <span className="tag tag-amber">{formatMaybeCurrency(device.launchPrice)}</span>
-          </>
-        }
-      />
-
-      <section className="section pt-0">
-        <div className="section-inner">
-          <div className="card overflow-hidden p-6 lg:p-7">
-            <div className="grid gap-6 xl:grid-cols-[minmax(0,0.92fr)_minmax(0,1.08fr)] xl:items-start">
-              <div className="grid gap-5">
-                <DeviceImage key={device.id} image={image} gallery={gallery} showColors
-                  model={device.model} className="h-56 sm:h-64" />
-                <div className="grid gap-4">
-                  <div className="flex flex-wrap items-center gap-2">
-                    <span className="tag tag-green w-fit">{brandLabels[device.brand] ?? device.brand}</span>
-                    <span className="tag tag-neutral">{comparisonGroupLabel}</span>
-                    <span className="tag tag-amber">
-                      {`已收录 ${seriesDevices.length} 款同组型号`}
-                    </span>
-                  </div>
-                  <div className="grid gap-2">
-                    <p className="text-sm leading-7 text-[var(--text-muted)]">
-                      {comparisonGroupLabel} · {categoryLabels[device.category]} · {device.releaseYear}
-                    </p>
-                  </div>
-                </div>
-
-                <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
-                  {highlights.map(item => <div key={item.label} className="rounded-2xl bg-[var(--bg-soft)] p-4">
-                    <div className="text-[11px] font-semibold uppercase tracking-[0.16em] text-[var(--text-soft)]">{item.label}</div>
-                    <div className="mt-2 line-clamp-3 text-sm font-medium text-[var(--text-strong)]">{item.value}</div>
-                    {"note" in item && item.note && <p className="mt-1 text-xs leading-5 text-[var(--text-muted)]">{String(item.note)}</p>}
-                  </div>)}
-                </div>
-
-                <div className="rounded-2xl border border-[var(--border)] bg-white/75 p-4">
-                  <div className="text-xs font-semibold uppercase tracking-[0.16em] text-[var(--text-soft)]">数据口径</div>
-                  <p className="mt-2 text-sm leading-7 text-[var(--text-muted)]">
-                    该页面优先展示本地数据库中已收录字段，数组或布尔型字段会按实际值展开，缺失项保留“待补充”。
-                    参数图仅使用同一产品族、款式与芯片档位的真实样本，不引入原型假统计数字。
-                  </p>
-                </div>
-              </div>
-
-              <DeviceSeriesTrendExplorer activeDeviceId={device.id} devices={seriesDevices.map(({
-                id, model, releaseYear, chip, screenSize, weight, launchPrice, aiFeatureLevel,
-              }) => ({ id, model, releaseYear, chip, screenSize, weight, launchPrice, aiFeatureLevel }))} />
-            </div>
-          </div>
+    <main className="site-main studio inside profile">
+      <div className="bound">
+        <div className="profile-links">
+          <CatalogBack/>
+          <div><a href="#specs">详细参数</a><a href="#sources">资料来源</a></div>
         </div>
-      </section>
+        <div className="profile-grid">
+          <div className="profile-title">
+            <h1>{device.model}</h1>
+            <p>{brandLabels[device.brand] ?? device.brand} · {comparisonGroupLabel} · {market} · {device.releaseYear} 年</p>
+          </div>
+          <div className="profile-media">
+            <DeviceImage key={device.id} image={image} gallery={gallery} showColors model={device.model} className="detail-photo"/>
+          </div>
+          <div className="profile-basics">
+            <dl className={wearable ? "profile-facts wearable-facts" : "profile-facts"}>
+              {highlights.map(item => <div key={item.label}>
+                <dt>{item.label}</dt><dd>{item.value}</dd>
+              </div>)}
+            </dl>
+            {highlights.map(item => "note" in item && item.note ? <p className="fact-note" key={item.label}>{String(item.note)}</p> : null)}
+            <div className="profile-price">
+              <span>首发价</span><strong>{formatMaybeCurrency(device.launchPrice)}{device.launchPrice != null && (device.editions?.length ?? 0) > 1 && " 起"}</strong>
+              <a href="#prices">查看报价记录<Icon name="chev" size={15}/></a>
+            </div>
+            <DeviceActions id={device.id} model={device.model} category={device.category}/>
+          </div>
+          <DeviceSeriesTrendExplorer key={device.id} activeDeviceId={device.id} category={device.category}
+            group={device.comparisonGroupId} devices={seriesDevices.map(trendDevice)} />
+        </div>
 
-      <TickDivider className="site-container" />
-
-      <section className="section pt-0">
-        <div className="section-inner">
-          <SectionHeader
-            eyebrow="核心规格"
-            title="详细参数"
-            description="完整参数按类别分区显示，不同配置的价格与差异逐项列出。"
-          />
-
-          {editionOptions.length > 1 && <DeviceEditionSelect value={selectedId} options={editionOptions.map(edition => ({ id: edition.device.id, label: `${edition.label} · ${edition.device.releaseDate ?? edition.device.releaseYear}` }))} />}
+        <section id="specs" className="profile-section">
+          <div className="inside-title">
+            <h2>详细参数</h2>
+            {editionOptions.length > 1 && <DeviceEditionSelect value={selectedId} options={editionOptions.map(edition => ({
+              id: edition.device.id, label: edition.label + " · " + (edition.device.releaseDate ?? edition.device.releaseYear),
+            }))}/>}
+          </div>
           <DeviceSpecGrid>
             <SpecGroup title="价格参考" rows={priceRows} />
             {[...specGroups].map(([title, rows]) => <SpecGroup key={title} title={title} rows={rows} notes={content.notes.filter(note => note.group === title)} />)}
           </DeviceSpecGrid>
-        </div>
-      </section>
+        </section>
 
-      <TickDivider className="site-container" />
-
-      <section className="section pt-0">
-        <div className="section-inner">
-          <SectionHeader
-            eyebrow="数据来源"
-            title="已收录字段的证据入口"
-            description="相同页面只列一次；第三方资料是可追溯参考，不冒充品牌官方数据。"
-          />
-          <div className="grid gap-3 md:grid-cols-2">
-            {sourceRows.map((source) => (
-              <a
-                className="card group p-5 transition hover:-translate-y-0.5 hover:border-[rgba(45,90,61,0.28)] hover:shadow-md focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--primary)]"
-                href={source.sourceUrl}
-                key={source.sourceUrl}
-                rel="noreferrer"
-                target="_blank"
-              >
-                <div className="flex flex-wrap items-center justify-between gap-2">
-                  <span className={source.sourceType === "official" ? "tag tag-green" : "tag tag-amber"}>
-                    {source.sourceType === "official" ? "官方来源" : "第三方参考"}
+        <section id="sources" className="profile-section">
+          <h2>资料来源</h2>
+          <div className="profile-sources">
+            {sourceRows.map(source => (
+              <a href={source.sourceUrl} key={source.sourceUrl} rel="noreferrer" target="_blank">
+                <span>
+                  <strong>{source.hostname}<Icon name="cUp" size={16}/></strong>
+                  <span>{source.sourceType === "official" ? "官方来源" : "第三方参考"} · {source.fieldCount} 项数据
+                    {source.hasSummary ? " · 含整理描述，原文证据待补" : ""}
+                    {source.protocols.length ? " · 测试协议 " + source.protocols.join(" / ") : ""}
                   </span>
-                  <span className="text-xs text-[var(--text-soft)]">{source.hasSummary ? "历史记录日期" : "核验于"} {source.verifiedAt}</span>
-                </div>
-                <p className="mt-3 break-all text-sm font-semibold text-[var(--text-strong)]">{source.hostname}</p>
-                <p className="mt-1 text-xs leading-5 text-[var(--text-muted)]">
-                  覆盖 {source.fieldCount} 项已收录数据
-                  {source.hasSummary ? " · 含整理描述，原文证据待补" : ""}
-                  {source.protocols.length ? ` · 测试协议 ${source.protocols.join(" / ")}` : ""}
-                </p>
-                <span className="mt-4 inline-flex text-xs font-semibold text-[var(--primary)]">
-                  查看来源 <span aria-hidden="true" className="ml-1 transition group-hover:translate-x-0.5">→</span>
                 </span>
+                <span>{source.hasSummary ? "历史记录日期" : "核验于"} {source.verifiedAt}</span>
               </a>
             ))}
           </div>
-        </div>
-      </section>
+        </section>
+      </div>
     </main>
   );
 }
