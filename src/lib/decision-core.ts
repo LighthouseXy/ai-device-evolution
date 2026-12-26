@@ -26,6 +26,17 @@ const supported = (claim: Claim) => claim.value !== null && claim.evidenceIds.le
 export function resolveDecisionIntent(input: DeviceAdvisorInput): DeviceAdvisorInput {
   const text = [input.intent, ...normalizeUseCases(input.useCases)].filter(Boolean).join("，");
   const next = { ...input };
+  const purchase = input.intent?.trim() ?? "";
+  const clauses = purchase.split(/[，,。；;]/).map(value => value.trim());
+  const mainland = /^(?:我?(?:想|计划|准备|打算)?在\s*(?:中国)?大陆\s*(?:买|购买|选购)(?!的|过|了)|购买地区\s*(?:是|为|[:：])?\s*(?:中国)?大陆$)/;
+  if (next.market === undefined && clauses.some(value => mainland.test(value)) && !/或|还是|也可|改在|改到|境外|海外/.test(purchase)) {
+    next.market = "CN";
+  }
+  const newOnly = /^我?(?:想|计划|准备|打算)?(?:在\s*(?:中国)?大陆\s*)?(?:购买|选购|买|只看|只要)\s*(?:一[台部个款])?全新/;
+  if (next.conditionPreference === undefined && clauses.some(value => newOnly.test(value))
+    && !/二手|翻新|旧机也|都行|也可/.test(purchase)) {
+    next.conditionPreference = "new_only";
+  }
   const exclusions = excludedBrandNames(text);
   if (next.excludedBrands === undefined && exclusions.length) next.excludedBrands = exclusions;
   const weight = text.match(/(?:重量(?:控制在|最多|上限|不超过|低于)|不超过|轻于)\s*(\d{2,5})\s*(?:克|g\b)|(\d{2,5})\s*(?:克|g)\s*(?:以内|以下)/i);

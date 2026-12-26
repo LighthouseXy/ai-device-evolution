@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { loadTsModule as load } from "./lib/load-ts-module.mjs";
 
-const { runDecision } = load("@/lib/decision-core");
+const { runDecision, resolveDecisionIntent } = load("@/lib/decision-core");
 const { agentCatalog } = load("@/lib/decision-agent-catalog");
 const { applyDecisionPatch, parseDecisionPatch } = load("@/lib/decision-session");
 const { assessCurrentDeviceUpgrade } = load("@/lib/decision-advanced");
@@ -11,6 +11,19 @@ const now = "2026-12-25T20:00:00Z";
 const base = { category:"phone", market:"CN", conditionPreference:"new_only", budget:{ min:0, max:5500, currency:"CNY" }, minStorageGb:256 };
 const run = (intent, changes = {}) => runDecision({ ...base, intent, ...changes }, { now });
 const camera = run("拍照和游戏都要，拍照更重要");
+const purchase = "在中国大陆买全新手机，预算5500元，存储至少256GB。平时通勤看视频，周末拍小孩和宠物，偶尔打游戏，更看重拍照，哪款适合我？";
+const explicitPurchase = run(purchase, { market:undefined, conditionPreference:undefined });
+assert.equal(explicitPurchase.input.market, "CN");
+assert.equal(explicitPurchase.input.conditionPreference, "new_only");
+assert.deepEqual(explicitPurchase.assumptions, []);
+assert.deepEqual(explicitPurchase.questions, []);
+for (const intent of ["不在中国大陆买手机", "在中国大陆买还是去日本买", "旧手机在中国大陆买的", "在中国大陆买的旧机", "在中国大陆使用"]) {
+  assert.equal(resolveDecisionIntent({ intent }).market, undefined);
+}
+assert.equal(resolveDecisionIntent({ intent:"买全新或者二手都行" }).conditionPreference, undefined);
+const corrected = resolveDecisionIntent({ intent:purchase, market:"JP", conditionPreference:"used_ok" });
+assert.equal(corrected.market, "JP");
+assert.equal(corrected.conditionPreference, "used_ok");
 const games = run("拍照和游戏都要，游戏更重要");
 const ids = b => b.recommendations.map(row => row.deviceId);
 assert.notDeepEqual(ids(camera), ids(games), "Changing an explicit priority should surface a different trade-off");
