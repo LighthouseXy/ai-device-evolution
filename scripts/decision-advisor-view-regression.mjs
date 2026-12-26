@@ -110,7 +110,25 @@ for (const upgrade of [false, true]) {
   assert.equal(updated.session.revision, 2);
   assert.equal((await sessions.getOwnedDecisionSession(id, token)).input.minStorageGb, 512);
   await assert.rejects(sessions.updateOwnedDecisionSession(id, token, 1, patch, runDecision), err => err.status === 409);
+  // 模拟连续调整时，准备和提交阶段都短暂读到上一版。
+  const originalGet = cache.get;
+  let reads = 0, runs = 0;
+  const runOnce = (...args) => { runs++; return runDecision(...args); };
+  cache.get = async () => value;
+  await assert.rejects(sessions.updateOwnedDecisionSession(id, token, 2, patch, runOnce, { signal:AbortSignal.abort() }), err => err.status === 408);
+  await assert.rejects(sessions.updateOwnedDecisionSession(id, token, 2, patch, runOnce), err => err.status === 409);
+  assert.equal(runs, 0);
+  cache.get = async k => [1,2,4].includes(++reads) ? value : originalGet(k);
+  const revised = await sessions.updateOwnedDecisionSession(id, token, 2, { performancePreference:"portable" }, runOnce);
+  assert.equal(revised.session.revision, 3);
+  assert.equal(revised.session.input.minStorageGb, 512);
+  assert.equal(reads, 5);
+  assert.equal(runs, 1);
+  cache.get = originalGet;
+  await assert.rejects(sessions.updateOwnedDecisionSession(id, token, 2, patch, runOnce), err => err.status === 409);
+  assert.equal(runs, 1);
   await sessions.cancelOwnedDecisionSession(id, token);
-  await assert.rejects(sessions.updateOwnedDecisionSession(id, token, 2, patch, runDecision), err => err.status === 410);
+  await assert.rejects(sessions.updateOwnedDecisionSession(id, token, 3, patch, runOnce), err => err.status === 410);
+  assert.equal(runs, 1);
 }
 console.log("PASS encrypted regional session, ownership, revision, cancellation and browser evidence");

@@ -259,10 +259,24 @@ export async function getOwnedDecisionSessionByDecisionId(decisionId: string, be
   return null;
 }
 
+// 连续调整时，区域缓存可能暂时返回上一次写入前的版本。只重读会话，推荐和写入各执行一次。
+async function sessionForUpdate(id: string, bearer: string | null, expected: unknown, signal?: AbortSignal) {
+  let record = await ownedSession(id, bearer);
+  if (!decisionCacheEnabled() || typeof expected !== "number" || !Number.isSafeInteger(expected)) return record;
+  for (const delay of [100, 250, 500]) {
+    if (!record || record.status !== "active" || record.revision !== expected - 1) break;
+    if (signal?.aborted) throw new DecisionSessionError("Decision cancelled.", 408);
+    await new Promise<void>(resolve => setTimeout(resolve, delay));
+    if (signal?.aborted) throw new DecisionSessionError("Decision cancelled.", 408);
+    record = await ownedSession(id, bearer);
+  }
+  return record;
+}
+
 export async function updateOwnedDecisionSession(id: string, bearer: string | null, expectedRevision: unknown, rawPatch: unknown, run: DecisionRunner, options: { text?: unknown; now?: string; adaptive?: boolean; agentTurn?: boolean; signal?: AbortSignal } = {}) {
   await ensureLoaded();
   const prepared = await serialized(id, async () => {
-    const stored = await ownedSession(id, bearer);
+    const stored = await sessionForUpdate(id, bearer, expectedRevision, options.signal);
     if (!stored) throw new DecisionSessionError("Decision session not found.", 404);
     if (!Number.isInteger(expectedRevision) || expectedRevision !== stored.revision) throw new DecisionSessionError("Decision session revision conflict.", 409);
     if (stored.status !== "active") throw new DecisionSessionError("Decision session is cancelled.", 410);
@@ -304,7 +318,7 @@ export async function updateOwnedDecisionSession(id: string, bearer: string | nu
       researchRemaining: Math.max(0, MAX_RESEARCH_SOURCES_PER_SESSION - stored.researchSourcesSubmitted), modelRemaining: prepared.modelRemaining });
     includeUpgradeAssessment(bundle);
     return await serialized(id, async () => {
-      const current = await ownedSession(id, bearer);
+      const current = await sessionForUpdate(id, bearer, expectedRevision, signal);
       if (signal.aborted || !current || current.status !== "active" || activeRuns.get(id)?.generation !== generation) throw new DecisionSessionError("Decision cancelled or superseded.", 408);
       if (current.revision !== expectedRevision) throw new DecisionSessionError("Decision session revision conflict.", 409);
       const updated: StoredSession = { ...current, modelCallBudgetUsed: prepared.adaptive ? (prepared.budgetBefore ?? 0) + bundle.trace.modelCalls : Math.max(current.modelCallBudgetUsed ?? 0, (prepared.budgetBefore ?? 0) + bundle.trace.modelCalls), input: bundle.input, bundle, revision: nextRevision, updatedAt: now, expiresAt: Date.parse(now) + SESSION_TTL_MS, events: [...current.events],
