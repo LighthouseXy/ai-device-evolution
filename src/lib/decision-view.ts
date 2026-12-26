@@ -1,3 +1,4 @@
+import { nextPriceChange } from "./price-freshness";
 import type { DecisionBundle } from "@/lib/decision-types";
 
 /** 顾问页面展示推荐项、排除样例和待核查来源。完整候选池留在会话内供追问与试算使用。 */
@@ -28,7 +29,8 @@ export function decisionForResponse(request: Request, decision: DecisionBundle):
     ...decision.unresolved.flatMap(gap => gap.sourceIds),
   ]);
   return {
-    ...decision, priceLeads, candidates: rows, alternatives: [], excluded,
+    ...decision, nextPriceChangeAt: nextPriceChange(decision.offers, Date.parse(decision.evaluatedAt)),
+    priceLeads, candidates: rows, alternatives: [], excluded,
     exclusionSummary: decision.exclusionSummary ?? {
       count: decision.excluded.length,
       keys: [...new Set(decision.excluded.flatMap(row => row.constraints.map(item => item.key)))],

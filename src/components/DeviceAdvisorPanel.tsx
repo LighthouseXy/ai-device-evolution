@@ -1,5 +1,8 @@
 "use client";
 
+import AdvisorMemory from "./AdvisorMemory";
+import { createAdvisorReuse, type LiveSession } from "@/lib/advisor-reuse";
+import { applicableFilters, type AdvisorPreference } from "@/lib/advisor-memory";
 import dynamic from "next/dynamic";
 import Icon from "./studio/Icon";
 import CurrentDevice from "./studio/CurrentDevice";
@@ -21,6 +24,7 @@ import type {
   DeviceAdvisorOutput,
 } from "@/lib/device-advisor";
 
+const reuse = createAdvisorReuse();
 const DeviceAdvisorResult = dynamic(() => import("@/components/DeviceAdvisorResult"));
 const DecisionAdvancedPanel = dynamic(() => import("@/components/DecisionAdvancedPanel"), { loading: () => null });
 const DecisionResearchPanel = dynamic(() => import("@/components/DecisionResearchPanel"), { loading: () => null });
@@ -115,7 +119,7 @@ function getReadableAdvisorError(status: number, payload: { error?: string } | n
   const text = payload?.error ?? "";
 
   if (status === 413) return "请求或结果过大，请缩小品类或精简输入后重试。";
-  if (status === 409) return "当前需求已经更新，请按最新结果重新调整。";
+  if (status === 409) return "会话版本已变化，请按当前条件重新开始。";
   if (status === 429) return "操作频率较高，请稍后再试。";
   if (status === 410 || status === 404) return "会话已过期，请按当前条件重新开始。";
   if (status === 400) {
@@ -184,8 +188,9 @@ function AdvisorForm({ initialCategory, categories, scope, task, setTask, upgrad
   const [closing, setClosing] = useState(false);
   const [result, setResult] = useSessionState<DeviceAdvisorOutput | null>(scoped(ADVISOR_RESULT_CACHE_KEY), null);
   // 站内切换保留追问能力，刷新后只恢复不含令牌的结果。
-  const [activeSession, setActiveSession] = useSessionState<{ id: string; token: string; revision: number } | null>(
+  const [activeSession, setActiveSession] = useSessionState<LiveSession | null>(
     scoped("advisor:live"), null, { persist: false });
+  const [reused, setReused] = useState(false);
   const panelRef = useRef<HTMLElement>(null);
   const revealResult = () => requestAnimationFrame(() => {
     if (panelRef.current?.isConnected) {
@@ -240,7 +245,10 @@ function AdvisorForm({ initialCategory, categories, scope, task, setTask, upgrad
       setFilters(Object.fromEntries(Object.entries(confirmedInput).filter(([key, value]) =>
         extras.includes(key) && value !== undefined && (!Array.isArray(value) || value.length))));
     }
-    void closeSession();
+    setActiveSession(null);
+    setReused(false);
+    setFollowUp("");
+    setNeedsClarification("");
     setResult(null);
     setError("");
   };
@@ -295,6 +303,8 @@ function AdvisorForm({ initialCategory, categories, scope, task, setTask, upgrad
   const closeSession = async (session: { id: string; token: string } | null = activeSession, confirm = false) => {
     if (!session) return;
     const discard = () => {
+      reuse.forget(session.id);
+      setReused(false);
       setActiveSession(previous => previous?.id === session.id ? null : previous);
       setFollowUp("");
       setNeedsClarification("");
@@ -318,8 +328,17 @@ function AdvisorForm({ initialCategory, categories, scope, task, setTask, upgrad
       if (confirm) setClosing(false);
     }
   };
-  const startSession = async (input: DeviceAdvisorInput) => {
-    if (loading) return;
+  const startSession = async (input: DeviceAdvisorInput, refresh = false) => {
+    if (loading || closing || requestController.current) return;
+    const hit = !refresh && reuse.find(scope, input);
+    setReused(Boolean(hit));
+    if (hit) {
+      setError("");
+      setActiveSession(hit.session);
+      setResult(hit.result);
+      revealResult();
+      return;
+    }
     const previousResult = result;
     const controller = new AbortController(); requestController.current = controller;
     setLoading(true);
@@ -344,12 +363,14 @@ function AdvisorForm({ initialCategory, categories, scope, task, setTask, upgrad
         throw new Error(getReadableAdvisorError(response.status, payload));
       }
 
-      const payload = await response.json() as { session?: { id?: string; revision?: number }; token?: string; advisor?: DeviceAdvisorOutput };
+      const payload = await response.json() as { session?: { id?: string; revision?: number; expiresAt: number }; token?: string; advisor?: DeviceAdvisorOutput };
       const session = payload.session;
       if (!session?.id || !Number.isInteger(session.revision) || !payload.advisor || typeof payload.token !== "string") {
         throw new Error("决策会话响应格式无效。");
       }
-      setActiveSession({ id: session.id, revision: session.revision as number, token: payload.token });
+      const live = { id: session.id, revision: session.revision as number, token: payload.token, expiresAt: session.expiresAt };
+      reuse.save(scope, live, payload.advisor, input);
+      setActiveSession(live);
       setResult(payload.advisor);
     } catch (cause) {
       setResult(previousResult);
@@ -361,6 +382,8 @@ function AdvisorForm({ initialCategory, categories, scope, task, setTask, upgrad
     }
   };
   const clearTask = () => {
+    reuse.clear(scope);
+    setReused(false);
     setTask(null);
     setFilters({});
     setBudgetMin(3000);
@@ -376,24 +399,52 @@ function AdvisorForm({ initialCategory, categories, scope, task, setTask, upgrad
     setResult(null);
     void closeSession();
   };
-  const submit = async (event: FormEvent<HTMLFormElement>) => {
-    event.preventDefault();
-    if (upgrade && !currentId || onlySelected && !items.length) return;
-    await startSession({
+  const formInput: DeviceAdvisorInput = {
       ...filters,
       ...(items.length ? { comparisonItems: items, onlySelected } : {}),
       ...(upgrade ? { replacementIntent: "upgrade", currentDeviceIds: [currentId] } : {}),
       budget: { min: budgetMin, max: budgetMax, currency: "CNY" }, category,
-      useCases: normalizeUseCases(useCasesText), intent: intent.trim() || undefined, conditionPreference, batteryPriority });
+      useCases: normalizeUseCases(useCasesText), intent: intent.trim() || undefined, conditionPreference, batteryPriority,
+  };
+  const applyPreference = (preference: AdvisorPreference) => {
+    const explicit = advisorTextFilters(intent);
+    if (explicit.budgetMin === undefined && explicit.budgetMax === undefined &&
+        task?.search?.budgetMin === undefined && task?.search?.budgetMax === undefined) {
+      setBudgetMin(preference.budgetMin);
+      setBudgetMax(preference.budgetMax);
+    }
+    setConditionPreference(preference.conditionPreference);
+    setBatteryPriority(preference.batteryPriority);
+    if (!/不要|不想|不打|不考虑|不喜欢|不用|不需要|不玩|不拍/.test(intent)) {
+      setUseCasesText([...new Set([...selectedCases, ...preference.scenarios])].slice(0, 8).join(" / "));
+    }
+    setFilters({ ...applicableFilters(formInput, preference), ...filters });
+    const device = deviceNames.get(preference.currentId);
+    if (upgrade && !currentId && device && (category === "all" || device.category === category)) setCurrentId(device.id);
+    clearError();
+  };
+  const submit = async (event: FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    if (upgrade && !currentId || onlySelected && !items.length) return;
+    await startSession(formInput);
   };
   const restartSnapshot = () => {
-    // Re-submit only the confirmed requirements. No stored credential is restored.
-    if (confirmedInput) void startSession(confirmedInput);
+    // 主动重新生成时使用已确认条件，跳过复用。
+    if (confirmedInput) void startSession(confirmedInput, true);
+  };
+
+  const acceptUpdate = (session: LiveSession, advisor: DeviceAdvisorOutput, clarification = "") => {
+    if (!clarification) reuse.save(scope, session, advisor);
+    setActiveSession(session);
+    setResult(advisor);
+    setNeedsClarification(clarification);
   };
 
   const continueSession = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     if (!activeSession || loading || closing || !followUp.trim()) return;
+    reuse.forget(activeSession.id);
+    setReused(false);
     const controller = new AbortController(); requestController.current = controller;
     setLoading(true);
     setError("");
@@ -406,17 +457,16 @@ function AdvisorForm({ initialCategory, categories, scope, task, setTask, upgrad
       const payload = await response.json().catch(() => null) as {
         error?: string;
         needsClarification?: string;
-        session?: { id?: string; revision?: number };
+        session?: { id?: string; revision?: number; expiresAt: number };
         advisor?: DeviceAdvisorOutput;
       } | null;
       if (!response.ok || payload?.session?.id !== activeSession.id || !Number.isInteger(payload.session.revision) || !payload.advisor) {
-        if (response.status === 404 || response.status === 410) setActiveSession(null);
+        if ([404, 409, 410].includes(response.status)) setActiveSession(null);
         throw new Error(getReadableAdvisorError(response.status, payload));
       }
-      setActiveSession({ ...activeSession, revision: payload.session.revision as number });
-      setResult(payload.advisor);
+      acceptUpdate({ ...activeSession, revision: payload.session.revision as number, expiresAt: payload.session.expiresAt },
+        payload.advisor, payload.needsClarification);
       setFollowUp("");
-      setNeedsClarification(payload.needsClarification ?? "");
     } catch (cause) {
       setError(controller.signal.aborted ? "已停止本次决策，保留上次收到的结果。" : cause instanceof Error ? cause.message : "设备顾问请求失败");
     } finally {
@@ -428,6 +478,8 @@ function AdvisorForm({ initialCategory, categories, scope, task, setTask, upgrad
 
   const applyAdvanced = async (patch: Partial<DeviceAdvisorInput>) => {
     if (!activeSession || loading || closing) return;
+    reuse.forget(activeSession.id);
+    setReused(false);
     const controller = new AbortController(); requestController.current = controller;
     setLoading(true); setError("");
     try {
@@ -437,10 +489,10 @@ function AdvisorForm({ initialCategory, categories, scope, task, setTask, upgrad
       });
       const payload = await response.json();
       if (!response.ok || payload.session?.id !== activeSession.id || !Number.isInteger(payload.session?.revision) || !payload.advisor) {
-        if (response.status === 404 || response.status === 410) setActiveSession(null);
+        if ([404, 409, 410].includes(response.status)) setActiveSession(null);
         throw new Error(getReadableAdvisorError(response.status, payload));
       }
-      setActiveSession({ ...activeSession, revision: payload.session.revision }); setResult(payload.advisor); setNeedsClarification("");
+      acceptUpdate({ ...activeSession, revision: payload.session.revision, expiresAt: payload.session.expiresAt }, payload.advisor);
     } catch (cause) {
       setError(controller.signal.aborted ? "已停止本次决策，保留上次收到的结果。" : cause instanceof Error ? cause.message : "需求更新失败");
     }
@@ -535,6 +587,7 @@ function AdvisorForm({ initialCategory, categories, scope, task, setTask, upgrad
               </label>
             </div>
           </details>
+          <AdvisorMemory input={formInput} label={deviceLabel} onApply={upgrade && !devices.length ? undefined : applyPreference}/>
           <div className="advisor-submit">
             {!task?.items.length && (task?.query || task?.currentId || task?.search) && <button type="button" className="reset" onClick={clearTask}>清除转入资料</button>}
             <button className="action-primary" type="submit" disabled={loading || (upgrade && (!currentId || !devices.length)) || (onlySelected && !items.length)} aria-busy={loading}>
@@ -545,8 +598,9 @@ function AdvisorForm({ initialCategory, categories, scope, task, setTask, upgrad
       </form>}
 
       {result && <div className="advisor-receipt" tabIndex={-1}>
-        <span>{historical ? "历史结果 · 只读快照" : "当前会话结果"}</span>
-        <div className="flex gap-4">
+        <span>{historical ? "历史结果 · 只读快照" : reused ? "已复用上次推荐" : "当前会话结果"}</span>
+        <div className="flex flex-wrap gap-4">
+          {reused && <button type="button" className="reset" disabled={loading || closing} onClick={restartSnapshot}>重新生成</button>}
           {activeSession && <button type="button" className="reset" disabled={loading} onClick={() => document.getElementById("advisor-followup")?.focus()}>补充条件 ↓</button>}
           <button type="button" className="reset" disabled={loading || closing} onClick={editRequirements}>修改需求</button>
         </div>
@@ -565,6 +619,7 @@ function AdvisorForm({ initialCategory, categories, scope, task, setTask, upgrad
           <summary>完整换机评估</summary>
           <UpgradeExplanation result={{ ...result.decision.assessment, decision: result.decision }} label={deviceLabel} />
         </details>}
+        {confirmedInput && <AdvisorMemory input={confirmedInput} label={deviceLabel}/>}
         <details className="advisor-snapshot"><summary>查看本次需求与条件</summary>
         <p>{historical ? "恢复的结果可按原条件重新开始。" : "继续调整与比较均基于下方已确认条件。"}
           {result.decision && ` 结果需求版本 ${result.decision.intentRevision}。`}</p>

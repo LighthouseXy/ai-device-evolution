@@ -24,6 +24,7 @@ export type AgentTrace = {
 export type DecisionBundle = {
   schemaVersion: "2"; decisionId: string; intentRevision: number; snapshotId: string; evaluatedAt: string;
   status: "needs_input" | "running" | "completed" | "partial" | "insufficient_evidence" | "blocked" | "failed";
+  nextPriceChangeAt?: number;
   priceLeads?: Array<{ deviceId: string; model: string }>;
   preference?: import("@/lib/decision-preferences").PreferenceProfile;
   input: DeviceAdvisorInput; recommendations: DecisionCandidate[]; alternatives: DecisionCandidate[];

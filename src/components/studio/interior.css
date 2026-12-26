@@ -373,6 +373,16 @@
 .advisor-options summary span { font-size: 13px; color: var(--sub); gap: 10px; }
 .advisor-options[open] summary svg { transform: rotate(180deg); }
 .advisor-options > div { grid-template-columns: 1fr 1fr 1.4fr; padding: 0 0 20px; }
+.advisor-memory { display: flex; align-items: baseline; flex-wrap: wrap; gap: 0 16px; font-size: 13px; color: var(--sub); }
+.advisor-memory details { flex: 1 1 160px; min-width: 0; }
+.advisor-memory summary { display: flex; align-items: center; gap: 6px; min-height: 36px; cursor: pointer; list-style: none; }
+.advisor-memory summary::-webkit-details-marker { display: none; }
+.advisor-memory details[open] svg { transform: rotate(180deg); }
+.advisor-memory details p { line-height: 1.7; margin: 4px 0; overflow-wrap: anywhere; }
+.advisor-memory > div { display: flex; gap: 16px; margin-left: auto; }
+.advisor-memory button { min-height: 36px; }
+.advisor-memory > span:not(:empty) { flex-basis: 100%; padding-top: 4px; }
+.advisor-receipt { flex-wrap: wrap; }
 .advisor-submit { justify-content: flex-end; gap: 18px; }
 .advisor-view .advisor-submit .action-primary { font-size: 15px; min-width: 150px; min-height: 46px; }
 .advisor-items { padding: 14px 16px; background: var(--tint); border-radius: 14px; }
