@@ -7,7 +7,7 @@ import { advisorScenarios, commonScenarios } from "@/lib/advisor-scenarios";
 import { normalizeUseCases } from "@/lib/device-advisor-normalize";
 import { useSearchParams } from "next/navigation";
 import { advisorTextFilters, advisorSearchDraft, advisorStateKey, handoffKey, removeSearchBudget, removeSearchMemory, removeSearchStorage, type AdvisorHandoff } from "@/lib/advisor-handoff";
-import { type FormEvent, type ReactNode, useEffect, useMemo, useState, useRef } from "react";
+import { type FormEvent, type ReactNode, Suspense, useEffect, useMemo, useState, useRef } from "react";
 import {
   categoryLabels,
   type DeviceCategory,
@@ -21,12 +21,12 @@ import type {
   DeviceAdvisorOutput,
 } from "@/lib/device-advisor";
 
-const DeviceAdvisorResult = dynamic(() => import("@/components/DeviceAdvisorResult"), {
-  loading: () => <p role="status" className="advisor-loading">正在读取评估结果…</p>,
+const DeviceAdvisorResult = dynamic(() => import("@/components/DeviceAdvisorResult"));
+const DecisionAdvancedPanel = dynamic(() => import("@/components/DecisionAdvancedPanel"), { loading: () => null });
+const DecisionResearchPanel = dynamic(() => import("@/components/DecisionResearchPanel"), { loading: () => null });
+const UpgradeExplanation = dynamic(() => import("@/components/DecisionEvidence").then(module => module.UpgradeExplanation), {
+  loading: () => <p role="status">正在读取换机详情…</p>,
 });
-const DecisionAdvancedPanel = dynamic(() => import("@/components/DecisionAdvancedPanel"));
-const DecisionResearchPanel = dynamic(() => import("@/components/DecisionResearchPanel"));
-const UpgradeExplanation = dynamic(() => import("@/components/DecisionEvidence").then(module => module.UpgradeExplanation));
 
 type DeviceAdvisorPanelProps = {
   initialCategory: DeviceCategory;
@@ -203,6 +203,9 @@ function AdvisorForm({ initialCategory, categories, scope, task, setTask, upgrad
   const [needsClarification, setNeedsClarification] = useState("");
 
   const requestController = useRef<AbortController | null>(null);
+
+  // 在确认换机前或选购请求处理中获取结果组件，不提前创建会话。
+  const prepareResult = loading || (upgrade && Boolean(currentId));
 
   const needsDevices = upgrade || loading || Boolean(result || task?.items.length);
   const [devices, setDevices] = useState<AdvisorDevice[]>([]);
@@ -548,12 +551,15 @@ function AdvisorForm({ initialCategory, categories, scope, task, setTask, upgrad
           <button type="button" className="reset" disabled={loading || closing} onClick={editRequirements}>修改需求</button>
         </div>
       </div>}
-      {loading ? <div className="advisor-progress">
+      {loading && <div className="advisor-progress">
         <span role="status">{result ? "正在更新推荐" : upgrade ? "正在对照旧机和候选机型" : "正在核对预算和候选配置"}</span>
         <button type="button" className="reset" onClick={() => requestController.current?.abort()}>停止本次决策</button>
-      </div> : (error || result) && <DeviceAdvisorResult error={error} result={result} devices={deviceNames}
-        onAdjust={activeSession && !closing ? patch => void applyAdvanced(patch) : undefined}
-        onConfirmMarket={activeSession && !closing ? () => void applyAdvanced({ market: "CN" }) : undefined} />}
+      </div>}
+      <Suspense fallback={!loading && (result || error) ? <p role="status" className="advisor-loading">正在读取评估结果…</p> : null}>
+        {(prepareResult || error || result) && <DeviceAdvisorResult error={loading ? "" : error} result={loading ? null : result} devices={deviceNames}
+          onAdjust={activeSession && !closing ? patch => void applyAdvanced(patch) : undefined}
+          onConfirmMarket={activeSession && !closing ? () => void applyAdvanced({ market: "CN" }) : undefined} />}
+      </Suspense>
       {result && !loading && <section className="advisor-proof text-sm leading-6" aria-label="结果对应需求">
         {result.decision?.assessment && <details className="advisor-fold">
           <summary>完整换机评估</summary>

@@ -27,7 +27,12 @@ try {
   const read = (ms, policy, ids) => buildDecisionCatalog(ids, at(ms), policy, timing);
   const first = read(0);
   assert.equal(timing.source, "snapshot");
-  assert.ok(Object.isFrozen(first.claims[0]) && Object.isFrozen(first.devices[0].raw));
+  function checkFrozen(value) {
+    if (!value || typeof value !== "object") return;
+    assert.ok(Object.isFrozen(value));
+    for (const child of Object.values(value)) checkFrozen(child);
+  }
+  checkFrozen(first);
   const expiry = 7 * 86400000;
   for (const offset of [0, expiry, expiry + 1, 0]) {
     assert.deepEqual(read(offset), baseline(undefined, at(offset)));

@@ -1,3 +1,4 @@
+import { createdDecisionResponse, decisionRegion } from "@/lib/decision-response";
 import type { CatalogTiming } from "@/lib/decision-domain";
 import { decisionForResponse } from "@/lib/decision-view";
 import { advisorRunnerFor } from "@/lib/decision-agent";
@@ -11,8 +12,12 @@ import { createDecisionSession, DecisionSessionError, normalizeDecisionInput, se
 export const runtime = "nodejs";
 const PRIVATE_HEADERS = { "Cache-Control": "private, no-store" };
 
+// 标记本模块首次处理请求。平台调度与实例启动发生在进入处理函数之前。
+let firstRequest = true;
 export async function POST(request: Request) {
   const started = performance.now();
+  const first = firstRequest;
+  firstRequest = false;
   let release: (() => void) | undefined;
   try {
     release = acquireDecisionQuota(request);
@@ -22,8 +27,13 @@ export async function POST(request: Request) {
     if (!input) throw new DecisionSessionError("Decision requirements are invalid or empty.", 400);
     const timings: { catalog: CatalogTiming; saveMs?: number } = { catalog: {} };
     const created = await createDecisionSession(input, advisorRunnerFor(request), { signal: request.signal, timings });
-    const response = NextResponse.json({ session: sessionForResponse(request, created.session), token: created.token, advisor: decisionToAdvisorOutput(decisionForResponse(request, created.session.bundle)), persistence: sessionPersistenceInfo() }, { status: 201, headers: PRIVATE_HEADERS });
+    const response = createdDecisionResponse(request, {
+      session: sessionForResponse(request, created.session), token: created.token,
+      advisor: decisionToAdvisorOutput(decisionForResponse(request, created.session.bundle)),
+      persistence: sessionPersistenceInfo(),
+    });
     response.headers.set("Server-Timing", [
+      `region;desc="${decisionRegion()}"`, `module;desc="${first ? "first" : "reused"}"`,
       `catalog;dur=${timings.catalog.ms?.toFixed(1) ?? 0};desc="${timings.catalog.source ?? "unknown"}"`,
       `engine;dur=${created.session.bundle.trace.agent?.elapsedMs ?? 0}`,
       `save;dur=${timings.saveMs?.toFixed(1) ?? 0}`,

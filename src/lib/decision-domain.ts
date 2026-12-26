@@ -266,11 +266,16 @@ const catalogCache = new Map<string, CatalogFacts & { evaluated?: DecisionCatalo
 const fullScope = [...rawById.keys()].sort();
 const fullScopeKey = JSON.stringify(fullScope);
 const MAX_CATALOG_CACHE_ENTRIES = 16;
-function freezeTree<T>(value: T, seen = new WeakSet<object>()): T {
-  if (!value || typeof value !== "object" || seen.has(value as object)) return value;
-  seen.add(value as object);
-  for (const child of Object.values(value as Record<string, unknown>)) freezeTree(child, seen);
-  return Object.freeze(value);
+// 输入来自 structuredClone 或快照解码。先冻结父节点，遇到共享对象即可跳过重复遍历。
+function freezeTree<T>(value: T): T {
+  if (!value || typeof value !== "object" || Object.isFrozen(value)) return value;
+  Object.freeze(value);
+  if (Array.isArray(value)) {
+    for (const child of value) freezeTree(child);
+  } else {
+    for (const key of Object.keys(value)) freezeTree((value as Record<string, unknown>)[key]);
+  }
+  return value;
 }
 
 function prepareCatalog(scope: string[], now: string, policy: DecisionFreshnessPolicy): CatalogFacts {

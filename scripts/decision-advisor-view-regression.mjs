@@ -1,4 +1,5 @@
 import assert from "node:assert/strict";
+import { brotliDecompressSync, gunzipSync } from "node:zlib";
 import { loadTsModule } from "./lib/load-ts-module.mjs";
 
 const records = new Map();
@@ -36,6 +37,7 @@ const { runDecision } = loadTsModule("@/lib/decision-core");
 const { decisionForResponse } = loadTsModule("@/lib/decision-view");
 const { buildDecisionComparison } = loadTsModule("@/lib/decision-comparison");
 const sessions = loadTsModule("@/lib/decision-session");
+const { createdDecisionResponse } = loadTsModule("@/lib/decision-response");
 const api = new Request("https://example.test");
 const browser = new Request(api, { headers: { "X-Decision-View": "advisor" } });
 for (const upgrade of [false, true]) {
@@ -87,6 +89,21 @@ for (const upgrade of [false, true]) {
   }
   const bytes = data => Buffer.byteLength(JSON.stringify(data));
   assert.ok(bytes(view) < bytes(bundle) / 4);
+  const payload = { token, session:sessions.sessionForResponse(browser, session), advisor:{ decision:view } };
+  for (const [accept, codec] of [["gzip, deflate, br","br"],["br;q=0, gzip","gzip"],["gzip;q=0.9, br;q=0.5","gzip"],["br;q=0, gzip;q=0",null],["identity",null]]) {
+    const request = new Request(api,{headers:{"X-Decision-View":"advisor","Accept-Encoding":accept}});
+    const response = createdDecisionResponse(request,payload);
+    assert.equal(response.status,201);
+    assert.match(response.headers.get("cache-control"),/private, no-store/);
+    assert.match(response.headers.get("vary"),/Accept-Encoding/i);
+    assert.equal(response.headers.get("content-encoding"),codec);
+    const body = Buffer.from(await response.arrayBuffer());
+    const decoded = codec === "br" ? brotliDecompressSync(body) : codec === "gzip" ? gunzipSync(body) : body;
+    assert.equal(decoded.toString(),JSON.stringify(payload));
+    if(codec)assert.ok(body.length < bytes(payload) / 3);
+  }
+  const regular = createdDecisionResponse(new Request(api,{headers:{"Accept-Encoding":"br"}}),payload);
+  assert.equal(regular.headers.get("content-encoding"),null);
   console.log({ upgrade, full: bytes(bundle), page: bytes(view), encrypted: bytes(value) });
   const patch = { minStorageGb: 512 };
   const updated = await sessions.updateOwnedDecisionSession(id, token, 1, patch, runDecision);
