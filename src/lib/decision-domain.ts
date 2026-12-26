@@ -1,5 +1,9 @@
 import { DEFAULT_DECISION_FRESHNESS_POLICY, priceBatchAt, isPriceStale } from "@/lib/price-snapshots";
 import "server-only";
+import { readFileSync } from "node:fs";
+import { join } from "node:path";
+import { deserialize } from "node:v8";
+import { gunzipSync } from "node:zlib";
 import { createHash } from "node:crypto";
 import { allDevices, allDevicesFlat, catalogDevicesFlat, getCatalogDevice, type DbDevice, type DeviceBenchmark, type FlattenedDevice, type PriceField, type DeviceConfiguration, type SpecField } from "@/lib/devices-db";
 import { configurationKey, getPriceConfiguration, getValidPriceFields, type DeviceConfiguration as CanonicalConfiguration } from "@/lib/device-configurations";
@@ -257,7 +261,8 @@ function buildDecisionCatalogBase(deviceIds?: string[], now = new Date().toISOSt
   return { ...catalog, snapshotId: "" };
 }
 
-const catalogCache = new Map<string, { catalog: DecisionCatalog; sourceSnapshotHash: string; evaluated?: DecisionCatalog }>();
+type CatalogFacts = { catalog: DecisionCatalog; sourceSnapshotHash: string };
+const catalogCache = new Map<string, CatalogFacts & { evaluated?: DecisionCatalog }>();
 const fullScope = [...rawById.keys()].sort();
 const fullScopeKey = JSON.stringify(fullScope);
 const MAX_CATALOG_CACHE_ENTRIES = 16;
@@ -268,34 +273,67 @@ function freezeTree<T>(value: T, seen = new WeakSet<object>()): T {
   return Object.freeze(value);
 }
 
+function prepareCatalog(scope: string[], now: string, policy: DecisionFreshnessPolicy): CatalogFacts {
+  const built = buildDecisionCatalogBase(scope, now, policy);
+  const catalog = structuredClone(built);
+  catalog.offers = catalog.offers.map(offer => ({ ...offer, stale: false, priceKind: offer.originalPriceKind === "launch" ? "launch" : "current" }));
+  catalog.coverage.freshOfferCount = 0;
+  const rawUnionCount = new Set([...catalog.offers.filter(offer => offer.originalPriceKind === "current" || offer.originalPriceKind === "used").map(offer => offer.rawDeviceId)]).size;
+  const freshByCondition = { new: 0, used: 0, refurbished: 0, unknown: 0 };
+  catalog.coverage = { ...catalog.coverage, rawUnionCount, freshByCondition, configurationEvidenceCount: catalog.claims.filter(claim => claim.predicate === "configuration" && claim.evidenceIds.length > 0).length };
+  const sourceSnapshotHash = idFor("source-snapshot", {
+    devices: catalog.devices.map(device => [device.id, device.brand, device.model, device.variant, device.category, device.releaseYear, device.legacyIds]),
+    variants: catalog.variants.map(variant => [variant.id, variant.identityStatus, variant.legacyIds, configIdentity(variant.exactConfiguration), configIdentity(variant.quoteConfiguration ?? null)]),
+    offers: catalog.offers.map(offer => offer.id), claims: catalog.claims.map(claim => [claim.id, claim.status, claim.evidenceIds]),
+    sources: catalog.sources.map(source => source.id), merchantSkus: catalog.merchantSkus.map(sku => sku.id),
+    coverage: { ...catalog.coverage, freshOfferCount: 0 },
+  });
+  return { catalog: freezeTree(catalog), sourceSnapshotHash };
+}
+
+/** 生产构建只固化目录事实。请求时间决定可用的报价批次和时效。 */
+export function prepareDecisionSnapshot(now: string) {
+  return {
+    batch: priceBatchAt(Date.parse(now)),
+    facts: prepareCatalog(fullScope, now, DEFAULT_DECISION_FRESHNESS_POLICY),
+  };
+}
+
+function loadBuildSnapshot(batch: number): CatalogFacts | undefined {
+  const expected = process.env.DECISION_CATALOG_SHA256;
+  if (!expected) return;
+  try {
+    const bytes = readFileSync(join(process.cwd(), "generated/decision-catalog.gz"));
+    if (createHash("sha256").update(bytes).digest("hex") !== expected) return;
+    const snapshot: ReturnType<typeof prepareDecisionSnapshot> = deserialize(gunzipSync(bytes, { maxOutputLength: 64 * 1024 * 1024 }));
+    if (snapshot.batch !== batch) return;
+    return { ...snapshot.facts, catalog: freezeTree(snapshot.facts.catalog) };
+  } catch {
+    // 文件缺失或运行环境无法解码时，沿用原有构建和校验流程。
+    return;
+  }
+}
+
+export type CatalogTiming = { source?: "snapshot" | "build" | "memory"; ms?: number };
+
 /** Reuse immutable source facts; recompute time-sensitive offer state for each evaluation. */
-export function buildDecisionCatalog(deviceIds?: string[], now = new Date().toISOString(), policy: DecisionFreshnessPolicy = DEFAULT_DECISION_FRESHNESS_POLICY): DecisionCatalog {
+export function buildDecisionCatalog(deviceIds?: string[], now = new Date().toISOString(), policy: DecisionFreshnessPolicy = DEFAULT_DECISION_FRESHNESS_POLICY, timings?: CatalogTiming): DecisionCatalog {
   const nowMs = Date.parse(now);
   if (!Number.isFinite(nowMs)) throw new Error("Invalid decision catalog clock");
   if (!Number.isFinite(policy.currentDays) || policy.currentDays < 0 || !Number.isFinite(policy.usedDays) || policy.usedDays < 0) throw new Error("Invalid decision freshness policy");
   const scope = deviceIds === undefined ? fullScope : [...new Set(deviceIds.filter(id => rawById.has(id)))].sort();
   const scopeKey = scope === fullScope ? fullScopeKey : JSON.stringify(scope);
-  const cacheKey = JSON.stringify([policy, priceBatchAt(nowMs)]) + scopeKey;
+  const batch = priceBatchAt(nowMs);
+  const cacheKey = JSON.stringify([policy, batch]) + scopeKey;
   let entry = catalogCache.get(cacheKey);
   if (entry) {
+    if (timings) timings.source = "memory";
     catalogCache.delete(cacheKey);
     catalogCache.set(cacheKey, entry);
   } else {
-    const built = buildDecisionCatalogBase(scope, now, policy);
-    const catalog = structuredClone(built);
-    catalog.offers = catalog.offers.map(offer => ({ ...offer, stale: false, priceKind: offer.originalPriceKind === "launch" ? "launch" : "current" }));
-    catalog.coverage.freshOfferCount = 0;
-    const rawUnionCount = new Set([...catalog.offers.filter(offer => offer.originalPriceKind === "current" || offer.originalPriceKind === "used").map(offer => offer.rawDeviceId)]).size;
-    const freshByCondition = { new: 0, used: 0, refurbished: 0, unknown: 0 };
-    catalog.coverage = { ...catalog.coverage, rawUnionCount, freshByCondition, configurationEvidenceCount: catalog.claims.filter(claim => claim.predicate === "configuration" && claim.evidenceIds.length > 0).length };
-    const sourceSnapshotHash = idFor("source-snapshot", {
-      devices: catalog.devices.map(device => [device.id, device.brand, device.model, device.variant, device.category, device.releaseYear, device.legacyIds]),
-      variants: catalog.variants.map(variant => [variant.id, variant.identityStatus, variant.legacyIds, configIdentity(variant.exactConfiguration), configIdentity(variant.quoteConfiguration ?? null)]),
-      offers: catalog.offers.map(offer => offer.id), claims: catalog.claims.map(claim => [claim.id, claim.status, claim.evidenceIds]),
-      sources: catalog.sources.map(source => source.id), merchantSkus: catalog.merchantSkus.map(sku => sku.id),
-      coverage: { ...catalog.coverage, freshOfferCount: 0 },
-    });
-    entry = { catalog: freezeTree(catalog), sourceSnapshotHash };
+    const snapshot = scopeKey === fullScopeKey ? loadBuildSnapshot(batch) : undefined;
+    if (timings) timings.source = snapshot ? "snapshot" : "build";
+    entry = snapshot ?? prepareCatalog(scope, now, policy);
     catalogCache.set(cacheKey, entry);
     if (catalogCache.size > MAX_CATALOG_CACHE_ENTRIES) catalogCache.delete(catalogCache.keys().next().value!);
   }

@@ -39,7 +39,9 @@ async function scenario(width, upgrade) {
     assert.equal(d.budget.status,"unknown");
     assert.ok(d.recommendations.length && d.recommendations.every(row=>row.constraintResults.every(c=>c.status!=="fail")));
     await page.waitForFunction(model=>document.querySelector(".advisor-output article")?.textContent?.includes(model),d.recommendations[0].model);
-    steps.push({name,ms:Math.round(performance.now()-start),serverMs:d.trace.agent.elapsedMs,revision:session.revision,
+    const ms = Math.round(performance.now()-start);
+    const timings = await response.headerValue("server-timing");
+    steps.push({name,ms,timings,serverMs:d.trace.agent.elapsedMs,revision:session.revision,
       preference:d.preference, budget:d.input.budget, devices:d.recommendations.map(r=>r.model), calls:d.trace.modelCalls});
     console.log(label, name, steps.at(-1).ms, steps.at(-1).devices.join(" / "));
     await shot(name);

@@ -4,7 +4,7 @@ import { isRecommendationBrandEligible, RECOMMENDATION_POLICY_VERSION } from "@/
 import { getCatalogDevice } from "@/lib/devices-db";
 import "server-only";
 import { createHash } from "node:crypto";
-import { buildDecisionCatalog, isEstimatedOffer, resolveDecisionDevice, type DecisionCatalog, type Claim, type CanonicalVariant, type OfferSnapshot } from "@/lib/decision-domain";
+import { buildDecisionCatalog, isEstimatedOffer, resolveDecisionDevice, type CatalogTiming, type DecisionCatalog, type Claim, type CanonicalVariant, type OfferSnapshot } from "@/lib/decision-domain";
 import { normalizeBudget, normalizeDeviceAdvisorInput, normalizeUseCases } from "@/lib/device-advisor-normalize";
 import { CATEGORY_KEYWORDS, type DeviceAdvisorInput, type DeviceAdvisorOutput } from "@/lib/device-advisor-types";
 import type { ConstraintResult, DecisionBundle, DecisionCandidate, EvidenceGap } from "@/lib/decision-types";
@@ -13,7 +13,7 @@ import { reviewConfigurationFields } from "@/lib/decision-source-adapter";
 export type { DecisionBundle } from "@/lib/decision-types";
 export const DECISION_POLICY_VERSION = RECOMMENDATION_POLICY_VERSION;
 export class DecisionInputError extends Error { readonly status = 400; }
-export type DecisionOptions = { now?: string; deviceIds?: string[]; revision?: number; decisionId?: string; includeAllExclusions?: boolean };
+export type DecisionOptions = { catalogTiming?: CatalogTiming; now?: string; deviceIds?: string[]; revision?: number; decisionId?: string; includeAllExclusions?: boolean };
 const digest = (value: unknown) => createHash("sha256").update(JSON.stringify(value)).digest("hex").slice(0, 24);
 const fold = (value: string) => value.normalize("NFKC").toLowerCase().replace(/[\s_-]+/g, "");
 const capacity = (value: string | null | undefined) => {
@@ -210,7 +210,9 @@ export function runDecision(rawInput: DeviceAdvisorInput, options: DecisionOptio
     if (!device) throw new DecisionInputError("Unknown comparison device ID");
     return { ...item, id: device.id };
   });
-  const catalog = buildDecisionCatalog(options.deviceIds, now);
+  const started = performance.now();
+  const catalog = buildDecisionCatalog(options.deviceIds, now, undefined, options.catalogTiming);
+  if (options.catalogTiming) options.catalogTiming.ms = performance.now() - started;
   if (options.deviceIds?.some(id => !catalog.devices.some(device => device.id === id || device.legacyIds.includes(id)))) throw new DecisionInputError("Unknown decision device ID");
   const nowMs = Date.parse(now);
   const preference = decisionPreferences(input);

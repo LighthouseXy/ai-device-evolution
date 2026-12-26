@@ -5,7 +5,8 @@ import { storePrices } from "@/lib/price-snapshots";
 // 2. 面向旧页面/AI 分析输入的扁平 FlattenedDevice 适配层。
 
 import "server-only";
-import db from "@/data/devices-db.json";
+import { readFileSync } from "node:fs";
+import { join } from "node:path";
 import priceObservationData from "@/data/price-observations.json";
 import { deviceCategories, type DeviceCategory } from "@/lib/device-categories";
 import { compareCatalogSeries, getCatalogBrand, getCatalogProductSeries } from "@/lib/catalog-order";
@@ -235,7 +236,9 @@ export type DbDevice = {
 
 // ==================== 数据加载 ====================
 
-export const allDevices: DbDevice[] = (db.devices as DbDevice[]).map((device) => ({
+// 用原生 JSON 解析器加载数据，避免把整份设备库编译进服务端脚本。
+const db: { devices: DbDevice[] } = JSON.parse(readFileSync(join(process.cwd(), "src/data/devices-db.json"), "utf8"));
+export const allDevices: DbDevice[] = db.devices.map((device) => ({
   ...device, brand: getCatalogBrand(device),
 }));
 

@@ -9,6 +9,7 @@ import type { DeviceAdvisorInput } from "@/lib/device-advisor-types";
 import { normalizeDeviceAdvisorInput, normalizeBudget, hasConflictingBudgetBounds } from "@/lib/device-advisor-normalize";
 import { statedPriority } from "@/lib/decision-preferences";
 import { excludedBrandNames, parseBrandRequirements } from "@/lib/decision-requirements";
+import type { CatalogTiming } from "@/lib/decision-domain";
 import type { DecisionBundle } from "@/lib/decision-types";
 
 function includeUpgradeAssessment(bundle: DecisionBundle) {
@@ -49,7 +50,7 @@ export type DecisionSession = {
   updatedAt: string;
   expiresAt: number;
 };
-export type DecisionRunner = (input: DeviceAdvisorInput, options: { strategy?: "local"; now?: string; revision?: number; decisionId?: string; signal?: AbortSignal; turnText?: string; researchRemaining?: number; modelRemaining?: number }) => DecisionBundle | Promise<DecisionBundle>;
+export type DecisionRunner = (input: DeviceAdvisorInput, options: { catalogTiming?: CatalogTiming; strategy?: "local"; now?: string; revision?: number; decisionId?: string; signal?: AbortSignal; turnText?: string; researchRemaining?: number; modelRemaining?: number }) => DecisionBundle | Promise<DecisionBundle>;
 export class DecisionSessionError extends Error {
   constructor(message: string, readonly status: number) { super(message); this.name = "DecisionSessionError"; }
 }
@@ -214,7 +215,7 @@ export function parseDecisionPatch(text: unknown, current: DeviceAdvisorInput): 
   return { needsClarification: "这条修改有歧义；请用明确字段指定预算、品牌、设备 ID 或地区。" };
 }
 
-export async function createDecisionSession(input: DeviceAdvisorInput, run: DecisionRunner, options: { now?: string; decisionId?: string; signal?: AbortSignal } = {}) {
+export async function createDecisionSession(input: DeviceAdvisorInput, run: DecisionRunner, options: { now?: string; decisionId?: string; signal?: AbortSignal; timings?: { catalog: CatalogTiming; saveMs?: number } } = {}) {
   await ensureLoaded();
   const normalized = normalizeDecisionInput(input);
   if (!normalized) throw new DecisionSessionError("决策条件格式不正确。", 400);
@@ -222,7 +223,7 @@ export async function createDecisionSession(input: DeviceAdvisorInput, run: Deci
   const id = randomUUID();
   const token = randomBytes(32).toString("base64url");
   const decisionId = options.decisionId ?? id;
-  const bundle = await run(normalized, { now, revision: 1, decisionId, signal: options.signal });
+  const bundle = await run(normalized, { now, revision: 1, decisionId, signal: options.signal, catalogTiming: options.timings?.catalog });
   includeUpgradeAssessment(bundle);
   if (options.signal?.aborted) throw new DecisionSessionError("Decision cancelled.", 408);
   const session: StoredSession = {
@@ -231,7 +232,9 @@ export async function createDecisionSession(input: DeviceAdvisorInput, run: Deci
   };
   pushEvent(session, "decision.running", { decisionId: bundle.decisionId, revision: 1 });
   pushEvent(session, "decision.completed", { decisionId: bundle.decisionId, status: bundle.status, revision: 1, modelCalls: bundle.trace.modelCalls });
+  const saving = performance.now();
   await saveSession(session, token);
+  if (options.timings) options.timings.saveMs = performance.now() - saving;
   return { session: publicSession(session), token };
 }
 
@@ -513,13 +516,14 @@ async function loadSessions() {
       const name = entry.name;
       if (!/^[0-9a-f-]{36}\.json$/i.test(name)) continue;
       if (++readCount > MAX_SESSIONS * 4) break;
-      const file = path.join(root, name);
+      // 会话文件由运行时创建，构建阶段无需收集项目中的 JSON 文件。
+      const file = path.join(/* turbopackIgnore: true */ root, name);
       let info;
       try { info = await lstat(file); }
       catch (error) { if (isCode(error, "ENOENT")) continue; throw error; }
       if (!info.isFile() || info.isSymbolicLink() || info.size > MAX_SESSION_BYTES) continue;
       let contents: string;
-      try { contents = await readFile(file, "utf8"); }
+      try { contents = await readFile(/* turbopackIgnore: true */ file, "utf8"); }
       catch (error) { if (isCode(error, "ENOENT")) continue; throw error; }
       let parsed: unknown;
       try { parsed = JSON.parse(contents); }
@@ -584,7 +588,7 @@ async function saveSession(session: StoredSession, token: string | null) {
   const write = previous.then(async () => {
     const root = path.resolve(directory);
     await mkdir(root, { recursive: true, mode: 0o700 });
-    const target = path.join(root, `${session.id}.json`);
+    const target = path.join(/* turbopackIgnore: true */ root, `${session.id}.json`);
     const temporary = path.join(root, `.${session.id}.${process.pid}.${randomBytes(5).toString("hex")}.tmp`);
     try {
       if (!sessions.has(session.id)) evictForCapacity(size, session.id);
@@ -625,5 +629,5 @@ async function serialized<T>(id: string, action: () => Promise<T>): Promise<T> {
 }
 async function removePersisted(id: string) {
   const directory = process.env.DECISION_SESSION_STORE_DIR;
-  if (directory && ID_PATTERN.test(id)) await unlink(path.join(path.resolve(directory), `${id}.json`)).catch(() => undefined);
+  if (directory && ID_PATTERN.test(id)) await unlink(path.join(/* turbopackIgnore: true */ path.resolve(directory), `${id}.json`)).catch(() => undefined);
 }

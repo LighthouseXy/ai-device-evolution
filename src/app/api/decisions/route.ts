@@ -1,3 +1,4 @@
+import type { CatalogTiming } from "@/lib/decision-domain";
 import { decisionForResponse } from "@/lib/decision-view";
 import { advisorRunnerFor } from "@/lib/decision-agent";
 import { AgentStop } from "@/lib/decision-agent-model";
@@ -11,6 +12,7 @@ export const runtime = "nodejs";
 const PRIVATE_HEADERS = { "Cache-Control": "private, no-store" };
 
 export async function POST(request: Request) {
+  const started = performance.now();
   let release: (() => void) | undefined;
   try {
     release = acquireDecisionQuota(request);
@@ -18,8 +20,16 @@ export async function POST(request: Request) {
     if (!isRecord(body) || !isRecord(body.input)) throw new DecisionSessionError("input must be a decision requirements object.", 400);
     const input = normalizeDecisionInput(body.input);
     if (!input) throw new DecisionSessionError("Decision requirements are invalid or empty.", 400);
-    const created = await createDecisionSession(input, advisorRunnerFor(request), { signal: request.signal });
-    return NextResponse.json({ session: sessionForResponse(request, created.session), token: created.token, advisor: decisionToAdvisorOutput(decisionForResponse(request, created.session.bundle)), persistence: sessionPersistenceInfo() }, { status: 201, headers: PRIVATE_HEADERS });
+    const timings: { catalog: CatalogTiming; saveMs?: number } = { catalog: {} };
+    const created = await createDecisionSession(input, advisorRunnerFor(request), { signal: request.signal, timings });
+    const response = NextResponse.json({ session: sessionForResponse(request, created.session), token: created.token, advisor: decisionToAdvisorOutput(decisionForResponse(request, created.session.bundle)), persistence: sessionPersistenceInfo() }, { status: 201, headers: PRIVATE_HEADERS });
+    response.headers.set("Server-Timing", [
+      `catalog;dur=${timings.catalog.ms?.toFixed(1) ?? 0};desc="${timings.catalog.source ?? "unknown"}"`,
+      `engine;dur=${created.session.bundle.trace.agent?.elapsedMs ?? 0}`,
+      `save;dur=${timings.saveMs?.toFixed(1) ?? 0}`,
+      `handler;dur=${(performance.now() - started).toFixed(1)}`,
+    ].join(", "));
+    return response;
   } catch (error) {
     return errorResponse(error);
   } finally { release?.(); }
