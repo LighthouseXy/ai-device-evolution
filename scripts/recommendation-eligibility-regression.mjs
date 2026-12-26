@@ -57,7 +57,8 @@ try {
  await test('stale session policy rejected and current policy accepted',async()=>{const base=runDecision({category:'phone'},{deviceIds:[id]}); const runner=(_i,o)=>({...base,decisionId:o.decisionId,intentRevision:o.revision,trace:{...base.trace,policyVersion:RECOMMENDATION_POLICY_VERSION}}); const created=await sessions.createDecisionSession({category:'phone'},runner); assert.ok(await sessions.getOwnedDecisionSession(created.session.id,created.token)); const old=(_i,o)=>({...runner(_i,o),trace:{...base.trace,policyVersion:'decision-core-2.1.0'}}); await assert.rejects(sessions.createDecisionSession({category:'phone'},old),e=>e.status===410); });
  await test('result cache retains the policy version and separates transferred comparisons', () => {
    const { advisorStateKey, handoffKey } = loadTsModule('@/lib/advisor-handoff');
-   assert.equal(ADVISOR_RESULT_CACHE_KEY,'advisor:v2:other-excluded:result');
+   assert.equal(ADVISOR_RESULT_CACHE_KEY,'advisor:v3:preferences:result');
+   assert.notEqual(ADVISOR_RESULT_CACHE_KEY,'advisor:v2:other-excluded:result');
    assert.notEqual(ADVISOR_RESULT_CACHE_KEY,'advisor:v1:result');
    const panel = fs.readFileSync('src/components/DeviceAdvisorPanel.tsx','utf8');
    assert.match(panel,/useSessionState<[^\n]+>\(scoped\(ADVISOR_RESULT_CACHE_KEY\), null\)/);

@@ -167,7 +167,7 @@ export function normalizeDeviceAdvisorInput(value: unknown): DeviceAdvisorInput 
   for (const key of ["intent", "market"] as const) {
     if (value[key] !== undefined && (typeof value[key] !== "string" || value[key].length > (key === "intent" ? 2000 : 40))) return null;
   }
-  for (const key of ["requiredBrands", "excludedDeviceIds", "requiredSoftware", "currentDeviceIds"] as const) {
+  for (const key of ["requiredBrands", "excludedBrands", "excludedDeviceIds", "requiredSoftware", "currentDeviceIds"] as const) {
     const items = value[key];
     if (items !== undefined && (!Array.isArray(items) || items.length > 12 || items.some(item => typeof item !== "string" || !item.trim() || item.length > 160))) return null;
   }
@@ -210,7 +210,7 @@ export function normalizeDeviceAdvisorInput(value: unknown): DeviceAdvisorInput 
     if (value[key] !== undefined && (typeof value[key] !== "number" || !Number.isFinite(value[key]) || value[key] <= 0)) return null;
   }
 
-  if (!budget && !category && !performancePreference && !useCases.length && !intent && !conditionPreference && !batteryPriority && !interfaceNeed && !replacementIntent && maxResults === undefined && minMemoryGb === undefined && minStorageGb === undefined && !["market", "requiredBrands", "requiredSoftware", "excludedDeviceIds", "currentDeviceIds", "maxWeightGrams"].some(key => value[key] !== undefined)) {
+  if (!budget && !category && !performancePreference && !useCases.length && !intent && !conditionPreference && !batteryPriority && !interfaceNeed && !replacementIntent && maxResults === undefined && minMemoryGb === undefined && minStorageGb === undefined && !["market", "requiredBrands", "excludedBrands", "requiredSoftware", "excludedDeviceIds", "currentDeviceIds", "maxWeightGrams"].some(key => value[key] !== undefined)) {
     return null;
   }
 
@@ -218,7 +218,7 @@ export function normalizeDeviceAdvisorInput(value: unknown): DeviceAdvisorInput 
     ...(comparisonItems ? { comparisonItems: comparisonItems as DeviceAdvisorInput["comparisonItems"], onlySelected: value.onlySelected === true } : {}),
     ...(value.market !== undefined ? { market: normalizeText(value.market) } : {}),
     ...(value.maxWeightGrams !== undefined ? { maxWeightGrams: value.maxWeightGrams as number } : {}),
-    ...Object.fromEntries((["requiredBrands", "excludedDeviceIds", "requiredSoftware", "currentDeviceIds"] as const)
+    ...Object.fromEntries((["requiredBrands", "excludedBrands", "excludedDeviceIds", "requiredSoftware", "currentDeviceIds"] as const)
       .filter(key => value[key] !== undefined).map(key => [key, [...new Set((value[key] as string[]).map(item => item.trim()))]])),
     budget,
     category,

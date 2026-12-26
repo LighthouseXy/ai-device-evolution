@@ -33,6 +33,20 @@ export function requestedProductBrand(input: DeviceAdvisorInput) {
   return brands.size === 1 ? [...brands][0] : undefined;
 }
 
+/** 排除品牌时仅接受完整品牌名，保留具体型号和服务的语义。 */
+export function excludedBrandNames(text: string) {
+  const result = new Set<string>();
+  for (const match of text.matchAll(/(?:排除|不要|不考虑|不买|不选|不看)\s*([^，。；,!\n]+)/gi)) {
+    for (const item of match[1].split(/[、和与]/)) {
+      const name = item.trim().replace(/(?:的)?(?:品牌|手机|笔记本|平板|手表|手环)$/, "");
+      for (const [brand, pattern] of Object.entries(brandNames)) {
+        if (name && (pattern.exec(name)?.[0] === name || (brand === "Google" && /^(?:Google|谷歌)$/i.test(name)))) result.add(brand);
+      }
+    }
+  }
+  return [...result];
+}
+
 export function parseBrandRequirements(text: string) {
   const brands = new Set<string>();
   for (const match of text.matchAll(/(?:只看|只要|必须是|仅考虑)\s*([^，。；,!\n]+)/gi)) {

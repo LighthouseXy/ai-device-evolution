@@ -5,6 +5,15 @@ export function decisionForResponse(request: Request, decision: DecisionBundle):
   if (request.headers.get("X-Decision-View") !== "advisor") return decision;
   const rows = decision.recommendations;
   const excluded = decision.excluded.slice(0, 6);
+  const shownBrands = new Set(rows.map(row => row.brand));
+  const priceLeads = decision.input.budget && rows.some(row => row.purchaseReadiness === "unknown_stock") && !decision.input.onlySelected
+    ? decision.alternatives.filter(row => {
+      if (shownBrands.has(row.brand) || !["needs_refresh","missing_offer"].includes(row.purchaseReadiness)
+        || row.constraintResults.some(item => item.status === "fail")
+        || (decision.preference?.primary && !row.utility.dimensions[decision.preference.primary])) return false;
+      shownBrands.add(row.brand);
+      return true;
+    }).slice(0, 2).map(({deviceId,model}) => ({ deviceId, model })) : [];
   const variantIds = new Set(rows.map(row => row.variantId));
   const offerIds = new Set(rows.map(row => row.offerId));
   const offers = decision.offers.filter(offer => offerIds.has(offer.id));
@@ -19,7 +28,7 @@ export function decisionForResponse(request: Request, decision: DecisionBundle):
     ...decision.unresolved.flatMap(gap => gap.sourceIds),
   ]);
   return {
-    ...decision, candidates: rows, alternatives: [], excluded,
+    ...decision, priceLeads, candidates: rows, alternatives: [], excluded,
     exclusionSummary: decision.exclusionSummary ?? {
       count: decision.excluded.length,
       keys: [...new Set(decision.excluded.flatMap(row => row.constraints.map(item => item.key)))],

@@ -6,7 +6,7 @@ import CurrentDevice from "./studio/CurrentDevice";
 import { advisorScenarios, commonScenarios } from "@/lib/advisor-scenarios";
 import { normalizeUseCases } from "@/lib/device-advisor-normalize";
 import { useSearchParams } from "next/navigation";
-import { advisorSearchDraft, advisorStateKey, handoffKey, removeSearchBudget, removeSearchMemory, removeSearchStorage, type AdvisorHandoff } from "@/lib/advisor-handoff";
+import { advisorTextFilters, advisorSearchDraft, advisorStateKey, handoffKey, removeSearchBudget, removeSearchMemory, removeSearchStorage, type AdvisorHandoff } from "@/lib/advisor-handoff";
 import { type FormEvent, type ReactNode, useEffect, useMemo, useState, useRef } from "react";
 import {
   categoryLabels,
@@ -128,10 +128,10 @@ function getReadableAdvisorError(status: number, payload: { error?: string } | n
 }
 
 const snapshotLabels: Record<string, string> = {
-  comparisonItems: "对比候选", onlySelected: "仅限已选设备", budget: "预算", category: "设备类型", market: "地区", requiredBrands: "限定品牌", excludedDeviceIds: "排除设备",
+  comparisonItems: "对比候选", onlySelected: "仅限已选设备", budget: "预算", category: "设备类型", market: "地区", requiredBrands: "限定品牌", excludedBrands: "排除品牌", excludedDeviceIds: "排除设备",
   requiredSoftware: "所需软件", currentDeviceIds: "现有设备", minStorageGb: "最低存储（GB）", minMemoryGb: "最低内存（GB）",
   maxWeightGrams: "重量上限（g）", useCases: "使用场景", intent: "最初描述（以本次结构化条件为准）",
-  conditionPreference: "成色偏好", batteryPriority: "续航优先级", performancePreference: "性能偏好",
+  conditionPreference: "成色偏好", batteryPriority: "续航优先级", performancePreference: "优先考虑",
   interfaceNeed: "接口要求", replacementIntent: "更换目的", maxResults: "结果数量",
 };
 function snapshotValue(key: string, value: unknown): string {
@@ -232,7 +232,7 @@ function AdvisorForm({ initialCategory, categories, scope, task, setTask, upgrad
       if (currentDeviceIds?.[0]) setCurrentId(currentDeviceIds[0]);
       if (confirmedInput.replacementIntent === "upgrade") setMode(true);
       setUseCasesText(advisorScenarios(useCases).join(" / "));
-      const extras = ["market", "requiredBrands", "requiredSoftware", "excludedDeviceIds", "minMemoryGb", "minStorageGb",
+      const extras = ["market", "requiredBrands", "excludedBrands", "requiredSoftware", "excludedDeviceIds", "minMemoryGb", "minStorageGb",
         "maxWeightGrams", "interfaceNeed", "performancePreference"];
       setFilters(Object.fromEntries(Object.entries(confirmedInput).filter(([key, value]) =>
         extras.includes(key) && value !== undefined && (!Array.isArray(value) || value.length))));
@@ -262,9 +262,30 @@ function AdvisorForm({ initialCategory, categories, scope, task, setTask, upgrad
     }
     setUseCasesText((current) => toggleUseCaseSuggestion(current, suggestion));
   };
+  function changeIntent(text: string) {
+    clearError();
+    const before = advisorTextFilters(intent);
+    const after = advisorTextFilters(text);
+    if (after.budgetMax !== before.budgetMax || after.budgetMin !== before.budgetMin) {
+      const draft = advisorSearchDraft(after);
+      setBudgetMin(draft.budgetMin);
+      setBudgetMax(draft.budgetMax);
+    }
+    if (after.storageGB !== before.storageGB || after.memoryGB !== before.memoryGB) {
+      setFilters(current => {
+        const next = { ...current };
+        if (after.storageGB) next.minStorageGb = after.storageGB;
+        else if (before.storageGB === current.minStorageGb) delete next.minStorageGb;
+        if (after.memoryGB) next.minMemoryGb = after.memoryGB;
+        else if (before.memoryGB === current.minMemoryGb) delete next.minMemoryGb;
+        return next;
+      });
+    }
+    setIntent(text);
+  }
   function changeBudget(bound: "min" | "max", value: number) {
     clearError();
-    if (task?.search) setIntent(removeSearchBudget(intent, task.search));
+    setIntent(removeSearchBudget(intent, advisorTextFilters(intent)));
     if (bound === "min") setBudgetMin(Math.min(value, budgetMax));
     else setBudgetMax(Math.max(value, budgetMin));
   }
@@ -460,7 +481,7 @@ function AdvisorForm({ initialCategory, categories, scope, task, setTask, upgrad
             <label htmlFor="advisor-intent">{upgrade ? "想改善哪些体验？" : "你想怎么用？"}</label>
             <textarea id="advisor-intent" aria-label="文本描述与补充" value={intent} maxLength={500}
               placeholder={upgrade ? "例如，想换一台更轻的手机，同时保留长焦" : "例如，常出差，需要轻便、续航长，偶尔剪视频"}
-              onChange={event => { clearError(); setIntent(event.target.value); }}/>
+              onChange={event => changeIntent(event.target.value)}/>
             <div className="advisor-cases" role="group" aria-label="常用场景">
               {commonScenarios.map(item => <button key={item} type="button"
                 disabled={selectedCases.length >= 8 && !selectedCases.includes(item)}
@@ -474,9 +495,9 @@ function AdvisorForm({ initialCategory, categories, scope, task, setTask, upgrad
             {Object.entries(filters).map(([key, value]) => {
               const label = snapshotLabels[key] + " " + snapshotValue(key, value);
               return <button key={key} type="button" aria-label={"移除" + label} onClick={() => {
-                if (key === "minStorageGb" && task?.search?.storageGB === value && typeof value === "number") {
+                if (key === "minStorageGb" && typeof value === "number") {
                   setIntent(removeSearchStorage(intent, value));
-                } else if (key === "minMemoryGb" && task?.search?.memoryGB === value && typeof value === "number") {
+                } else if (key === "minMemoryGb" && typeof value === "number") {
                   setIntent(removeSearchMemory(intent, value));
                 }
                 setFilters(current => Object.fromEntries(Object.entries(current).filter(([name]) => name !== key)));
@@ -531,6 +552,7 @@ function AdvisorForm({ initialCategory, categories, scope, task, setTask, upgrad
         <span role="status">{result ? "正在更新推荐" : upgrade ? "正在对照旧机和候选机型" : "正在核对预算和候选配置"}</span>
         <button type="button" className="reset" onClick={() => requestController.current?.abort()}>停止本次决策</button>
       </div> : (error || result) && <DeviceAdvisorResult error={error} result={result} devices={deviceNames}
+        onAdjust={activeSession && !closing ? patch => void applyAdvanced(patch) : undefined}
         onConfirmMarket={activeSession && !closing ? () => void applyAdvanced({ market: "CN" }) : undefined} />}
       {result && !loading && <section className="advisor-proof text-sm leading-6" aria-label="结果对应需求">
         {result.decision?.assessment && <details className="advisor-fold">

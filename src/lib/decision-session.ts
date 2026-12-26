@@ -1,3 +1,4 @@
+import { ASSISTED_CALL_LIMIT } from "@/lib/advisor-routing";
 import { loadDecision, storeDecision, decisionCacheEnabled } from "@/lib/decision-runtime-cache";
 import { assessCurrentDeviceUpgrade } from "@/lib/decision-advanced";
 import { RECOMMENDATION_POLICY_VERSION } from "@/lib/recommendation-eligibility";
@@ -6,7 +7,8 @@ import { lstat, mkdir, opendir, readFile, rename, rm, unlink, writeFile } from "
 import path from "node:path";
 import type { DeviceAdvisorInput } from "@/lib/device-advisor-types";
 import { normalizeDeviceAdvisorInput, normalizeBudget, hasConflictingBudgetBounds } from "@/lib/device-advisor-normalize";
-import { parseBrandRequirements } from "@/lib/decision-requirements";
+import { statedPriority } from "@/lib/decision-preferences";
+import { excludedBrandNames, parseBrandRequirements } from "@/lib/decision-requirements";
 import type { DecisionBundle } from "@/lib/decision-types";
 
 function includeUpgradeAssessment(bundle: DecisionBundle) {
@@ -26,7 +28,7 @@ const MAX_RESEARCH_CALLS_PER_SESSION = 8;
 export const MAX_RESEARCH_SOURCES_PER_SESSION = 8;
 const ID_PATTERN = /^[0-9a-f-]{36}$/i;
 const INPUT_KEYS = new Set([
-  "comparisonItems", "onlySelected", "market", "requiredBrands", "excludedDeviceIds", "requiredSoftware", "currentDeviceIds", "maxWeightGrams",
+  "comparisonItems", "onlySelected", "market", "requiredBrands", "excludedBrands", "excludedDeviceIds", "requiredSoftware", "currentDeviceIds", "maxWeightGrams",
   "budget", "category", "performancePreference", "useCases", "intent", "conditionPreference", "batteryPriority",
   "interfaceNeed", "replacementIntent", "maxResults", "minMemoryGb", "minStorageGb",
 ]);
@@ -47,7 +49,7 @@ export type DecisionSession = {
   updatedAt: string;
   expiresAt: number;
 };
-export type DecisionRunner = (input: DeviceAdvisorInput, options: { now?: string; revision?: number; decisionId?: string; signal?: AbortSignal; turnText?: string; researchRemaining?: number; modelRemaining?: number }) => DecisionBundle | Promise<DecisionBundle>;
+export type DecisionRunner = (input: DeviceAdvisorInput, options: { strategy?: "local"; now?: string; revision?: number; decisionId?: string; signal?: AbortSignal; turnText?: string; researchRemaining?: number; modelRemaining?: number }) => DecisionBundle | Promise<DecisionBundle>;
 export class DecisionSessionError extends Error {
   constructor(message: string, readonly status: number) { super(message); this.name = "DecisionSessionError"; }
 }
@@ -116,18 +118,39 @@ export function applyDecisionPatch(current: DeviceAdvisorInput, rawPatch: unknow
 /** Deliberately recognizes a few clear corrections; unsupported text asks for clarification. */
 export function parseDecisionPatch(text: unknown, current: DeviceAdvisorInput): ParsedPatch {
   if (typeof text !== "string" || !text.trim() || text.length > 500) return { needsClarification: "请说明要调整的条件。" };
-  const value = text.trim().replace(/[。！!]+$/, "");
+  const value = text.trim().replace(/[。！!？?]+$/, "");
   const parts = value.split(/\s*(?:[，,；;。\n]|并且|同时)\s*/).filter(Boolean);
   if (parts.length > 1) {
     const patch: Partial<DeviceAdvisorInput> = {};
     for (const part of parts) {
       const change = parseDecisionPatch(part, current).patch;
-      if (!change || Object.keys(change).some(key => !["budget", "requiredBrands", "minStorageGb", "minMemoryGb"].includes(key) || key in patch)) {
+      if (!change || Object.keys(change).some(key => !["budget", "requiredBrands", "excludedBrands", "minStorageGb", "minMemoryGb", "maxWeightGrams", "performancePreference"].includes(key) || key in patch)) {
         return { needsClarification: "请分开说明有冲突或需要确认的条件。" };
       }
       Object.assign(patch, change);
     }
     return { patch };
+  }
+  const exclusions = excludedBrandNames(value);
+  if (exclusions.length) {
+    const excludedBrands = [...new Set([...(current.excludedBrands ?? []), ...exclusions])];
+    const requiredBrands = current.requiredBrands?.filter(brand => !excludedBrands.some(name => name.toLowerCase() === brand.toLowerCase()));
+    return { patch: { excludedBrands, ...(requiredBrands ? { requiredBrands } : {}) } };
+  }
+  const weight = value.match(/^(?:重量|机身重量)?\s*(?:不超过|最多|上限|控制在|低于|改成|改为)?\s*(\d{2,5})\s*(?:克|g)\s*(?:以下|以内)?$/i);
+  if (weight && /重量|克|以内|以下|不超过/.test(value)) {
+    const grams = Number(weight[1]) - (value.includes("低于") ? 1 : 0);
+    if (grams > 0) return { patch: { maxWeightGrams: grams } };
+  }
+  if (/^(?:更想|优先|更在意)?(?:单手握持|减轻重量|握持更方便)$/.test(value)) {
+    const cases = Array.isArray(current.useCases) ? current.useCases : current.useCases ? [current.useCases] : [];
+    const useCases = [...new Set([...cases.filter(item => !["单手握持","减轻重量"].includes(item)), value.includes("握持") ? "单手握持" : "减轻重量"])];
+    if (useCases.length > 8) return { needsClarification: "已有 8 个场景，请先移除一个场景。" };
+    return { patch: { performancePreference: "portable", useCases } };
+  }
+  const priority = statedPriority(value);
+  if (priority && /^(?:我|还是|现在|改成|改为|请|想|比较|更|最|优先|考虑|侧重|看重|重视|在意|主要|以|重|的|第|一|是|为主|重要|游戏|性能|拍照|续航|轻便|便携|屏幕|存储|摄影|长焦|拍远|影像|电池|重量|容量|打游戏|\s)+$/.test(value)) {
+    return { patch: { performancePreference: priority } };
   }
   const ceiling = value.match(/^(?:预算(?:上限)?|上限)\s*(?:改为|改成|调整到|设为|降到|提高到|不超过|最多|为|是)?\s*[¥￥]?\s*(\d{2,7})\s*(?:元|块|人民币|CNY)?$/i);
   if (ceiling) {
@@ -157,7 +180,9 @@ export function parseDecisionPatch(text: unknown, current: DeviceAdvisorInput): 
   const { brands, googleService } = parseBrandRequirements(value);
   if (brands.length && googleService) return { needsClarification: "请分别说明品牌和软件要求。" };
   if (brands.length && /存储|内存|硬盘|预算|上限/.test(value)) return { needsClarification: "请用逗号分开品牌和其他条件。" };
-  if (brands.length) return { patch: { requiredBrands: brands } };
+  if (brands.length) return { patch: { requiredBrands: brands, ...(current.excludedBrands?.length ? {
+    excludedBrands: current.excludedBrands.filter(name => !brands.some(brand => name.toLowerCase() === brand.toLowerCase())),
+  } : {}) } };
   if (googleService) {
     const software = [...new Set([...(current.requiredSoftware ?? []), "Google"])];
     return software.length > 12 ? { needsClarification: "软件要求已满 12 项；请先说明要替换哪一项。" } : { patch: { requiredSoftware: software } };
@@ -231,7 +256,7 @@ export async function getOwnedDecisionSessionByDecisionId(decisionId: string, be
   return null;
 }
 
-export async function updateOwnedDecisionSession(id: string, bearer: string | null, expectedRevision: unknown, rawPatch: unknown, run: DecisionRunner, options: { text?: unknown; now?: string; agentTurn?: boolean; signal?: AbortSignal } = {}) {
+export async function updateOwnedDecisionSession(id: string, bearer: string | null, expectedRevision: unknown, rawPatch: unknown, run: DecisionRunner, options: { text?: unknown; now?: string; adaptive?: boolean; agentTurn?: boolean; signal?: AbortSignal } = {}) {
   await ensureLoaded();
   const prepared = await serialized(id, async () => {
     const stored = await ownedSession(id, bearer);
@@ -239,23 +264,31 @@ export async function updateOwnedDecisionSession(id: string, bearer: string | nu
     if (!Number.isInteger(expectedRevision) || expectedRevision !== stored.revision) throw new DecisionSessionError("Decision session revision conflict.", 409);
     if (stored.status !== "active") throw new DecisionSessionError("Decision session is cancelled.", 410);
     if (activeRuns.has(id)) throw new DecisionSessionError("Decision update already running.", 409);
-    let patch: unknown = rawPatch;
-    if (options.text !== undefined && !options.agentTurn) {
-      const parsed = parseDecisionPatch(options.text, stored.input);
-      if (parsed.needsClarification) return { clarification: parsed.needsClarification, stored };
-      patch = parsed.patch;
-    }
+    const adaptive = options.adaptive && process.env.DEVICE_AGENT_MODE !== "tools";
     if (options.agentTurn && options.text !== undefined && (typeof options.text !== "string" || !options.text.trim() || options.text.length > 500)) throw new DecisionSessionError("Invalid turn text.", 400);
-    const nextInput = options.agentTurn && options.text !== undefined ? stored.input : applyDecisionPatch(stored.input, patch);
+    let patch: unknown = rawPatch;
+    let local = Boolean(adaptive && options.text === undefined);
+    if (options.text !== undefined && (!options.agentTurn || adaptive)) {
+      const parsed = parseDecisionPatch(options.text, stored.input);
+      if (parsed.needsClarification) {
+        const naturalPreference = adaptive && typeof options.text === "string" && /在意|重视|重视程度|偏重|侧重|关注|经常|拿来|平时|用途|看重/.test(options.text)
+          && !/\d|预算|上限|品牌|内存|存储|软件|不考虑|只看|排除|必须/.test(options.text);
+        if (!naturalPreference) return { clarification: parsed.needsClarification, stored };
+      } else {
+        patch = parsed.patch;
+        local = Boolean(adaptive);
+      }
+    }
+    const nextInput = options.agentTurn && !local && options.text !== undefined ? stored.input : applyDecisionPatch(stored.input, patch);
     if (!nextInput) throw new DecisionSessionError("Decision patch is invalid.", 400);
     const generation = randomUUID(), controller = new AbortController();
     const used = stored.modelCallBudgetUsed ?? stored.events.reduce((sum, event) => sum + (event.type === "decision.completed" && typeof event.data.modelCalls === "number" ? event.data.modelCalls : 0), 0);
-    const reserved = options.agentTurn ? Math.max(0, Math.min(6, 24 - used)) : 0;
+    const reserved = options.agentTurn && !local ? Math.max(0, Math.min(adaptive ? ASSISTED_CALL_LIMIT : 6, 24 - used)) : 0;
     const budgeted = { ...stored, modelCallBudgetUsed: used + reserved };
     // Charge worst-case call slots before leaving the lock; cancelled/failed work is not refunded.
     if (reserved) await saveSession(budgeted, bearer);
     activeRuns.set(id, { generation, controller });
-    return { stored: budgeted, nextInput, generation, controller, modelRemaining: reserved || Math.max(0, 24 - used), budgetBefore: used };
+    return { stored: budgeted, nextInput, generation, controller, local, adaptive, modelRemaining: local ? 0 : reserved || Math.max(0, 24 - used), budgetBefore: used };
   });
   if (prepared.clarification) return { session: publicSession(prepared.stored), needsClarification: prepared.clarification };
   const { stored, nextInput, generation, controller } = prepared;
@@ -264,14 +297,14 @@ export async function updateOwnedDecisionSession(id: string, bearer: string | nu
     const now = options.now ?? new Date().toISOString(), nextRevision = stored.revision + 1;
     // Long-running model work is deliberately outside the session lock; commit is CAS below.
     const bundle = await run(nextInput!, { now, revision: nextRevision, decisionId: stored.bundle.decisionId, signal,
-      ...(options.agentTurn && typeof options.text === "string" ? { turnText: options.text } : {}),
+      ...(prepared.local ? { strategy: "local" as const } : options.agentTurn && typeof options.text === "string" ? { turnText: options.text } : {}),
       researchRemaining: Math.max(0, MAX_RESEARCH_SOURCES_PER_SESSION - stored.researchSourcesSubmitted), modelRemaining: prepared.modelRemaining });
     includeUpgradeAssessment(bundle);
     return await serialized(id, async () => {
       const current = await ownedSession(id, bearer);
       if (signal.aborted || !current || current.status !== "active" || activeRuns.get(id)?.generation !== generation) throw new DecisionSessionError("Decision cancelled or superseded.", 408);
       if (current.revision !== expectedRevision) throw new DecisionSessionError("Decision session revision conflict.", 409);
-      const updated: StoredSession = { ...current, modelCallBudgetUsed: Math.max(current.modelCallBudgetUsed ?? 0, (prepared.budgetBefore ?? 0) + bundle.trace.modelCalls), input: bundle.input, bundle, revision: nextRevision, updatedAt: now, expiresAt: Date.parse(now) + SESSION_TTL_MS, events: [...current.events],
+      const updated: StoredSession = { ...current, modelCallBudgetUsed: prepared.adaptive ? (prepared.budgetBefore ?? 0) + bundle.trace.modelCalls : Math.max(current.modelCallBudgetUsed ?? 0, (prepared.budgetBefore ?? 0) + bundle.trace.modelCalls), input: bundle.input, bundle, revision: nextRevision, updatedAt: now, expiresAt: Date.parse(now) + SESSION_TTL_MS, events: [...current.events],
         researchBatches: current.researchBatches + (bundle.trace.agent?.researchBatches ?? 0), researchSourcesSubmitted: current.researchSourcesSubmitted + (bundle.trace.agent?.researchSources ?? 0) };
       pushEvent(updated, "decision.running", { decisionId: bundle.decisionId, revision: nextRevision });
       pushEvent(updated, "decision.completed", { decisionId: bundle.decisionId, status: bundle.status, revision: nextRevision, modelCalls: bundle.trace.modelCalls });

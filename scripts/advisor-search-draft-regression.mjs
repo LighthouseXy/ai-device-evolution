@@ -45,4 +45,12 @@ for (const phrase of ["存储至少 256GB", "最低 256G 的硬盘"]) {
   assert.equal(intent, "拍照手机");
   assert.equal(resolveDecisionIntent({ intent }).minStorageGb, undefined);
 }
+const { advisorTextFilters } = loadTsModule("@/lib/advisor-handoff");
+assert.equal(advisorTextFilters("预算5500元，256GB，拍照和游戏都要").budgetMax, 5500);
+assert.equal(advisorTextFilters("在用 iPhone 14 Pro 128GB，想换 256GB").storageGB, 256);
+assert.equal(advisorTextFilters("旧机 128GB，平时通勤").storageGB, undefined);
+assert.equal(advisorTextFilters("重量180克以内，12+256").budgetMax, undefined);
+assert.equal(advisorTextFilters("重量180克以内，12+256").memoryGB, 12);
+assert.equal(advisorTextFilters("128GB 或者 256GB").storageGB, undefined);
+assert.equal(advisorTextFilters("旧机折抵2000元").budgetMax, undefined);
 console.log("顾问搜索预填、会话隔离和决策输入检查通过");

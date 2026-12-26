@@ -437,6 +437,13 @@
 .advisor-verdict { font-size: clamp(21px, 3vw, 27px); font-weight: 600; line-height: 1.35; letter-spacing: -.02em; margin: 10px 0 8px; }
 .advisor-questions { border-top: 1px solid var(--line); margin-top: 12px; padding-top: 10px; }
 .advisor-questions .reset { margin-left: 10px; padding: 5px 0; }
+.advisor-priorities, .advisor-price-leads { display: flex; align-items: center; flex-wrap: wrap; gap: 6px 10px; margin-top: 12px; font-size: 14px; }
+.advisor-priorities button { min-height: 38px; border: 1px solid var(--line); border-radius: 20px; color: var(--green); background: var(--surface-strong); padding: 6px 14px; }
+.advisor-priorities button[aria-pressed=true] { color: var(--on-primary); background: var(--primary); border-color: var(--primary); }
+.advisor-priorities button:hover, .advisor-priorities button:focus-visible { border-color: var(--green); }
+.advisor-price-leads { color: var(--sub); }
+.advisor-price-leads a { padding: 5px 0; color: var(--green); }
+.advisor-price-leads a:hover { text-decoration: underline; }
 .advisor-progress { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin: 14px 0; padding: 12px 16px; scroll-margin: 100px 0 24px; border-radius: 14px; background: var(--primary-soft); font-size: 14px; }
 .advisor-progress .reset { flex: none; padding-block: 6px; }
 .advisor-receipt:focus { outline: none; }

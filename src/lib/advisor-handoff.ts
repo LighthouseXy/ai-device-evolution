@@ -1,4 +1,4 @@
-import { removeCapacity } from "./search-capacity";
+import { removeCapacity, searchCapacity } from "./search-capacity";
 import { searchBudget } from "./search-budget";
 
 export type AdvisorHandoff = {
@@ -37,6 +37,21 @@ export function advisorSearchDraft(search?: AdvisorHandoff["search"]) {
     budgetMin: max !== undefined && min > max ? 0 : min,
     budgetMax: max ?? Math.max(10000, min),
     filters: { ...(storage ? { minStorageGb: storage } : {}), ...(memory ? { minMemoryGb: memory } : {}) },
+  };
+}
+
+/** 只提取目标设备的明确金额和容量，跳过旧机信息、折抵和多选项。 */
+export function advisorTextFilters(text: string) {
+  const phrases = text.split(/[，,。；;\n]/).map(value => value.trim())
+    .filter(value => !/在用|现在用|旧机|手上|目前|已有|原本|买过|折抵|补贴|优惠券|以旧换新|加价|差价|不需要|不要|排除|或者|还是|都行|美元|美金/.test(value));
+  const target = phrases.join("，");
+  const budget = searchBudget(target);
+  const allowBudget = budget.terms.length === 1 && /预算|人民币|元|块|¥|￥|以内|封顶|上限/.test(budget.terms[0]);
+  const config = searchCapacity(target);
+  const more = searchCapacity(config.remaining);
+  return {
+    budgetMin: allowBudget ? budget.budgetMin : undefined, budgetMax: allowBudget ? budget.budgetMax : undefined,
+    storageGB: !more.storageGB ? config.storageGB : undefined, memoryGB: !more.memoryGB ? config.memoryGB : undefined,
   };
 }
 

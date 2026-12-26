@@ -6,7 +6,7 @@ export const evidenceStatusLabel: Record<EvidenceStatus, string> = {
   conflicting: "证据冲突，待核验", missing: "信息缺失", stale: "已过期，需刷新", failed: "核验失败",
 };
 const labels: Record<string, string> = {
-  category: "设备类型", brand: "品牌", excluded: "排除清单", storage: "存储", memory: "内存", weight: "重量",
+  category: "设备类型", brand: "品牌", excludedBrand: "排除品牌", dimensions: "机身尺寸", videoRecording: "视频录制", excluded: "排除清单", storage: "存储", memory: "内存", weight: "重量",
   interface: "接口", budget: "到手预算", market: "地区", configuration: "确切配置", availability: "库存与配送",
   telephoto: "拍照需求 / 长焦", mainCamera: "拍照需求 / 主摄", rearCamera: "拍照需求 / 后摄", frontCamera: "拍照需求 / 前摄",
   batteryLife: "续航需求 / 续航记载", batteryCapacity: "续航需求 / 电池容量", chargingMethod: "续航需求 / 充电",

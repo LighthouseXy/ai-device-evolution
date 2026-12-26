@@ -98,11 +98,31 @@ export function promoteConfigurationField(catalog: DecisionCatalog, value: unkno
   return { variantId: variant.id, status: "promoted", reason: "registered_excerpt_field_and_scope_validated", proposal: expected, claim };
 }
 
+// 同一批冻结证据可跨多轮筛选复用。每次仍按决策时间核对摘录时效。
+const configurationClaims = new WeakMap<Claim[], Map<string, Claim[]>>();
+function bindingsByVariant(claims: Claim[]) {
+  const cached = configurationClaims.get(claims);
+  if (cached) return cached;
+  const index = new Map<string, Claim[]>();
+  for (const claim of claims) {
+    if (claim.subject.type !== "variant" || claim.predicate !== "configuration") continue;
+    const existing = index.get(claim.subject.id);
+    if (existing) existing.push(claim);
+    else index.set(claim.subject.id, [claim]);
+  }
+  if (Object.isFrozen(claims) && claims.every(item => Object.isFrozen(item) && Object.isFrozen(item.subject))) {
+    configurationClaims.set(claims, index);
+  }
+  return index;
+}
+
 /** Bounded, local-only extraction. Network observations are deliberately not accepted by this adapter. */
 export function reviewConfigurationFields(catalog: DecisionCatalog, variantIds: readonly string[], now: string): FieldReview[] {
+  if (!variantIds.length) return [];
+  const byVariant = bindingsByVariant(catalog.claims);
   return [...new Set(variantIds)].slice(0, LOCAL_FIELD_POLICY.maxVariants).map(variantId => {
     const variant = catalog.variants.find(row => row.id === variantId);
-    const bindings = catalog.claims.filter(row => row.subject.type === "variant" && row.subject.id === variantId && row.predicate === "configuration");
+    const bindings = byVariant.get(variantId) ?? [];
     if (!variant || !bindings.length) return { variantId, status: "missing", reason: "no_registered_configuration_excerpt" };
     // All bound excerpts are evaluated; a conflicting or failed source cannot be hidden by choosing a successful one.
     if (bindings.length > 4) return { variantId, status: "missing", reason: "configuration_binding_limit" };

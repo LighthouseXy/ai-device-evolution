@@ -1,4 +1,4 @@
-import { runDeviceAgent } from "@/lib/decision-agent";
+import { runAdvisorDecision } from "@/lib/decision-agent";
 import { AgentStop } from "@/lib/decision-agent-model";
 // POST /api/ai-analysis
 // Compatibility endpoint: resolve catalog IDs, return agent analysis and the shared decision bundle.
@@ -17,7 +17,7 @@ export async function POST(request: Request) {
     const input = resolveAnalysisInput(body);
     if (!input) return NextResponse.json({ error: "设备 ID 无效，或所选设备不属于同一对比组。" }, { status: 400 });
 
-    const decision = await runDeviceAgent({ category: input.category, maxResults: 3 }, {
+    const decision = await runAdvisorDecision({ category: input.category, maxResults: 3 }, {
       deviceIds: input.devices.map(device => device.id), signal: request.signal,
     });
     const comparison = buildDecisionComparison(decision, input.devices.map(device => device.id));

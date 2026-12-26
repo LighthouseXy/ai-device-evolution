@@ -1,5 +1,5 @@
 import { decisionForResponse } from "@/lib/decision-view";
-import { runDeviceAgent } from "@/lib/decision-agent";
+import { advisorRunnerFor } from "@/lib/decision-agent";
 import { AgentStop } from "@/lib/decision-agent-model";
 import { NextResponse } from "next/server";
 import { sessionForResponse } from "@/lib/decision-session";
@@ -32,7 +32,7 @@ export async function PATCH(request: Request, context: RouteContext) {
     if (!isRecord(body)) throw new DecisionSessionError("A patch object is required.", 400);
     if (body.expectedRevision === undefined) throw new DecisionSessionError("expectedRevision is required.", 400);
     if (body.text !== undefined && (typeof body.text !== "string" || body.text.length > 500)) throw new DecisionSessionError("text must be a short string.", 400);
-    const result = await updateOwnedDecisionSession(id, bearerFromRequest(request), body.expectedRevision, body.patch, runDeviceAgent, { text: body.text, agentTurn: true, signal: request.signal });
+    const result = await updateOwnedDecisionSession(id, bearerFromRequest(request), body.expectedRevision, body.patch, advisorRunnerFor(request), { text: body.text, agentTurn: true, adaptive: true, signal: request.signal });
     return NextResponse.json({ ...result, session: sessionForResponse(request, result.session), advisor: decisionToAdvisorOutput(decisionForResponse(request, result.session.bundle)) }, { headers: PRIVATE_HEADERS });
   } catch (error) { return errorResponse(error); }
   finally { release?.(); }

@@ -16,7 +16,7 @@ export type DecisionCandidate = {
 };
 export type IntentRevision = { revision: number; input: DeviceAdvisorInput; confirmed: string[]; assumptions: string[] };
 export type AgentTrace = {
-  mode: "model" | "rules_fallback"; provider: string | null; model?: string; stopReason: string;
+  mode: "model" | "rules" | "rules_fallback"; provider: string | null; model?: string; stopReason: string;
   modelCalls: number; toolCalls: number; requestedOutputTokens: number; reportedTokens?: number;
   researchSources: number; researchBatches: number; elapsedMs: number;
   events: Array<{ seq: number; stage: string; tool?: string; status: string }>;
@@ -24,6 +24,8 @@ export type AgentTrace = {
 export type DecisionBundle = {
   schemaVersion: "2"; decisionId: string; intentRevision: number; snapshotId: string; evaluatedAt: string;
   status: "needs_input" | "running" | "completed" | "partial" | "insufficient_evidence" | "blocked" | "failed";
+  priceLeads?: Array<{ deviceId: string; model: string }>;
+  preference?: import("@/lib/decision-preferences").PreferenceProfile;
   input: DeviceAdvisorInput; recommendations: DecisionCandidate[]; alternatives: DecisionCandidate[];
   candidates: DecisionCandidate[]; excluded: Array<{deviceId: string; variantId: string; model?: string; constraints: ConstraintResult[]}>;
   exclusionSummary?: { count: number; keys: string[] };

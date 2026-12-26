@@ -1,3 +1,4 @@
+import { widthMm } from "@/lib/decision-preferences";
 import "server-only";
 import type { DeviceAdvisorInput } from "@/lib/device-advisor-types";
 import { buildDecisionCatalog, resolveDecisionDevice, type Claim, type DecisionCatalog, type SourceSnapshot } from "@/lib/decision-domain";
@@ -7,7 +8,7 @@ import { assessDecisionConstraints, runDecision } from "@/lib/decision-core";
 
 const SUPPORTED_CATEGORIES = new Set(["phone", "tablet", "laptop", "watch", "band"]);
 const PATCH_FIELDS = new Set([
-  "market", "requiredBrands", "excludedDeviceIds", "requiredSoftware", "currentDeviceIds",
+  "market", "requiredBrands", "excludedBrands", "excludedDeviceIds", "requiredSoftware", "currentDeviceIds",
   "maxWeightGrams", "budget", "category", "performancePreference", "useCases", "intent",
   "conditionPreference", "batteryPriority", "interfaceNeed", "replacementIntent", "maxResults",
   "minMemoryGb", "minStorageGb",
@@ -91,7 +92,7 @@ function validateIntentPatch(value: unknown): Partial<DeviceAdvisorInput> {
         && (item.currency === undefined || item.currency === "CNY")
         && (item.min === undefined || item.max === undefined || Number(item.min) <= Number(item.max))) patch[key] = item;
       else throw new DecisionAdvancedInputError("Budget must be a non-negative CNY amount or a valid min/max range.");
-    } else if (["requiredBrands", "excludedDeviceIds", "requiredSoftware", "currentDeviceIds"].includes(key)) {
+    } else if (["requiredBrands", "excludedBrands", "excludedDeviceIds", "requiredSoftware", "currentDeviceIds"].includes(key)) {
       if (!stringList(item, 20, 120)) throw new DecisionAdvancedInputError(`${key} must be a list of at most 20 short strings.`);
       if (key === "currentDeviceIds" && (item as string[]).some(id => !resolveDecisionDevice(id))) {
         throw new DecisionAdvancedInputError("Current device IDs must resolve to registered server catalog devices.");
@@ -293,7 +294,9 @@ export function assessCurrentDeviceUpgrade(decision: DecisionBundle, input = dec
   const comparableFacts = currentClaims.filter(claim => claim.subject.type === "device").flatMap(currentClaim => decision.recommendations.flatMap(candidate => {
     if (currentModelIds.has(candidate.deviceId)) return [];
     return candidate.claimIds.map(id => candidateClaims.get(id)).filter((claim): claim is Claim => Boolean(claim && claim.subject.type === "device"
-      && claim.predicate === currentClaim.predicate && claim.unit === currentClaim.unit && claim.value != null
+      && claim.predicate === currentClaim.predicate && claim.value != null
+      && (claim.unit === currentClaim.unit || (claim.predicate === "dimensions"
+        && widthMm(currentClaim.value, currentClaim.unit) !== undefined && widthMm(claim.value, claim.unit) !== undefined))
       && candidate.deviceId === claim.subject.id)).map(candidateClaim => ({ currentDeviceId: currentClaim.subject.id, candidateDeviceId: candidate.deviceId,
         predicate: currentClaim.predicate, currentValue: currentClaim.value, candidateValue: candidateClaim.value,
         ...(currentClaim.unit ? { unit: currentClaim.unit } : {}), claimIds: [currentClaim.id, candidateClaim.id] }));

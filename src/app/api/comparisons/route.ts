@@ -1,4 +1,4 @@
-import { runDeviceAgent } from "@/lib/decision-agent";
+import { runAdvisorDecision } from "@/lib/decision-agent";
 import { AgentStop } from "@/lib/decision-agent-model";
 import { randomUUID } from "node:crypto";
 import { NextResponse } from "next/server";
@@ -31,7 +31,7 @@ export async function POST(request: Request) {
     const selected = allDevices.filter(device => deviceIds.includes(device.id));
     const factsOnly = selected.some(device => !isRecommendationBrandEligible(device.brand));
     const options = { now, deviceIds, revision: 1, decisionId: randomUUID(), signal: request.signal };
-    const decision = factsOnly ? runDecision(input, options) : await runDeviceAgent(input, options);
+    const decision = factsOnly ? runDecision(input, options) : await runAdvisorDecision(input, options);
     const models = new Map(selected.map(device => [device.id, device.modelName]));
     const comparison = buildDecisionComparison({ ...decision, variants: catalog.variants, sources: catalog.sources, claims: catalog.claims }, deviceIds, models);
     const sourceIds = new Set(comparison.flatMap(field => field.values.flatMap(value => value.sourceIds)));

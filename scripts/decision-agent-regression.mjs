@@ -86,6 +86,8 @@ try {
   const cancelled = await sessions.getOwnedDecisionSession(created.session.id, created.token); assert.equal(cancelled.status, 'cancelled'); assert.equal(cancelled.revision, 2); assert.equal(cancelled.modelCallBudgetUsed, 17);
   checks.push('model-parsed turn preserves requirements, owner/revision/CAS conflict, cancel commits immediately and late result cannot overwrite');
   // Public handlers use their normal configured-provider path; outbound model HTTP is redirected only to this local mock.
+  // 显式覆盖完整工具循环，默认路径另有请求数和来源校验回归。
+  process.env.DEVICE_AGENT_MODE = "tools";
   const realFetch = globalThis.fetch;
   process.env.OPENAI_API_KEY = 'local-public-route-fixture'; process.env.AI_PROVIDER = 'openai'; process.env.OPENAI_MODEL = 'deterministic-agent-fixture';
   globalThis.fetch = (url, init) => {
@@ -110,7 +112,7 @@ try {
     const an = await analysis.POST(make({ devices: group.map(d => ({ id: d.id, specs: { power: '10000瓦' } })) }));
     assert.equal(an.status, 200); assert.equal((await an.json()).source, 'ai');
     checks.push('public advisor/create/turn/compare/analysis configured-provider handlers actually call HTTP model and tools, client facts ignored');
-  } finally { globalThis.fetch = realFetch; process.env.OPENAI_API_KEY = ''; process.env.AI_PROVIDER = ''; }
+  } finally { process.env.DEVICE_AGENT_MODE = ""; globalThis.fetch = realFetch; process.env.OPENAI_API_KEY = ''; process.env.AI_PROVIDER = ''; }
   const budgetSession = await sessions.createDecisionSession(input, (i, o) => runDeviceAgent(i, { ...o, model }));
   for (let i = 0; i < 4; i++) await assert.rejects(sessions.updateOwnedDecisionSession(budgetSession.session.id, budgetSession.token, 1, undefined, async () => { throw new Error('mock failed model run'); }, { text: '存储改为256GB', agentTurn: true }));
   const spent = await sessions.getOwnedDecisionSession(budgetSession.session.id, budgetSession.token); assert.equal(spent.modelCallBudgetUsed, 24); assert.equal(spent.revision, 1);

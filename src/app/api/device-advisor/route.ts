@@ -1,4 +1,4 @@
-import { runDeviceAgent } from "@/lib/decision-agent";
+import { runAdvisorDecision } from "@/lib/decision-agent";
 import { AgentStop } from "@/lib/decision-agent-model";
 import { NextResponse } from "next/server";
 import { DecisionInputError, decisionToAdvisorOutput } from "@/lib/decision-core";
@@ -14,7 +14,7 @@ export async function POST(request: Request) {
     const input = normalizeDeviceAdvisorInput(await readDecisionJson(request));
     if (!input) return NextResponse.json({ error: "缺少必要字段或字段格式不正确" }, { status: 400 });
     // Model selects and explains through tools; the core remains the fact/constraint authority.
-    return NextResponse.json(decisionToAdvisorOutput(await runDeviceAgent(input, { signal: request.signal })), { headers: { "Cache-Control": "no-store" } });
+    return NextResponse.json(decisionToAdvisorOutput(await runAdvisorDecision(input, { signal: request.signal })), { headers: { "Cache-Control": "no-store" } });
   } catch (error) {
     if (error instanceof AgentStop) return NextResponse.json({ error: "Decision cancelled." }, { status: 408 });
     if (error instanceof DecisionInputError) return NextResponse.json({ error: error.message }, { status: 400 });

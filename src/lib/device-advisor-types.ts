@@ -22,6 +22,7 @@ export type DeviceAdvisorInput = {
   onlySelected?: boolean;
   market?: string;
   requiredBrands?: string[];
+  excludedBrands?: string[];
   excludedDeviceIds?: string[];
   requiredSoftware?: string[];
   currentDeviceIds?: string[];

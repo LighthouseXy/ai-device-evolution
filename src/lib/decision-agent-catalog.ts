@@ -1,10 +1,11 @@
+import { preferenceFields } from "@/lib/decision-preferences";
 import { AgentStop } from "@/lib/decision-agent-model";
 import { buildDecisionComparison } from "@/lib/decision-comparison";
 import { buildDecisionCatalog, resolveDecisionDevice, type Claim } from "@/lib/decision-domain";
 import type { DecisionBundle, DecisionCandidate } from "@/lib/decision-types";
 
 const topics = {
-  portable: ["weight"], storage: ["configuration", "storage"], camera: ["telephoto", "rearCamera", "mainCamera", "frontCamera"],
+  portable: ["weight", "dimensions"], storage: ["configuration", "storage"], camera: ["telephoto", "rearCamera", "mainCamera", "frontCamera", "videoRecording"],
   performance: ["chip", "cpu", "gpu"], battery: ["batteryLife", "batteryCapacity", "chargingMethod"],
   screen: ["screenSize", "displayType", "refreshRate"],
 };
@@ -16,6 +17,7 @@ function focusFields(bundle: DecisionBundle) {
   const input = bundle.input;
   const text = [input.intent, input.useCases, input.performancePreference].join(" ");
   return [...new Set([
+    ...(bundle.preference ? preferenceFields(bundle.preference) : []),
     ...(/长焦|拍远/.test(text) ? ["telephoto"] : []),
     ...(input.maxWeightGrams || /便携|轻|portable/.test(text) ? ["weight"] : []),
     ...(input.batteryPriority === "high" || /续航|电池|battery/.test(text) ? ["batteryLife", "batteryCapacity"] : []),
@@ -48,7 +50,7 @@ function currentDeviceFacts(bundle: DecisionBundle, fields: string[]) {
 }
 
 // 短编号只在本轮可用。模型必须引用已展示且绑定到该配置的证据。
-export function agentCatalog(bundle: DecisionBundle) {
+export function agentCatalog(bundle: DecisionBundle, compact = false) {
   const fields = focusFields(bundle);
   const sources = new Map(bundle.sources.map(source => [source.id, source]));
   const claims = new Map(bundle.claims.map(claim => [claim.id, claim]));
@@ -60,7 +62,8 @@ export function agentCatalog(bundle: DecisionBundle) {
     return sourceRefs.get(id)!;
   };
   const constraints = (row: DecisionCandidate) => Object.fromEntries(row.constraintResults.map(item => [item.key, item.status]));
-  const visible = [...bundle.recommendations, ...bundle.alternatives].slice(0, 8);
+  const list = [...bundle.recommendations, ...bundle.alternatives];
+  const visible = list.slice(0, compact ? 6 : 8);
   const candidates = visible.map((row, index) => {
     const variantId = "v" + (index + 1);
     rows.set(variantId, row);
@@ -74,7 +77,7 @@ export function agentCatalog(bundle: DecisionBundle) {
       && (typeof claim.value === "string" || typeof claim.value === "number"));
     const priority = (item: Claim) => fields.includes(item.predicate) ? fields.indexOf(item.predicate) : fields.length;
     supported.sort((left, right) => priority(left) - priority(right));
-    const picks = supported.filter((item, i) => supported.findIndex(other => other.predicate === item.predicate) === i).slice(0, 5);
+    const picks = supported.filter((item, i) => supported.findIndex(other => other.predicate === item.predicate) === i).slice(0, compact ? 3 : 5);
     return {
       variantId, model: row.model, constraints: constraints(row), identity: variant.identityStatus,
       offer: offer ? { priceKind: offer.priceKind, itemPrice: offer.itemPrice, landedTotal: offer.landedTotal,

@@ -1,5 +1,5 @@
 import { decisionForResponse } from "@/lib/decision-view";
-import { runDeviceAgent } from "@/lib/decision-agent";
+import { advisorRunnerFor } from "@/lib/decision-agent";
 import { AgentStop } from "@/lib/decision-agent-model";
 import { NextResponse } from "next/server";
 import { sessionForResponse } from "@/lib/decision-session";
@@ -18,7 +18,7 @@ export async function POST(request: Request) {
     if (!isRecord(body) || !isRecord(body.input)) throw new DecisionSessionError("input must be a decision requirements object.", 400);
     const input = normalizeDecisionInput(body.input);
     if (!input) throw new DecisionSessionError("Decision requirements are invalid or empty.", 400);
-    const created = await createDecisionSession(input, runDeviceAgent, { signal: request.signal });
+    const created = await createDecisionSession(input, advisorRunnerFor(request), { signal: request.signal });
     return NextResponse.json({ session: sessionForResponse(request, created.session), token: created.token, advisor: decisionToAdvisorOutput(decisionForResponse(request, created.session.bundle)), persistence: sessionPersistenceInfo() }, { status: 201, headers: PRIVATE_HEADERS });
   } catch (error) {
     return errorResponse(error);

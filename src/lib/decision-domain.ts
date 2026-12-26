@@ -17,7 +17,7 @@ export function markClaimConflicts(claims: Claim[]): Claim[] {
     rows.push(claim); groups.set(key, rows);
   }
   const conflicting = new Set<string>();
-  for (const rows of groups.values()) if (new Set(rows.map(claim => stable(claim.value))).size > 1) for (const claim of rows) conflicting.add(claim.id);
+  for (const rows of groups.values()) if (rows.length > 1 && new Set(rows.map(claim => stable(claim.value))).size > 1) for (const claim of rows) conflicting.add(claim.id);
   return claims.map(claim => conflicting.has(claim.id) ? { ...claim, status: "conflicting" } : claim);
 }
 export type DecisionDevice = { id: string; brand: string; model: string; variant: string; category: string; releaseYear: number; legacyIds: string[]; raw: FlattenedDevice };
@@ -70,8 +70,12 @@ export function validateOfferSnapshot(value: unknown): value is OfferSnapshot {
 }
 
 const hash = (text: string) => createHash("sha256").update(text).digest("hex");
-const stable = (value: unknown): string => JSON.stringify(value, (_key, item) => item && typeof item === "object" && !Array.isArray(item)
-  ? Object.fromEntries(Object.entries(item).sort(([a], [b]) => a.localeCompare(b))) : item);
+const stable = (value: unknown): string => JSON.stringify(value, (_key, item) => {
+  if (!item || typeof item !== "object" || Array.isArray(item)) return item;
+  const ordered = Object.create(null);
+  for (const key of Object.keys(item).sort((a, b) => a.localeCompare(b))) ordered[key] = item[key];
+  return ordered;
+});
 const idFor = (kind: string, value: unknown) => `${kind}:${hash(stable(value))}`;
 const sourceKey = (url: string, source: Partial<SourceSnapshot>, evidenceKind: SourceSnapshot["evidenceKind"], contentIdentity?: unknown) => ({ url, ...source, evidenceKind, contentIdentity: contentIdentity ?? null });
 export function getDecisionSourceId(url: string, metadata: Partial<SourceSnapshot>, evidenceKind: SourceSnapshot["evidenceKind"], sourceSnapshotHash?: string, rawText?: string): string {
@@ -115,7 +119,16 @@ function buildDecisionCatalogBase(deviceIds?: string[], now = new Date().toISOSt
   const uniqueRaw = [...new Map(chosen.map(device => [device.id, device])).values()].sort((a, b) => a.id.localeCompare(b.id));
   const selectedCatalogIds = new Set(uniqueRaw.map(device => getDeviceModelId(device.id)));
   const devices = catalogDevicesFlat.filter(device => selectedCatalogIds.has(device.id)).map(device => resolveDecisionDevice(device.id)!).sort((a, b) => a.id.localeCompare(b.id));
-  const variants: CanonicalVariant[] = [];
+  const variantsById = new Map<string, CanonicalVariant>();
+  const variantsByRaw = new Map<string, CanonicalVariant[]>();
+  const indexVariant = (variant: CanonicalVariant) => {
+    if (variantsById.has(variant.id)) return;
+    variantsById.set(variant.id, variant);
+    const rawId = variant.legacyIds[0];
+    const rows = variantsByRaw.get(rawId) ?? [];
+    rows.push(variant);
+    variantsByRaw.set(rawId, rows);
+  };
   for (const raw of uniqueRaw) {
     const catalogId = getDeviceModelId(raw.id);
     // A catalog option list is not a proof of SKU combinations. Exact variants come only from
@@ -126,34 +139,20 @@ function buildDecisionCatalogBase(deviceIds?: string[], now = new Date().toISOSt
       const config: ExactConfiguration | null = sourceConfig ? { ...sourceConfig, key: configurationKey(sourceConfig.memory, sourceConfig.storage) } : null;
       const variantIdentity = { deviceId: catalogId, rawDeviceId: raw.id, configuration: configIdentity(config) };
       const variantId = idFor("variant", variantIdentity);
-      variants.push({ id: variantId, deviceId: catalogId, exactConfiguration: config, identityStatus: config ? "exact" : "unresolved", legacyIds: [raw.id] });
+      indexVariant({ id: variantId, deviceId: catalogId, exactConfiguration: config, identityStatus: config ? "exact" : "unresolved", legacyIds: [raw.id] });
     }
   }
-  // Combine genuinely identical configurations across explicitly grouped legacy records.
-  const mergedVariants = new Map<string, CanonicalVariant>();
-  for (const variant of variants) {
-    const key = stable({ deviceId: variant.deviceId, rawDeviceId: variant.legacyIds[0], exactConfiguration: configIdentity(variant.exactConfiguration), quoteConfiguration: configIdentity(variant.quoteConfiguration ?? null) });
-    const existing = mergedVariants.get(key);
-    if (existing) {
-      existing.legacyIds = [...new Set([...existing.legacyIds, ...variant.legacyIds])].sort();
-    } else mergedVariants.set(key, variant);
-  }
-  const finalVariants = [...mergedVariants.values()].sort((a, b) => a.id.localeCompare(b.id));
   const getVariantId = (rawId: string, config: QuoteConfiguration | null | undefined) => {
-    const candidates = finalVariants.filter(variant => variant.legacyIds.includes(rawId) && (config
+    const candidates = (variantsByRaw.get(rawId) ?? []).filter(variant => config
       ? variant.exactConfiguration?.memory === config.memory && variant.exactConfiguration.storage === config.storage
         && (!config.chip || variant.exactConfiguration.chip === config.chip)
         && (config.cpuCores === undefined || variant.exactConfiguration.cpuCores === config.cpuCores)
         && (config.gpuCores === undefined || variant.exactConfiguration.gpuCores === config.gpuCores)
-      : variant.identityStatus === "unresolved"));
+      : variant.identityStatus === "unresolved");
     if (candidates.length === 1) return candidates[0].id;
     if (!config) return undefined;
     const deviceId = getDeviceModelId(rawId), id = idFor("variant", { deviceId, rawDeviceId: rawId, quoteConfiguration: configIdentity(config) });
-    let quoteVariant = finalVariants.find(variant => variant.id === id);
-    if (!quoteVariant) {
-      quoteVariant = { id, deviceId, exactConfiguration: null, quoteConfiguration: config, identityStatus: "unresolved", legacyIds: [rawId] };
-      finalVariants.push(quoteVariant);
-    } else if (!quoteVariant.legacyIds.includes(rawId)) quoteVariant.legacyIds.push(rawId);
+    indexVariant({ id, deviceId, exactConfiguration: null, quoteConfiguration: config, identityStatus: "unresolved", legacyIds: [rawId] });
     return id;
   };
   const sources = new Map<string, SourceSnapshot>(), claims: Claim[] = [], offers: OfferSnapshot[] = [];
@@ -219,7 +218,8 @@ function buildDecisionCatalogBase(deviceIds?: string[], now = new Date().toISOSt
       const stale = priceKind !== "launch" && isPriceStale(price.observedAt, priceKind, Date.parse(now), policy);
       const effectiveKind: OfferSnapshot["priceKind"] = priceKind === "launch" ? "launch" : stale ? "historical" : "current";
       const priceScope = { originalPriceKind: priceKind, condition, market: price.market ?? null, observedAt: price.observedAt ?? null, configuration: configIdentity(configuration) };
-      const sourceId = addSource(price, flat.sourceUrl), claim = addClaim({ type: "variant", id: variantId }, "price", price, flat.sourceUrl, raw.id, priceScope);
+      const claim = addClaim({ type: "variant", id: variantId }, "price", price, flat.sourceUrl, raw.id, priceScope);
+      const sourceId = claim.evidenceIds[0] ?? null;
       if (isEstimatedOffer({ conditionText })) claim.status = "estimated";
       offers.push({ id: idFor("offer", { rawDeviceId: raw.id, variantId, originalPriceKind: priceKind, conditionText, amount: price.value, currency: price.unit ?? "CNY", market: price.market ?? null, configuration: configIdentity(configuration), sourceId, observedAt: price.observedAt ?? null }), rawDeviceId: raw.id, variantId, condition, conditionText, priceKind: effectiveKind, originalPriceKind: priceKind,
         ...(price.market ? { market: price.market } : {}), configuration, configurationText: price.configuration ?? null,
@@ -237,27 +237,29 @@ function buildDecisionCatalogBase(deviceIds?: string[], now = new Date().toISOSt
   for (const offer of uniqueOffers) if (offer.priceKind !== "launch" && !offer.stale) freshByCondition[offer.condition]++;
   const validCurrentCount = currentRawIds.size;
   const validUsedCount = usedRawIds.size;
-  const catalog = { devices, variants: [...finalVariants].sort((a, b) => a.id.localeCompare(b.id)), offers: uniqueOffers, claims: [...new Map(conflictCheckedClaims.map(claim => [claim.id, claim])).values()].sort((a, b) => a.id.localeCompare(b.id)),
+  const catalog = { devices, variants: [...variantsById.values()].sort((a, b) => a.id.localeCompare(b.id)), offers: uniqueOffers, claims: [...new Map(conflictCheckedClaims.map(claim => [claim.id, claim])).values()].sort((a, b) => a.id.localeCompare(b.id)),
     sources: [...sources.values()].sort((a, b) => a.id.localeCompare(b.id)), merchantSkus,
-    coverage: { rawDeviceCount: uniqueRaw.length, catalogDeviceCount: devices.length, variantCount: finalVariants.length, offerCount: uniqueOffers.length, validCurrentCount, validUsedCount, rawUnionCount,
+    coverage: { rawDeviceCount: uniqueRaw.length, catalogDeviceCount: devices.length, variantCount: variantsById.size, offerCount: uniqueOffers.length, validCurrentCount, validUsedCount, rawUnionCount,
       overlapCount: [...currentRawIds].filter(id => usedRawIds.has(id)).length, freshOfferCount: uniqueOffers.filter(offer => offer.priceKind !== "launch" && !offer.stale).length, freshByCondition, stockKnownCount: uniqueOffers.filter(offer => offer.stock !== "unknown").length,
       configurationEvidenceCount: claims.filter(claim => claim.predicate === "configuration" && claim.evidenceIds.length > 0).length } };
-  const sourceIds = new Set(catalog.sources.map(source => source.id)), variantIds = new Map(catalog.variants.map(variant => [variant.id, variant])), deviceIdsInCatalog = new Map(catalog.devices.map(device => [device.id, device]));
+  const sourceIds = new Set(catalog.sources.map(source => source.id)), deviceIdsInCatalog = new Map(catalog.devices.map(device => [device.id, device]));
   const claimById = new Map(catalog.claims.map(claim => [claim.id, claim]));
   for (const claim of catalog.claims) {
     if (claim.evidenceIds.some(id => !sourceIds.has(id))) throw new Error(`${claim.id}: evidence source is outside this catalog`);
-    const scope = claim.subject.type === "device" ? deviceIdsInCatalog.get(claim.subject.id)?.legacyIds : variantIds.get(claim.subject.id)?.legacyIds;
+    const scope = claim.subject.type === "device" ? deviceIdsInCatalog.get(claim.subject.id)?.legacyIds : variantsById.get(claim.subject.id)?.legacyIds;
     if (!scope?.includes(claim.rawDeviceId)) throw new Error(`${claim.id}: raw-device scope does not match its subject`);
   }
   for (const offer of catalog.offers) {
     const claim = claimById.get(offer.claimId);
-    if (!variantIds.has(offer.variantId) || !claim || claim.subject.type !== "variant" || claim.subject.id !== offer.variantId || claim.rawDeviceId !== offer.rawDeviceId
+    if (!variantsById.has(offer.variantId) || !claim || claim.subject.type !== "variant" || claim.subject.id !== offer.variantId || claim.rawDeviceId !== offer.rawDeviceId
       || (offer.sourceId !== null && !sourceIds.has(offer.sourceId))) throw new Error(`${offer.id}: offer evidence or variant scope is outside this catalog`);
   }
   return { ...catalog, snapshotId: "" };
 }
 
-const catalogCache = new Map<string, { catalog: DecisionCatalog; sourceSnapshotHash: string }>();
+const catalogCache = new Map<string, { catalog: DecisionCatalog; sourceSnapshotHash: string; evaluated?: DecisionCatalog }>();
+const fullScope = [...rawById.keys()].sort();
+const fullScopeKey = JSON.stringify(fullScope);
 const MAX_CATALOG_CACHE_ENTRIES = 16;
 function freezeTree<T>(value: T, seen = new WeakSet<object>()): T {
   if (!value || typeof value !== "object" || seen.has(value as object)) return value;
@@ -271,8 +273,9 @@ export function buildDecisionCatalog(deviceIds?: string[], now = new Date().toIS
   const nowMs = Date.parse(now);
   if (!Number.isFinite(nowMs)) throw new Error("Invalid decision catalog clock");
   if (!Number.isFinite(policy.currentDays) || policy.currentDays < 0 || !Number.isFinite(policy.usedDays) || policy.usedDays < 0) throw new Error("Invalid decision freshness policy");
-  const scope = [...new Set((deviceIds === undefined ? allDevices.map(device => device.id) : deviceIds).filter(id => rawById.has(id)))].sort();
-  const cacheKey = JSON.stringify([scope, policy, priceBatchAt(nowMs)]);
+  const scope = deviceIds === undefined ? fullScope : [...new Set(deviceIds.filter(id => rawById.has(id)))].sort();
+  const scopeKey = scope === fullScope ? fullScopeKey : JSON.stringify(scope);
+  const cacheKey = JSON.stringify([policy, priceBatchAt(nowMs)]) + scopeKey;
   let entry = catalogCache.get(cacheKey);
   if (entry) {
     catalogCache.delete(cacheKey);
@@ -296,8 +299,11 @@ export function buildDecisionCatalog(deviceIds?: string[], now = new Date().toIS
     catalogCache.set(cacheKey, entry);
     if (catalogCache.size > MAX_CATALOG_CACHE_ENTRIES) catalogCache.delete(catalogCache.keys().next().value!);
   }
+  const staleAt = (offer: OfferSnapshot) => offer.originalPriceKind !== "launch" && isPriceStale(offer.observedAt, offer.originalPriceKind, nowMs, policy);
+  // 在相同报价批次和时效策略下，只有报价过期状态会随时间变化。
+  if (entry.evaluated?.offers.every(offer => offer.stale === staleAt(offer))) return entry.evaluated;
   const offers = entry.catalog.offers.map(offer => {
-    const stale = offer.originalPriceKind !== "launch" && isPriceStale(offer.observedAt, offer.originalPriceKind, nowMs, policy);
+    const stale = staleAt(offer);
     const priceKind: OfferSnapshot["priceKind"] = offer.originalPriceKind === "launch" ? "launch" : stale ? "historical" : "current";
     return stale === offer.stale && priceKind === offer.priceKind ? offer : Object.freeze({ ...offer, stale, priceKind });
   });
@@ -306,5 +312,6 @@ export function buildDecisionCatalog(deviceIds?: string[], now = new Date().toIS
   const coverage = Object.freeze({ ...entry.catalog.coverage, freshOfferCount: offers.filter(offer => offer.priceKind !== "launch" && !offer.stale).length, freshByCondition: Object.freeze(freshByCondition) });
   const freshness = offers.map(offer => [offer.id, offer.stale, offer.priceKind]);
   const snapshotId = idFor("snapshot", { sourceSnapshotHash: entry.sourceSnapshotHash, policy, freshness });
-  return Object.freeze({ ...entry.catalog, offers: Object.freeze(offers), coverage, snapshotId }) as unknown as DecisionCatalog;
+  entry.evaluated = Object.freeze({ ...entry.catalog, offers: Object.freeze(offers), coverage, snapshotId }) as unknown as DecisionCatalog;
+  return entry.evaluated;
 }
