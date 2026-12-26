@@ -29,9 +29,22 @@ for (const patch of [{budget:{max:5600}}, {minStorageGb:512}, {category:"tablet"
 assert.ok(!cache.find("a",input,now+600000));
 for (const patch of [{trace:{...result.decision.trace,policyVersion:"old"}},
   {trace:{...result.decision.trace,agent:{mode:"rules_fallback"}}}, {intentRevision:2},
-  {status:"needs_input"}, {evaluatedAt:new Date(now+1).toISOString()}]) {
+  {status:"needs_input"}, {evaluatedAt:"invalid"}]) {
   cache.save("a",session,{...result,decision:{...result.decision,...patch}},input,now);
   assert.ok(!cache.find("a",input,now));
+}
+for (const skew of [-3600000,-1504,0,3600000]) {
+  const start = now + skew;
+  const local = createAdvisorReuse();
+  local.save("a",session,result,input,start);
+  assert.ok(local.find("a",input,start+2200));
+  assert.ok(!local.find("a",input,start+600000));
+  local.save("a",session,result,input,start);
+  assert.ok(!local.find("a",input,start-1000));
+  local.save("a",{...session,expiresAt:now+2000},result,input,start);
+  assert.ok(!local.find("a",input,start+2000));
+  local.save("a",session,{...result,decision:{...result.decision,nextPriceChangeAt:now+1000}},input,start);
+  assert.ok(!local.find("a",input,start+1000));
 }
 for (const [originalPriceKind,days] of [["used",3],["current",7]]) {
   const offer = {originalPriceKind,observedAt:new Date(now-days*86400000).toISOString(),stale:false,id:"omitted-price"};

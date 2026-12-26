@@ -25,6 +25,9 @@ import type {
 } from "@/lib/device-advisor";
 
 const reuse = createAdvisorReuse();
+function beginRequest() {
+  return { startedAt: Date.now(), controller: new AbortController() };
+}
 const DeviceAdvisorResult = dynamic(() => import("@/components/DeviceAdvisorResult"));
 const DecisionAdvancedPanel = dynamic(() => import("@/components/DecisionAdvancedPanel"), { loading: () => null });
 const DecisionResearchPanel = dynamic(() => import("@/components/DecisionResearchPanel"), { loading: () => null });
@@ -340,7 +343,8 @@ function AdvisorForm({ initialCategory, categories, scope, task, setTask, upgrad
       return;
     }
     const previousResult = result;
-    const controller = new AbortController(); requestController.current = controller;
+    const { startedAt, controller } = beginRequest();
+    requestController.current = controller;
     setLoading(true);
     setError("");
     const previousSession = activeSession;
@@ -369,7 +373,7 @@ function AdvisorForm({ initialCategory, categories, scope, task, setTask, upgrad
         throw new Error("决策会话响应格式无效。");
       }
       const live = { id: session.id, revision: session.revision as number, token: payload.token, expiresAt: session.expiresAt };
-      reuse.save(scope, live, payload.advisor, input);
+      reuse.save(scope, live, payload.advisor, input, startedAt);
       setActiveSession(live);
       setResult(payload.advisor);
     } catch (cause) {
@@ -433,8 +437,8 @@ function AdvisorForm({ initialCategory, categories, scope, task, setTask, upgrad
     if (confirmedInput) void startSession(confirmedInput, true);
   };
 
-  const acceptUpdate = (session: LiveSession, advisor: DeviceAdvisorOutput, clarification = "") => {
-    if (!clarification) reuse.save(scope, session, advisor);
+  const acceptUpdate = (session: LiveSession, advisor: DeviceAdvisorOutput, startedAt: number, clarification = "") => {
+    if (!clarification) reuse.save(scope, session, advisor, undefined, startedAt);
     setActiveSession(session);
     setResult(advisor);
     setNeedsClarification(clarification);
@@ -445,7 +449,8 @@ function AdvisorForm({ initialCategory, categories, scope, task, setTask, upgrad
     if (!activeSession || loading || closing || !followUp.trim()) return;
     reuse.forget(activeSession.id);
     setReused(false);
-    const controller = new AbortController(); requestController.current = controller;
+    const { startedAt, controller } = beginRequest();
+    requestController.current = controller;
     setLoading(true);
     setError("");
     try {
@@ -465,7 +470,7 @@ function AdvisorForm({ initialCategory, categories, scope, task, setTask, upgrad
         throw new Error(getReadableAdvisorError(response.status, payload));
       }
       acceptUpdate({ ...activeSession, revision: payload.session.revision as number, expiresAt: payload.session.expiresAt },
-        payload.advisor, payload.needsClarification);
+        payload.advisor, startedAt, payload.needsClarification);
       setFollowUp("");
     } catch (cause) {
       setError(controller.signal.aborted ? "已停止本次决策，保留上次收到的结果。" : cause instanceof Error ? cause.message : "设备顾问请求失败");
@@ -480,7 +485,8 @@ function AdvisorForm({ initialCategory, categories, scope, task, setTask, upgrad
     if (!activeSession || loading || closing) return;
     reuse.forget(activeSession.id);
     setReused(false);
-    const controller = new AbortController(); requestController.current = controller;
+    const { startedAt, controller } = beginRequest();
+    requestController.current = controller;
     setLoading(true); setError("");
     try {
       const response = await fetch(`/api/decisions/${encodeURIComponent(activeSession.id)}`, {
@@ -492,7 +498,7 @@ function AdvisorForm({ initialCategory, categories, scope, task, setTask, upgrad
         if ([404, 409, 410].includes(response.status)) setActiveSession(null);
         throw new Error(getReadableAdvisorError(response.status, payload));
       }
-      acceptUpdate({ ...activeSession, revision: payload.session.revision, expiresAt: payload.session.expiresAt }, payload.advisor);
+      acceptUpdate({ ...activeSession, revision: payload.session.revision, expiresAt: payload.session.expiresAt }, payload.advisor, startedAt);
     } catch (cause) {
       setError(controller.signal.aborted ? "已停止本次决策，保留上次收到的结果。" : cause instanceof Error ? cause.message : "需求更新失败");
     }
